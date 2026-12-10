@@ -39,6 +39,7 @@ button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
 .top{background:var(--head);color:#fff;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));position:relative;overflow:hidden}
 .top-in{max-width:1240px;margin:0 auto}
 .thd{display:flex;align-items:flex-start;gap:8px}
+.thd:has(#repChip[hidden]){display:none}
 .t1{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:1;min-width:0;padding-top:4px}
 .tb{display:flex;gap:6px;flex:none}
 .tb .rf{margin-left:0}
@@ -46,7 +47,10 @@ button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
 .rank.rep{background:var(--pink)}
 .rf{margin-left:auto;flex:none;width:36px;height:36px;border-radius:50%;border:0;background:rgb(255 255 255/.12);color:#fff;display:grid;place-items:center;padding:0}
 .rf .ic{width:20px;height:20px}
-.rf.spin .ic{animation:spin .8s linear infinite}
+.setrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 8px}
+.setrow .btn{display:flex;align-items:center;justify-content:center;gap:8px}
+.setrow .ic{width:20px;height:20px}
+.setrow .spin .ic,.rf.spin .ic{animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .money{font:700 clamp(26px,7.5vw,52px)/1.05 "Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;margin-top:8px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rate{font-size:15px;color:#9fd3e6;margin-top:2px}
@@ -307,7 +311,7 @@ body[data-tab=shop] #soins{display:block}
   <header class="top">
     <div class="top-in">
       <div class="brand">Idle IA</div>
-      <div class="thd"><div class="t1"><span class="rank" id="rank" hidden>Équipe data</span><span class="rank" id="estab" hidden></span><span class="rank rep" id="repChip" hidden></span></div><div class="tb"><button class="rf" data-act="settings" aria-label="Paramètres" title="Paramètres"><svg class="ic"><use href="#i-set"/></svg></button><button class="rf rf2" data-act="refresh" id="rfBtn" aria-label="Actualiser l'application" title="Actualiser"><svg class="ic"><use href="#i-auto"/></svg></button></div></div>
+      <div class="thd"><div class="t1"><span class="rank" id="rank" hidden>Équipe data</span><span class="rank" id="estab" hidden></span><span class="rank rep" id="repChip" hidden></span></div></div>
       <div class="mrow"><div class="money" id="money">0 €</div><button class="qbtn" data-act="qty" id="qbtn" aria-label="Changer la quantité d'achat"><small>Achat</small><b id="qlab">×1</b></button><button class="qbtn alt" data-act="view" id="vbtn" aria-label="Afficher les gains par tâche ou par minute"><small>Gains</small><b id="vlab">/tâche</b></button></div>
       <div class="rate" id="rate">Touchez l'annotateur pour lancer sa tâche</div>
       <div class="fx" id="fx"></div>
@@ -332,6 +336,7 @@ body[data-tab=shop] #soins{display:block}
           </div>
           <div class="stats" id="stats"></div>
           <div class="scroll"><table><thead><tr><th>Équipe</th><th>Niv.</th><th>Effectif</th><th>Par tâche</th><th>Durée</th><th>€/s</th></tr></thead><tbody id="tbl"></tbody></table></div>
+          <div class="setrow"><button class="btn ghost" data-act="settings"><svg class="ic"><use href="#i-set"/></svg>Thème</button><button class="btn ghost" data-act="refresh" id="rfBtn"><svg class="ic"><use href="#i-auto"/></svg>Actualiser</button></div>
           <button class="btn ghost" data-act="reset">Effacer toute la progression</button>
           <p class="foot">Partie sauvegardée sur cet appareil. Les équipes automatisées travaillent aussi pendant votre absence (4 h au plus).</p>
           <p class="foot" id="ver"></p>
@@ -443,7 +448,7 @@ const EVS=[
  {id:'ang',n:'Business angel',d:'Encaissez 2 minutes de gains',k:'cash',x:120,s:0,col:'#0f8b8d',ic:'bag',w:2},
  {id:'sub',n:'Subvention innovation',d:'Encaissez 5 minutes de gains',k:'cash',x:300,s:0,col:'#06222e',ic:'star',w:1}];
 const KEY='idle-ia-v1';
-const BUILD='2026-12-10.173039';
+const BUILD='2026-12-10.173658';
 const fresh=()=>({v:1,money:0,total:0,life:0,rep:0,pres:0,lv:{ann:1,dev:0,ds:0,spc:0,llm:0,ast:0,agt:0,mm:0,frt:0,dfk:0,srv:0,job:0,drn:0,asi:0},p:{},run:{},up:[],spec:null,dir:false,gardes:0,t0:Date.now(),last:Date.now(),qty:'1',tab:'soins',spent:0,pu:[],stab:'up'});
 let S=fresh();
 let FX=[],pend=null,nextEv=40,specAsked=false;
