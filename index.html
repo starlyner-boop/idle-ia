@@ -33,7 +33,7 @@ button{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer}
 button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
 .ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .num{font-family:"Space Grotesk",Inter,sans-serif}
-.app{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.app{position:fixed;top:0;left:0;right:0;bottom:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
 .top{background:var(--head);color:#fff;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));position:relative;overflow:hidden}
 .top-in{max-width:1240px;margin:0 auto}
 .thd{display:flex;align-items:flex-start;gap:8px}
@@ -176,7 +176,7 @@ th,td{padding:9px 10px;text-align:right;white-space:nowrap;border-bottom:1px sol
 th{color:var(--mute);font-weight:700;font-size:13px}
 th:first-child,td:first-child{text-align:left}
 tr:last-child td{border-bottom:0}
-.tabs{display:flex;background:var(--card);border-top:1px solid var(--line);padding:4px max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+.tabs{display:flex;background:var(--card);box-shadow:0 120px 0 var(--card);border-top:1px solid var(--line);padding:4px max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
 .tabs button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;min-height:54px;color:var(--mute);font-size:13px;font-weight:700;position:relative}
 .tabs button.on{color:var(--ink)}
 .tabs button.on .ic{color:var(--pink)}
@@ -422,7 +422,7 @@ const EVS=[
  {id:'ang',n:'Business angel',d:'Encaissez 2 minutes de gains',k:'cash',x:120,s:0,col:'#0f8b8d',ic:'bag',w:2},
  {id:'sub',n:'Subvention innovation',d:'Encaissez 5 minutes de gains',k:'cash',x:300,s:0,col:'#06222e',ic:'star',w:1}];
 const KEY='idle-ia-v1';
-const BUILD='2026-12-10.160553';
+const BUILD='2026-12-10.161936';
 const fresh=()=>({v:1,money:0,total:0,life:0,rep:0,pres:0,lv:{ann:1,ds:0,spc:0,llm:0,ast:0,agt:0,mm:0,frt:0},p:{},run:{},up:[],spec:null,dir:false,gardes:0,t0:Date.now(),last:Date.now(),qty:'1',tab:'soins',spent:0,pu:[],stab:'up'});
 let S=fresh();
 let FX=[],pend=null,nextEv=40,specAsked=false;
@@ -498,6 +498,12 @@ function renderScene(){const id=S.ms&&ln(S.ms)&&S.lv[S.ms]?S.ms:null,W=Math.roun
  el.innerHTML=id?`<svg width="${W}" height="${SH}" viewBox="0 0 ${W} ${SH}" aria-hidden="true">${scn(id,W,c)}</svg>`:'';
  if(id&&matchMedia('(prefers-reduced-motion: reduce)').matches)el.firstChild.pauseAnimations()}
 let rsT;addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(renderScene,150)});
+// iOS home-screen apps with a translucent status bar report a viewport shorter than the screen,
+// which leaves a gap under the tab bar: size the app to the physical screen there instead.
+function fitApp(){const app=$('.app');if(!(navigator.standalone||matchMedia('(display-mode: standalone)').matches)){app.style.bottom='';app.style.height='';return}
+ const port=matchMedia('(orientation: portrait)').matches,h=Math.max(innerHeight,port?Math.max(screen.height,screen.width):Math.min(screen.height,screen.width));
+ app.style.bottom='auto';app.style.height=h+'px'}
+fitApp();addEventListener('resize',fitApp);addEventListener('orientationchange',()=>setTimeout(fitApp,300));addEventListener('pageshow',fitApp);
 
 const has=id=>S.up.includes(id);
 // Club des fondateurs: permanent perks bought with reputation points (spent points stop giving their % bonus)
