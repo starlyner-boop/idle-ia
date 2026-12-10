@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#06222e">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Idle IA">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -180,7 +180,7 @@ th,td{padding:9px 10px;text-align:right;white-space:nowrap;border-bottom:1px sol
 th{color:var(--mute);font-weight:700;font-size:13px}
 th:first-child,td:first-child{text-align:left}
 tr:last-child td{border-bottom:0}
-html.iosgap .tabs{padding-bottom:4px}
+html.iosgap,html.iosgap body{overflow:visible}
 .tabs{display:flex;background:var(--card);box-shadow:0 120px 0 var(--card);border-top:1px solid var(--line);padding:4px max(8px,env(safe-area-inset-right)) max(6px,calc(env(safe-area-inset-bottom) - 12px)) max(8px,env(safe-area-inset-left))}
 .tabs button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;min-height:54px;color:var(--mute);font-size:13px;font-weight:700;position:relative}
 .tabs button.on{color:var(--ink)}
@@ -447,7 +447,7 @@ const EVS=[
  {id:'ang',n:'Business angel',d:'Encaissez 2 minutes de gains',k:'cash',x:120,s:0,col:'#0f8b8d',ic:'bag',w:2},
  {id:'sub',n:'Subvention innovation',d:'Encaissez 5 minutes de gains',k:'cash',x:300,s:0,col:'#06222e',ic:'star',w:1}];
 const KEY='idle-ia-v1';
-const BUILD='2026-12-10.170146';
+const BUILD='2026-12-10.170518';
 const fresh=()=>({v:1,money:0,total:0,life:0,rep:0,pres:0,lv:{ann:1,dev:0,ds:0,spc:0,llm:0,ast:0,agt:0,mm:0,frt:0,dfk:0,srv:0,job:0,drn:0,asi:0},p:{},run:{},up:[],spec:null,dir:false,gardes:0,t0:Date.now(),last:Date.now(),qty:'1',tab:'soins',spent:0,pu:[],stab:'up'});
 let S=fresh();
 let FX=[],pend=null,nextEv=40,specAsked=false;
@@ -559,7 +559,8 @@ let rsT;addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(renderSc
 // iOS home-screen apps with a translucent status bar report a viewport shorter than the screen,
 // which leaves a gap under the tab bar: size the app to the physical screen there instead.
 function fitApp(){const sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches,port=matchMedia('(orientation: portrait)').matches,
- h=port?Math.max(screen.height,screen.width):Math.min(screen.height,screen.width);document.documentElement.classList.toggle('iosgap',!!sa&&h-innerHeight>20)}
+ h=port?Math.max(screen.height,screen.width):Math.min(screen.height,screen.width);const gap=sa?h-innerHeight:0,on=gap>20,app=$('.app');document.documentElement.classList.toggle('iosgap',on);
+ app.style.bottom=on?'auto':'';app.style.height=on?h+'px':''}
 fitApp();addEventListener('resize',fitApp);addEventListener('orientationchange',()=>setTimeout(fitApp,300));addEventListener('pageshow',fitApp);
 
 const has=id=>S.up.includes(id);
