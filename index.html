@@ -311,7 +311,7 @@ body[data-tab=shop] #soins{display:block}
   <header class="top">
     <div class="top-in">
       <div class="brand">Idle IA</div>
-      <div class="thd"><div class="t1"><span class="rank" id="rank">Équipe data</span><span class="rank" id="estab"></span><span class="rank rep" id="repChip" hidden></span></div><div class="tb"><button class="rf" data-act="settings" aria-label="Paramètres" title="Paramètres"><svg class="ic"><use href="#i-set"/></svg></button><button class="rf rf2" data-act="refresh" id="rfBtn" aria-label="Actualiser l'application" title="Actualiser"><svg class="ic"><use href="#i-auto"/></svg></button></div></div>
+      <div class="thd"><div class="t1"><span class="rank" id="rank" hidden>Équipe data</span><span class="rank" id="estab" hidden></span><span class="rank rep" id="repChip" hidden></span></div><div class="tb"><button class="rf" data-act="settings" aria-label="Paramètres" title="Paramètres"><svg class="ic"><use href="#i-set"/></svg></button><button class="rf rf2" data-act="refresh" id="rfBtn" aria-label="Actualiser l'application" title="Actualiser"><svg class="ic"><use href="#i-auto"/></svg></button></div></div>
       <div class="mrow"><div class="money" id="money">0 €</div><button class="qbtn" data-act="qty" id="qbtn" aria-label="Changer la quantité d'achat"><small>Achat</small><b id="qlab">×1</b></button><button class="qbtn alt" data-act="view" id="vbtn" aria-label="Afficher les gains par tâche ou par minute"><small>Gains</small><b id="vlab">/tâche</b></button></div>
       <div class="rate" id="rate">Touchez l'annotateur pour lancer sa tâche</div>
       <div class="fx" id="fx"></div>
@@ -447,7 +447,7 @@ const EVS=[
  {id:'ang',n:'Business angel',d:'Encaissez 2 minutes de gains',k:'cash',x:120,s:0,col:'#0f8b8d',ic:'bag',w:2},
  {id:'sub',n:'Subvention innovation',d:'Encaissez 5 minutes de gains',k:'cash',x:300,s:0,col:'#06222e',ic:'star',w:1}];
 const KEY='idle-ia-v1';
-const BUILD='2026-12-10.170518';
+const BUILD='2026-12-10.170743';
 const fresh=()=>({v:1,money:0,total:0,life:0,rep:0,pres:0,lv:{ann:1,dev:0,ds:0,spc:0,llm:0,ast:0,agt:0,mm:0,frt:0,dfk:0,srv:0,job:0,drn:0,asi:0},p:{},run:{},up:[],spec:null,dir:false,gardes:0,t0:Date.now(),last:Date.now(),qty:'1',tab:'soins',spent:0,pu:[],stab:'up'});
 let S=fresh();
 let FX=[],pend=null,nextEv=40,specAsked=false;
