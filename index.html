@@ -169,7 +169,16 @@ tr:last-child td{border-bottom:0}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .foot{color:var(--mute);font-size:13px;margin-top:8px}
 @media (max-width:380px){.card{grid-template-columns:48px minmax(0,1fr) 92px;gap:10px;padding:10px}.av{width:48px;height:48px}.pop{left:64px}.promo{grid-template-columns:72px minmax(0,1fr)}.hero{height:72px}.hero svg{width:60px}}
+.boost{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom));width:96px;height:96px;border-radius:24px;border:0;padding:0;background:#06222e;color:#fff;overflow:hidden;z-index:35;box-shadow:0 10px 28px rgb(0 0 0/.3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;touch-action:manipulation;-webkit-touch-callout:none;transition:transform .08s}
+.boost:active{transform:scale(.92)}
+.boost i{position:absolute;inset:0;background:var(--pink);transform-origin:bottom;transform:scaleY(0)}
+.boost b,.boost span{position:relative;font-family:"Space Grotesk",Inter,sans-serif}
+.boost b{font-size:19px;font-weight:700;letter-spacing:.04em}
+.boost span{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+body.hasboost main,body.hasboost aside{padding-bottom:210px}
+body.hasboost .ev{bottom:calc(192px + env(safe-area-inset-bottom))}
 @media (min-width:1000px){
+.boost{right:440px}
 .body{grid-template-columns:minmax(0,1fr) 420px}
 aside{display:block!important;border-left:1px solid var(--line);background:color-mix(in srgb,var(--bg) 60%,var(--card))}
 main{display:block!important}
@@ -258,6 +267,7 @@ body[data-tab=shop] #soins{display:block}
   </nav>
 </div>
 
+<button class="boost" id="boost" hidden aria-label="Boost : tapotez pour accélérer les tâches"><i id="bFill"></i><b>BOOST</b><span id="bMul">×1,0</span></button>
 <div class="ev" id="ev" hidden><span class="ui" id="evI"></span><div><b id="evN"></b><small id="evD"></small><div class="bar"><i id="evBar"></i></div></div><button class="ub" data-act="ev">Saisir</button></div>
 
 <div class="mask" id="mSpec"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="specT">
@@ -305,6 +315,7 @@ for(const l of LINES){const N=NAMES[l.id];
  UPG.push([l.id+'-a',N[0],'auto',l.id,0,l.c*500]);
  [3,3,3,5].forEach((x,r)=>UPG.push([l.id+'-m'+r,N[1+r],'mul',l.id,x,l.c*1e4*1000**r]));
  [0,1].forEach(r=>UPG.push([l.id+'-s'+r,N[5+r],'spd',l.id,2,l.c*5e4*1000**r]))}
+UPG.push(['boost','Bouton Boost','boost','all',3,5000]);
 [['g0','Crédits cloud négociés',2,1e7],['g1','Projet open source populaire',2,1e10],['g2','Partenariat stratégique',3,1e13],['g3','Introduction en bourse',3,1e16],['g4','Standard de l\'industrie',5,1e19],['g5','Prix Turing',10,1e22]].forEach(([id,n,x,c])=>UPG.push([id,n,'mul','all',x,c]));
 const EVS=[
  {id:'vir',n:'Démo virale',d:'Tous les gains ×3 pendant 30 s',k:'mul',x:3,s:30,col:'#ff2e7e',ic:'spark',w:3},
@@ -314,7 +325,7 @@ const EVS=[
  {id:'ang',n:'Business angel',d:'Encaissez 2 minutes de gains',k:'cash',x:120,s:0,col:'#0f8b8d',ic:'bag',w:2},
  {id:'sub',n:'Subvention innovation',d:'Encaissez 5 minutes de gains',k:'cash',x:300,s:0,col:'#06222e',ic:'star',w:1}];
 const KEY='idle-ia-v1';
-const BUILD='2026-12-10.115112';
+const BUILD='2026-12-10.132810';
 const fresh=()=>({v:1,money:0,total:0,life:0,rep:0,pres:0,lv:{ann:1,ds:0,spc:0,llm:0,ast:0,agt:0,mm:0,frt:0},p:{},run:{},up:[],spec:null,dir:false,gardes:0,t0:Date.now(),last:Date.now(),qty:'1',tab:'soins'});
 let S=fresh();
 let FX=[],pend=null,nextEv=40,specAsked=false;
@@ -327,7 +338,8 @@ const avail=l=>l.id==='spc'?!!S.spec:(l.g==='t1'||S.dir);
 function mul(id){let m=1+REP*S.rep;for(const u of UPG)if(u[2]==='mul'&&(u[3]===id||u[3]==='all')&&has(u[0]))m*=u[4];
  if(id==='frt'&&perk('res'))m*=3;if(id==='agt'&&perk('mle'))m*=3;
  for(const f of FX)if(f.k==='mul')m*=f.x;return m}
-function spd(id){let m=1;for(const u of UPG)if(u[2]==='spd'&&u[3]===id&&has(u[0]))m*=u[4];
+let tapR=0,boostM=1;
+function spd(id){let m=boostM;for(const u of UPG)if(u[2]==='spd'&&u[3]===id&&has(u[0]))m*=u[4];
  if(perk('ops'))m*=1.25;for(const f of FX)if(f.k==='spd')m*=f.x;return m}
 const autoUp=id=>has(id+'-a');
 const auto=id=>autoUp(id)||FX.some(f=>f.k==='auto');
@@ -394,12 +406,13 @@ function closeAll(){document.querySelectorAll('.mask').forEach(m=>m.classList.re
 
 // shop
 function fx(u){const l=ln(u[3]),who=u[3]==='all'?'':l.pl;
+ if(u[2]==='boost')return 'Tapotez-le : jusqu\'à ×3 de vitesse à 5 appuis par seconde';
  if(u[2]==='mul')return (u[3]==='all'?'Tous les gains':'Gains des '+who)+' ×'+u[4];
  if(u[2]==='spd')return `Tâches des ${who} ${u[4]}× plus rapides`;
  return `Les ${who} enchaînent leurs tâches tout seuls`}
-const ucol=u=>u[3]==='all'?'#06222e':ln(u[3]).col;
+const ucol=u=>u[2]==='boost'?'#ff2e7e':u[3]==='all'?'#06222e':ln(u[3]).col;
 const uvis=u=>u[3]==='all'||avail(ln(u[3]));
-const glyph=u=>u[2]==='mul'?'×'+u[4]:`<svg class="ic"><use href="#i-${u[2]==='auto'?'auto':'fast'}"/></svg>`;
+const glyph=u=>u[2]==='boost'?'B':u[2]==='mul'?'×'+u[4]:`<svg class="ic"><use href="#i-${u[2]==='auto'?'auto':'fast'}"/></svg>`;
 const SHOW=12;
 function renderShop(){
  const open=UPG.filter(u=>!has(u[0])&&uvis(u)).sort((a,b)=>a[5]-b[5]);
@@ -497,7 +510,13 @@ function update(force){const now=performance.now();
   $('#tbl').innerHTML=rows.length?rows.map(l=>`<tr><td>${l.n}</td><td>${S.lv[l.id]}</td><td>${staff(S.lv[l.id])}</td><td>${fmt(rev(l))} €</td><td>${ft(dur(l))}</td><td>${fmt(rev(l)/dur(l))}</td></tr>`).join(''):'<tr><td colspan="6">Aucune équipe</td></tr>'}
 }
 let lastT=performance.now(),lastSave=Date.now();
-function frame(t){const dt=Math.min(Math.max(0,(t-lastT)/1000),OFFLINE);lastT=t;tickEv(dt);tick(dt);update(false);
+function boostFrame(dt){const on=has('boost');tapR*=Math.exp(-dt);boostM=on?1+2*Math.min(1,tapR/4.5):1;
+ const b=$('#boost');if(b.hidden===on){b.hidden=!on;document.body.classList.toggle('hasboost',on)}
+ if(on){$('#bFill').style.transform=`scaleY(${(boostM-1)/2})`;$('#bMul').textContent='×'+boostM.toFixed(1).replace('.',',')}}
+function boostTap(e){if(e)e.preventDefault();if(!has('boost'))return;tapR=Math.min(tapR+1,8)}
+$('#boost').addEventListener('pointerdown',boostTap);
+addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&has('boost')){boostTap(e)}});
+function frame(t){const dt=Math.min(Math.max(0,(t-lastT)/1000),OFFLINE);lastT=t;boostFrame(dt);tickEv(dt);tick(dt);update(false);
  if(Date.now()-lastSave>5000){lastSave=Date.now();save()}requestAnimationFrame(frame)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 addEventListener('pagehide',save);
