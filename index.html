@@ -43,9 +43,12 @@ button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
 .fx{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .fx:empty{display:none}
 .fx span{font-size:13px;font-weight:800;background:#fff;color:var(--c);padding:3px 10px;border-radius:999px;white-space:nowrap}
-.seg{display:flex;background:rgb(255 255 255/.08);border-radius:12px;padding:3px;margin-top:10px;max-width:460px}
-.seg button{flex:1;border:0;background:none;color:#bcdde9;font-size:14px;font-weight:700;padding:6px 4px;border-radius:9px;min-height:38px}
-.seg button.on{background:#fff;color:#06222e}
+.mrow{display:flex;align-items:center;gap:12px;margin-top:8px}
+.mrow .money{flex:1;margin-top:0}
+.qbtn{flex:none;border:0;border-radius:14px;background:#fff;color:#06222e;min-width:76px;min-height:52px;padding:4px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;transition:transform .12s}
+.qbtn:active{transform:scale(.94)}
+.qbtn small{font-size:13px;font-weight:700;color:#4b6571}
+.qbtn b{font:700 18px "Space Grotesk",Inter,sans-serif}
 .sig{display:block;width:calc(100% + 32px);height:34px;margin:2px -16px 0}
 .sig path{fill:none;stroke-width:2;stroke-linejoin:round}
 .sig .base{stroke:rgb(94 224 255/.2)}
@@ -81,7 +84,7 @@ h2{font:700 24px/1.1 "Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;marg
 .r3{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
 .r3 .tm{color:var(--mute);white-space:nowrap}
 .ms{font-size:13px;color:var(--mute);margin-top:2px}
-.buy{align-self:stretch;min-height:68px;border-radius:14px;border:0;background:var(--c);color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:6px;gap:1px;transition:transform .12s}
+.buy{align-self:stretch;min-height:56px;border-radius:14px;border:0;background:var(--c);color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:6px;gap:1px;transition:transform .12s}
 .buy:active{transform:scale(.96)}
 .buy span{font-size:13px;font-weight:700;opacity:.9}
 .buy b{font:700 15px/1.2 "Space Grotesk",Inter,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -205,12 +208,9 @@ body[data-tab=shop] #soins{display:block}
   <header class="top">
     <div class="top-in">
       <div class="t1"><span class="rank" id="rank">Équipe data</span><span class="rank" id="estab"></span><span class="rank rep" id="repChip" hidden></span></div>
-      <div class="money" id="money">0 €</div>
+      <div class="mrow"><div class="money" id="money">0 €</div><button class="qbtn" data-act="qty" id="qbtn" aria-label="Changer la quantité d'achat"><small>Achat</small><b id="qlab">×1</b></button></div>
       <div class="rate" id="rate">Touchez l'annotateur pour lancer sa tâche</div>
       <div class="fx" id="fx"></div>
-      <div class="seg" role="group" aria-label="Quantité à recruter">
-        <button data-act="qty" data-q="1">×1</button><button data-act="qty" data-q="10">×10</button><button data-act="qty" data-q="100">×100</button><button data-act="qty" data-q="next">Palier</button><button data-act="qty" data-q="max">Max</button>
-      </div>
     </div>
     <svg class="sig" viewBox="0 0 640 40" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path class="base" id="sig1"/><path class="beat" id="sig2"/></svg>
   </header>
@@ -362,7 +362,7 @@ const headH='<svg viewBox="0 0 24 24"><use href="#i-man"/></svg>',headM='<svg vi
 function cardHTML(l){return `<article class="card lock" id="c-${l.id}" style="--c:${l.col}">
 <button class="av" data-act="run" data-id="${l.id}" aria-label="Lancer une tâche : ${l.n}"><svg class="ic"><use href="#i-${l.ic}"/></svg><span class="lv">0</span></button>
 <div class="mid" data-act="run" data-id="${l.id}"><div class="r1"><b>${l.n}</b><span class="chip"></span><span class="team"></span></div>
-<div class="bar"><i></i></div><div class="r3"><span class="gain num"></span><span class="tm"></span></div><div class="ms"></div></div>
+<div class="bar"><i></i></div><div class="r3"><span class="gain num"></span><span class="tm"></span></div></div>
 <button class="buy off" data-act="buy" data-id="${l.id}"><span></span><b></b></button></article>`}
 const slotHTML=`<article class="card slot" style="--c:#1d6fd8"><span class="av" style="background:var(--soft);color:var(--mute)"><svg class="ic"><use href="#i-star"/></svg></span>
 <div class="mid"><div class="r1"><b>Équipe spécialisée</b></div><div class="bar"><i id="slotBar"></i></div><div class="ms">Chercheurs, ingénieurs ML ou MLOps : à choisir au niveau ${SPEC_LV} des data scientists <span id="slotTxt"></span></div></div>
@@ -372,10 +372,10 @@ const promoHTML=`<div class="promo"><div class="hero"><svg viewBox="0 0 120 90" 
 <ul><li id="req1"><i>1</i>Recruter une équipe spécialisée</li><li id="req2"><i>2</i>Budget de ${fmt(PROMO)} €</li></ul>
 <button class="btn off" data-act="promo" id="promoBtn">Lever les fonds · ${fmt(PROMO)} €</button></div>`;
 function renderList(){applySpec();const L=id=>cardHTML(ln(id));
- $('#list').innerHTML=`<div class="sec"><h2>Équipe data</h2><small>Paliers 10 · 25 · 50 · 100</small></div>${L('ann')}${L('ds')}${S.spec?L('spc'):slotHTML}
- <div class="sec"><h2>Labo de modèles</h2>${S.dir?'<small>Les paliers ajoutent des instances</small>':''}</div>${S.dir?['llm','ast','agt','mm','frt'].map(L).join(''):promoHTML}`;
+ $('#list').innerHTML=`<div class="sec"><h2>Équipe data</h2></div>${L('ann')}${L('ds')}${S.spec?L('spc'):slotHTML}
+ <div class="sec"><h2>Labo de modèles</h2></div>${S.dir?['llm','ast','agt','mm','frt'].map(L).join(''):promoHTML}`;
  R={};for(const l of LINES){const c=document.getElementById('c-'+l.id);if(!c)continue;
-  R[l.id]={c,fill:c.querySelector('.bar i'),lv:c.querySelector('.lv'),chip:c.querySelector('.chip'),team:c.querySelector('.team'),gain:c.querySelector('.gain'),tm:c.querySelector('.tm'),ms:c.querySelector('.ms'),bl:c.querySelector('.buy span'),bc:c.querySelector('.buy b'),b:c.querySelector('.buy'),st:-1}}}
+  R[l.id]={c,fill:c.querySelector('.bar i'),lv:c.querySelector('.lv'),chip:c.querySelector('.chip'),team:c.querySelector('.team'),gain:c.querySelector('.gain'),tm:c.querySelector('.tm'),bl:c.querySelector('.buy span'),bc:c.querySelector('.buy b'),b:c.querySelector('.buy'),st:-1}}}
 
 $('#specOpts').innerHTML=Object.entries(SPECS).map(([k,s])=>`<button class="opt" style="--c:${s.col}" data-act="spec" data-id="${k}"><span class="ui"><svg class="ic"><use href="#i-${s.ic}"/></svg></span><span><b>${s.n} · ${s.full}</b><small>${s.d}</small><em>${s.fx}</em></span></button>`).join('');
 
@@ -415,7 +415,8 @@ function run(id){const l=ln(id);if(!avail(l)||!S.lv[id]||S.run[id])return;S.run[
 function upg(id){const u=UPG.find(x=>x[0]===id);if(!u||has(id)||S.money<u[5])return;S.money-=u[5];S.up.push(id);
  if(u[2]==='auto')S.run[u[3]]=true;toast(u[1]+' : '+fx(u).toLowerCase());renderShop();update(true)}
 function setTab(t){S.tab=t;document.body.dataset.tab=t;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));update(true)}
-function setQty(q){S.qty=q;document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.q===q));update(true)}
+const QS=['1','10','100','next','max'],QL={'1':'×1','10':'×10','100':'×100',next:'Palier',max:'Max'};
+function setQty(q){S.qty=q;$('#qlab').textContent=QL[q];update(true)}
 function prestige(){const g=repGain();if(g<1)return;const nx=ESTAB[Math.min(S.pres+1,ESTAB.length-1)];
  msg(`Nouvelle aventure : ${nx}`,`Vous gagnez ${g} point${g>1?'s':''} de réputation (bonus total +${Math.round((S.rep+g)*REP*100)} % sur tous les gains). Budget, équipes, modèles, améliorations et spécialisation repartent de zéro.`,
   [{t:'Continuer ici',cls:'ghost'},{t:'Revendre et refonder',fn:()=>{
@@ -424,7 +425,7 @@ function prestige(){const g=repGain();if(g<1)return;const nx=ESTAB[Math.min(S.pr
    toast(`${nx} : +${Math.round(S.rep*REP*100)} % sur tous les gains`)}}])}
 
 document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act,id=t.dataset.id;
- if(a==='run')run(id);else if(a==='buy')buy(id);else if(a==='up')upg(id);else if(a==='tab')setTab(t.dataset.tab);else if(a==='qty')setQty(t.dataset.q);
+ if(a==='run')run(id);else if(a==='buy')buy(id);else if(a==='up')upg(id);else if(a==='tab')setTab(t.dataset.tab);else if(a==='qty')setQty(QS[(QS.indexOf(S.qty)+1)%QS.length]);
  else if(a==='openspec'){if(S.lv.ds>=SPEC_LV)openSpec();else toast(`Atteignez le niveau ${SPEC_LV} des data scientists`)}
  else if(a==='spec'){if(S.spec)return;S.spec=id;closeAll();renderList();renderShop();toast(`Nouvelle équipe : ${SPECS[id].pl}. Recrutez le premier !`);update(true)}
  else if(a==='close')closeAll();
@@ -473,9 +474,7 @@ function update(force){const now=performance.now();
   r.chip.textContent=A&&lv?(autoUp(l.id)?'Auto':'Hackathon'):'';
   r.gain.textContent=lv?`+${fmt(rev(l))} €`:(l.g==='t2'?'Pas encore déployé':'Pas encore recruté');
   r.tm.textContent=ft(d);
-  const nx=MS.find(m=>m>lv);
-  r.ms.textContent=nx?`Niveau ${nx} : ${st+1} ${l.u} (${lv}/${nx})`:'Capacité maximale';
-  const n=qty(l),c=cost(l,n);r.bl.textContent=lv?(l.g==='t2'?`Améliorer ×${n}`:`Recruter ×${n}`):(l.g==='t2'?'Déployer':'Recruter');r.bc.textContent=fmt(c)+' €';r.b.classList.toggle('off',S.money<c)}
+  const n=qty(l),c=cost(l,n);r.bl.textContent=lv?`×${n}`:(l.g==='t2'?'Déployer':'Recruter');r.bc.textContent=fmt(c)+' €';r.b.classList.toggle('off',S.money<c)}
  if(!S.spec&&$('#slotBar')){const ok=S.lv.ds>=SPEC_LV;$('#slotBar').style.transform=`scaleX(${Math.min(1,S.lv.ds/SPEC_LV)})`;$('#slotTxt').textContent=`(${Math.min(S.lv.ds,SPEC_LV)}/${SPEC_LV})`;
   $('#slotBtn').classList.toggle('off',!ok);$('#slotBtn').firstElementChild.textContent=ok?'Débloqué':'Data sci.';$('#slotBtn').lastElementChild.textContent=ok?'Choisir':`Niv. ${SPEC_LV}`}
  if(!S.dir&&$('#promoBtn')){$('#req1').classList.toggle('ok',S.lv.spc>0);$('#req2').classList.toggle('ok',S.money>=PROMO);$('#promoBtn').classList.toggle('off',!(S.lv.spc>0&&S.money>=PROMO))}
