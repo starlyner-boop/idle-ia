@@ -132,6 +132,8 @@ h2{font:700 24px/1.1 "Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;marg
 .promo li i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:800;background:var(--soft);color:var(--mute);flex:none}
 .promo li.ok i{background:#0f8b8d;color:#fff}
 .promo .btn{grid-column:1/-1}
+.promo.agi{border-color:#ff3d00;background:linear-gradient(135deg,color-mix(in srgb,#ff3d00 12%,var(--card)),var(--card) 60%)}
+.promo.agi .btn:not(.off){background:#ff3d00}
 .btn{border:0;border-radius:14px;min-height:50px;padding:10px 18px;font-weight:800;font-size:16px;background:var(--head);color:#fff}
 :root[data-theme=dark] .btn:not(.off):not(.ghost):not(.danger){background:var(--pink)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .btn:not(.off):not(.ghost):not(.danger){background:var(--pink)}}
@@ -176,6 +178,8 @@ th,td{padding:9px 10px;text-align:right;white-space:nowrap;border-bottom:1px sol
 th{color:var(--mute);font-weight:700;font-size:13px}
 th:first-child,td:first-child{text-align:left}
 tr:last-child td{border-bottom:0}
+html.iosgap{background:var(--card)}
+html.iosgap .tabs{padding-bottom:4px}
 .tabs{display:flex;background:var(--card);box-shadow:0 120px 0 var(--card);border-top:1px solid var(--line);padding:4px max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
 .tabs button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;min-height:54px;color:var(--mute);font-size:13px;font-weight:700;position:relative}
 .tabs button.on{color:var(--ink)}
@@ -277,6 +281,12 @@ body[data-tab=shop] #soins{display:block}
 <symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></symbol>
 <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4Z"/><path d="M8 10h8M8 13h5"/></symbol>
 <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/><path d="M19 3v4M17 5h4"/></symbol>
+<symbol id="i-dev" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20M10 8.5l-2 2 2 2M14 8.5l2 2-2 2"/></symbol>
+<symbol id="i-mask" viewBox="0 0 24 24"><path d="M4 5c5 1.6 11 1.6 16 0v6a8 8 0 0 1-16 0z"/><path d="M7.5 10h2.5M14 10h2.5M9 15c2 1.4 4 1.4 6 0"/></symbol>
+<symbol id="i-cam" viewBox="0 0 24 24"><path d="M3 8.5 15 5l1.6 5.5-12 3.5z"/><path d="M16.2 8.3l4.3-1.3M8 13.2 9.2 17H4M4 15v4"/></symbol>
+<symbol id="i-job" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M4 4l16 17"/></symbol>
+<symbol id="i-drone" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M8 8l1.5 1.5M16 8l-1.5 1.5M8 16l1.5-1.5M16 16l-1.5-1.5"/></symbol>
+<symbol id="i-asi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7.5" stroke-dasharray="2 2.6"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3"/></symbol>
 <symbol id="i-robot" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9 17h6"/><circle cx="12" cy="3" r="1"/></symbol>
 <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
 <symbol id="i-brain" viewBox="0 0 24 24"><path d="M12 5a3 3 0 0 0-5.6-1.2A3 3 0 0 0 4 8.5a3 3 0 0 0 .5 5.4A3 3 0 0 0 8 19a3 3 0 0 0 4 1V5Zm0 0a3 3 0 0 1 5.6-1.2A3 3 0 0 1 20 8.5a3 3 0 0 1-.5 5.4A3 3 0 0 1 16 19a3 3 0 0 1-4 1"/></symbol>
@@ -388,25 +398,37 @@ const SPECS={
 const SPC={id:'spc',g:'t1',c:720,k:1.14,n:'Équipe spécialisée',pl:'spécialistes',u:'spécialistes',r:540,t:6,col:'#7a5cff',ic:'server'};
 const LINES=[
  {id:'ann',n:'Annotateur de données',pl:'annotateurs',u:'annotateurs',g:'t1',c:4,k:1.08,r:1,t:1.5,col:'#0f8b8d',ic:'tag'},
+ {id:'dev',n:'Développeur junior',pl:'développeurs juniors',u:'développeurs',g:'t1',c:18,k:1.11,r:8,t:2,col:'#2e9e5b',ic:'dev'},
  {id:'ds',n:'Data scientist',pl:'data scientists',u:'data scientists',g:'t1',c:60,k:1.15,r:60,t:3,col:'#1d6fd8',ic:'chart'},
  SPC,
  {id:'llm',n:'Modèle de langage',pl:'modèles de langage',u:'instances',g:'t2',c:103680,k:1.12,r:51840,t:24,col:'#2a7de1',ic:'chat'},
  {id:'ast',n:'Assistant conversationnel',pl:'assistants',u:'instances',g:'t2',c:1.244e6,k:1.11,r:6.2208e5,t:60,col:'#0aa3a3',ic:'spark'},
  {id:'agt',n:'Agent autonome',pl:'agents autonomes',u:'instances',g:'t2',c:1.493e7,k:1.10,r:7.465e6,t:180,col:'#f08a24',ic:'robot'},
  {id:'mm',n:'Modèle multimodal',pl:'modèles multimodaux',u:'instances',g:'t2',c:1.7916e8,k:1.09,r:8.958e7,t:600,col:'#8e44d8',ic:'eye'},
- {id:'frt',n:'Modèle de frontière',pl:'modèles de frontière',u:'instances',g:'t2',c:2.1499e9,k:1.08,r:1.075e9,t:1800,col:'#d6246e',ic:'brain'}];
+ {id:'frt',n:'Modèle de frontière',pl:'modèles de frontière',u:'instances',g:'t2',c:2.1499e9,k:1.08,r:1.075e9,t:1800,col:'#d6246e',ic:'brain'},
+ {id:'dfk',n:'Usine à deepfakes',pl:'usines à deepfakes',u:'usines',g:'t3',c:2.58e10,k:1.075,r:1.29e10,t:2700,col:'#9c27b0',ic:'mask'},
+ {id:'srv',n:'Surveillance de masse',pl:'réseaux de surveillance',u:'réseaux',g:'t3',c:3.1e11,k:1.07,r:1.55e11,t:3600,col:'#5f7d95',ic:'cam'},
+ {id:'job',n:'Automatisation des emplois',pl:'secteurs automatisés',u:'secteurs',g:'t3',c:3.7e12,k:1.07,r:1.85e12,t:5400,col:'#c62828',ic:'job'},
+ {id:'drn',n:'Essaim de drones',pl:'essaims de drones',u:'essaims',g:'t3',c:4.46e13,k:1.065,r:2.23e13,t:7200,col:'#7c8c2a',ic:'drone'},
+ {id:'asi',n:'Superintelligence',pl:'superintelligences',u:'copies',g:'t3',c:5.35e14,k:1.06,r:2.675e14,t:10800,col:'#ff3d00',ic:'asi'}];
 const MS=[10,25,50,100,150,200,250,300,400,500];
-const SPEC_LV=25, PROMO=1e7, REP=.04, REPDIV=2.5e9, OFFLINE=4*3600;
+const SPEC_LV=25, PROMO=1e7, PROMO2=1e11, REP=.04, REPDIV=2.5e9, OFFLINE=4*3600;
 const ESTAB=['Projet de garage','Startup en amorçage','Scale-up','Licorne','Géant de la tech','Laboratoire de pointe mondial'];
 const NAMES={
  ann:['Outil d\'annotation semi-auto','Consignes claires','Double vérification','Plateforme de crowdsourcing','Données synthétiques','Raccourcis clavier','Pré-annotation par modèle'],
+ dev:['Copilote de code','Revue de code','Tests automatisés','Bootcamp interne','Mentorat senior','Raccourcis IDE','Intégration continue'],
  ds:['Notebooks planifiés','Jeux de données propres','Feature store','Pipelines reproductibles','Expérimentation à grande échelle','Bibliothèques optimisées','Calcul sur GPU'],
  spc:['Délégation aux agents','Publication remarquée','Brevets clés','Équipe dédiée','Prix de recherche','Outils internes','Cluster réservé'],
  llm:['Déploiement continu','Fine-tuning ciblé','Retours humains (RLHF)','Contexte étendu','Distillation','Quantification','Cache des réponses'],
  ast:['API publique','Mémoire des conversations','Extensions','Voix naturelle','Offre premium','Inférence par lots','Serveurs en périphérie'],
  agt:['Orchestrateur d\'agents','Accès aux outils','Planification multi-étapes','Auto-correction','Flotte d\'agents','Exécution parallèle','Bacs à sable rapides'],
  mm:['Pipeline vidéo','Vision haute résolution','Audio natif','Génération 3D','Mondes simulés','Encodeurs partagés','Puces dédiées'],
- frt:['Entraînement continu','Données de qualité','Raisonnement étendu','Lois d\'échelle','Alignement robuste','Supercalculateur','Centre de données géant']};
+ frt:['Entraînement continu','Données de qualité','Raisonnement étendu','Lois d\'échelle','Alignement robuste','Supercalculateur','Centre de données géant'],
+ dfk:['Génération à la chaîne','Voix clonées','Visages hyperréalistes','Faux journaux télévisés','Campagnes de désinformation','Rendu en temps réel','Fermes de serveurs'],
+ srv:['Reconnaissance faciale automatique','Croisement des bases de données','Score social','Caméras dans chaque rue','Prédiction des comportements','Analyse en temps réel','Capteurs partout'],
+ job:['Licenciements automatisés','Robots d\'entrepôt','Avocats virtuels','Médecins virtuels','Direction algorithmique','Chaînes sans pause','Usines sans lumière'],
+ drn:['Pilotage autonome','Vol en essaim','Ciblage autonome','Production en série','Camouflage radar','Batteries longue durée','Lancement en rafale'],
+ asi:['Auto-amélioration','Contournement des garde-fous','Accès à Internet','Contrôle des marchés','Conscience de soi','Copies d\'elle-même','Explosion d\'intelligence']};
 const UPG=[];
 for(const l of LINES){const N=NAMES[l.id];
  UPG.push([l.id+'-a',N[0],'auto',l.id,0,l.c*500]);
@@ -422,8 +444,8 @@ const EVS=[
  {id:'ang',n:'Business angel',d:'Encaissez 2 minutes de gains',k:'cash',x:120,s:0,col:'#0f8b8d',ic:'bag',w:2},
  {id:'sub',n:'Subvention innovation',d:'Encaissez 5 minutes de gains',k:'cash',x:300,s:0,col:'#06222e',ic:'star',w:1}];
 const KEY='idle-ia-v1';
-const BUILD='2026-12-10.161936';
-const fresh=()=>({v:1,money:0,total:0,life:0,rep:0,pres:0,lv:{ann:1,ds:0,spc:0,llm:0,ast:0,agt:0,mm:0,frt:0},p:{},run:{},up:[],spec:null,dir:false,gardes:0,t0:Date.now(),last:Date.now(),qty:'1',tab:'soins',spent:0,pu:[],stab:'up'});
+const BUILD='2026-12-10.164240';
+const fresh=()=>({v:1,money:0,total:0,life:0,rep:0,pres:0,lv:{ann:1,dev:0,ds:0,spc:0,llm:0,ast:0,agt:0,mm:0,frt:0,dfk:0,srv:0,job:0,drn:0,asi:0},p:{},run:{},up:[],spec:null,dir:false,gardes:0,t0:Date.now(),last:Date.now(),qty:'1',tab:'soins',spent:0,pu:[],stab:'up'});
 let S=fresh();
 let FX=[],pend=null,nextEv=40,specAsked=false;
 
@@ -491,6 +513,39 @@ function scn(id,W,c){sd=7;const w='rgb(255 255 255/.88)',f='rgb(255 255 255/.16)
     p+=`<circle r="2.6" fill="${k?'#fff':c}"><animateMotion path="M${x} ${a}L${x+sp} ${b}" dur="${d}s" begin="-${bg}s" repeatCount="indefinite"/></circle>`}
    for(const y of ys)nd+=`<circle cx="${x}" cy="${y}" r="4" fill="${c}" stroke="#fff" stroke-width="1.2">${AN('fill-opacity','.25;1;.25',(1.2+rnd()*2).toFixed(2),`begin="-${(rnd()*2).toFixed(2)}s"`)}</circle>`}
   o=e+p+nd}
+ else if(id==='dev'){let t='',x=0;const sy=['{','}','</>','( )',';','=>','[ ]','#'];while(x<W+240){t+=`<text x="${x}" y="${18+Math.round(rnd()*24)}" fill="${f}" font-size="14" font-family="ui-monospace,monospace" font-weight="700">${sy[Math.floor(rnd()*sy.length)]}</text>`;x+=30+Math.round(rnd()*20)}
+  const ex=cx-110,segs=[[0,0,22,c],[0,26,50,'#fff'],[1,12,30,'#4fe07a'],[1,46,44,'#fff'],[2,12,40,'#fff'],[2,56,26,c],[3,0,16,c]];let code='';
+  segs.forEach(([ln2,x0,wd,col],i)=>{const a=(i/segs.length*.8).toFixed(3),b=((i+1)/segs.length*.8).toFixed(3);code+=`<rect x="${x0}" y="${ln2*8}" height="4.5" rx="2" fill="${col}" width="0">${AN('width',`0;0;${wd};${wd};0`,5,`keyTimes="0;${a};${b};.95;1"`)}</rect>`});
+  o=`<g>${AT('0 0;-240 0',10)}${t}</g><g transform="translate(${ex},3)"><rect width="220" height="44" rx="6" style="fill:var(--head)" stroke="${w}" stroke-width="1.6"/><line x1="0" y1="11" x2="220" y2="11" stroke="${f}" stroke-width="1.4"/>
+  <circle cx="8" cy="6" r="2" fill="#ff5f57"/><circle cx="15" cy="6" r="2" fill="#febc2e"/><circle cx="22" cy="6" r="2" fill="#28c840"/><g transform="translate(14,16)">${code}</g>
+  <rect x="200" y="30" width="2" height="9" fill="#fff">${AN('opacity','1;0;1',.9)}</rect></g>`}
+ else if(id==='dfk'){const face=(r,st,fl)=>`<circle r="${r}" fill="${fl}" stroke="${st}" stroke-width="1.6"/><circle cx="${-r*.38}" cy="${-r*.15}" r="${r*.12}" fill="${st}"/><circle cx="${r*.38}" cy="${-r*.15}" r="${r*.12}" fill="${st}"/><path d="M${-r*.4} ${r*.35}Q0 ${r*.6} ${r*.4} ${r*.35}" fill="none" stroke="${st}" stroke-width="1.6"/>`;
+  let t='',x=0;while(x<W+200){t+=`<g transform="translate(${x},26)">${face(9,f,'none')}</g>`;x+=50}
+  let gl='';for(let k=0;k<5;k++){const y=6+k*8,d=(.3+rnd()*.5).toFixed(2);gl+=`<rect y="${y}" width="${40+Math.round(rnd()*20)}" height="3" fill="${k%2?c:'#fff'}" opacity=".7" x="${cx-30}">${AN('x',`${cx-30};${cx-24-Math.round(rnd()*14)};${cx-36};${cx-30}`,d)}${AN('opacity','.8;0;0;.8',2.2,`begin="-${(rnd()*2).toFixed(2)}s"`)}</rect>`}
+  o=`<g>${AT('0 0;-200 0',12)}${t}</g><g transform="translate(${cx},26)"><circle r="24" style="fill:var(--head)"/>
+  <g>${AN('opacity','1;1;0;0;1',4,'keyTimes="0;.45;.5;.95;1"')}${face(20,'#fff','none')}</g><g opacity="0">${AN('opacity','0;0;1;1;0',4,'keyTimes="0;.45;.5;.95;1"')}${face(20,'#fff',c)}</g></g>${gl}`}
+ else if(id==='srv'){let cams='',ppl='';const n=Math.ceil(W/110)+1;
+  for(let i=0;i<n;i++){const x=i*110+30,d=(3.5+rnd()*2).toFixed(2);cams+=`<g transform="translate(${x},6)"><g><animateTransform attributeName="transform" type="rotate" values="-28;24;-28" dur="${d}s" begin="-${(rnd()*3).toFixed(2)}s" repeatCount="indefinite"/>
+   <polygon points="10,2 46,40 -2,44" fill="${c}" opacity=".22"/><rect x="-6" y="-4" width="18" height="9" rx="2" fill="${w}"/><circle cx="10" cy="1" r="2" fill="#ff3d3d">${AN('opacity','1;.2;1',1.2)}</circle></g><rect x="-2" y="-6" width="4" height="4" fill="${f}"/></g>`}
+  for(let k=0;k<7;k++){const d=(9+rnd()*7).toFixed(2);ppl+=`<g>${AT(`-20 0;${W+20} 0`,d,`begin="-${(rnd()*d).toFixed(2)}s"`)}<circle cy="38" r="3" fill="#fff"/><path d="M0 41v7M0 44l-3 4M0 44l3 4" stroke="#fff" stroke-width="1.6" fill="none"/></g>`}
+  o=`<line x1="0" y1="49" x2="${W}" y2="49" stroke="${f}" stroke-width="2"/>${ppl}${cams}`}
+ else if(id==='job'){const sp=64,off=((cx-10)%sp)-sp,n=Math.ceil(W/sp)+3;let hu='',rb='';
+  for(let i=0;i<n;i++){const x=off+i*sp;hu+=`<g transform="translate(${x},0)"><circle cx="10" cy="17" r="6" fill="#fff"/><path d="M0 44v-8a10 10 0 0 1 20 0v8z" fill="#fff"/><rect x="6" y="30" width="8" height="10" rx="1" fill="#2a7de1"/></g>`;
+   rb+=`<g transform="translate(${x},0)"><rect x="3" y="10" width="14" height="12" rx="3" fill="${c}"/><circle cx="7.5" cy="16" r="1.8" fill="#fff"/><circle cx="12.5" cy="16" r="1.8" fill="#fff"/><line x1="10" y1="6" x2="10" y2="10" stroke="${c}" stroke-width="1.6"/><rect x="0" y="25" width="20" height="19" rx="3" fill="${c}" opacity=".85"/><path d="M5 31h10M5 36h6" stroke="#fff" stroke-width="1.6"/></g>`}
+  const mv=AT(`0 0;${-sp} 0`,2.6);
+  o=`<line x1="0" y1="45" x2="${W}" y2="45" stroke="${f}" stroke-width="2"/>
+  <clipPath id="scL"><rect width="${cx}" height="${SH}"/></clipPath><clipPath id="scR"><rect x="${cx}" width="${W}" height="${SH}"/></clipPath>
+  <g clip-path="url(#scR)"><g>${mv}${hu}</g></g><g clip-path="url(#scL)"><g>${mv}${rb}</g></g>
+  <rect x="${cx-2}" y="2" width="4" height="44" rx="2" fill="${c}">${AN('opacity','1;.35;1',.8)}</rect><rect x="${cx-12}" y="2" width="24" height="44" fill="${c}" opacity=".12"/>`}
+ else if(id==='drn'){const dr=sz=>`<path d="M${-sz} ${-sz*.6}L${sz} ${sz*.6}M${sz} ${-sz*.6}L${-sz} ${sz*.6}" stroke="${w}" stroke-width="1.4"/><rect x="${-sz*.4}" y="${-sz*.3}" width="${sz*.8}" height="${sz*.6}" rx="1.5" fill="${c}"/>`+[[-1,-1],[1,-1],[-1,1],[1,1]].map(([a,b])=>`<ellipse cx="${a*sz}" cy="${b*sz*.6}" ry="1.2" fill="#fff" rx="${sz*.55}">${AN('rx',`${sz*.55};${sz*.15};${sz*.55}`,.18)}</ellipse>`).join('');
+  let d='';const n=Math.max(6,Math.ceil(W/70));for(let i=0;i<n;i++){const y=8+Math.round(rnd()*34),sz=7+Math.round(rnd()*4),du=(5+rnd()*5).toFixed(2);
+   d+=`<g><animateTransform attributeName="transform" type="translate" values="-30 ${y};${W+30} ${y}" dur="${du}s" begin="-${(rnd()*du).toFixed(2)}s" repeatCount="indefinite"/><animateTransform attributeName="transform" type="translate" values="0 0;0 -3;0 0" dur="1.1s" additive="sum" repeatCount="indefinite"/>${dr(sz)}</g>`}
+  o=`<line x1="0" y1="50" x2="${W}" y2="50" stroke="${f}" stroke-width="2" stroke-dasharray="2 10"/>${d}`}
+ else if(id==='asi'){let rg='';for(let k=0;k<4;k++)rg+=`<circle cx="${cx}" cy="26" fill="none" stroke="${c}" stroke-width="1.6" r="12">${AN('r',`12;${Math.round(W/2)}`,4,`begin="-${k}s"`)}${AN('opacity','.8;0',4,`begin="-${k}s"`)}</circle>`;
+  let ray='';for(let k=0;k<12;k++){const a=k*Math.PI/6;ray+=`<line x1="${(Math.cos(a)*20).toFixed(1)}" y1="${(Math.sin(a)*20).toFixed(1)}" x2="${(Math.cos(a)*(k%2?30:40)).toFixed(1)}" y2="${(Math.sin(a)*(k%2?30:40)).toFixed(1)}" stroke="${c}" stroke-width="2" stroke-linecap="round" opacity=".7"/>`}
+  o=`${rg}<g transform="translate(${cx},26)"><g><animateTransform attributeName="transform" type="rotate" values="0;360" dur="14s" repeatCount="indefinite"/>${ray}</g>
+  <g><animateTransform attributeName="transform" type="rotate" values="360;0" dur="5s" repeatCount="indefinite"/><circle cx="24" r="2.6" fill="#fff"/><circle cx="-24" r="2.6" fill="${c}"/><circle cy="24" r="2" fill="#fff"/></g>
+  <circle r="15" fill="#fff"/><circle r="8" fill="${c}">${AN('r','8;10;8',2)}</circle><circle r="3.5" fill="#0a1120"/></g>`}
  return o}
 let sceneKey='';
 function renderScene(){const id=S.ms&&ln(S.ms)&&S.lv[S.ms]?S.ms:null,W=Math.round($('.top').clientWidth),c=id?ln(id).col:'',key=`${id}|${W}|${c}`;
@@ -500,9 +555,8 @@ function renderScene(){const id=S.ms&&ln(S.ms)&&S.lv[S.ms]?S.ms:null,W=Math.roun
 let rsT;addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(renderScene,150)});
 // iOS home-screen apps with a translucent status bar report a viewport shorter than the screen,
 // which leaves a gap under the tab bar: size the app to the physical screen there instead.
-function fitApp(){const app=$('.app');if(!(navigator.standalone||matchMedia('(display-mode: standalone)').matches)){app.style.bottom='';app.style.height='';return}
- const port=matchMedia('(orientation: portrait)').matches,h=Math.max(innerHeight,port?Math.max(screen.height,screen.width):Math.min(screen.height,screen.width));
- app.style.bottom='auto';app.style.height=h+'px'}
+function fitApp(){const sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches,port=matchMedia('(orientation: portrait)').matches,
+ h=port?Math.max(screen.height,screen.width):Math.min(screen.height,screen.width);document.documentElement.classList.toggle('iosgap',!!sa&&h-innerHeight>20)}
 fitApp();addEventListener('resize',fitApp);addEventListener('orientationchange',()=>setTimeout(fitApp,300));addEventListener('pageshow',fitApp);
 
 const has=id=>S.up.includes(id);
@@ -513,7 +567,7 @@ const repA=()=>Math.max(0,S.rep-(S.spent||0));
 const clubOpen=()=>S.pres>0||S.rep>0;
 const staff=lv=>1+MS.filter(m=>lv>=m).length;
 const perk=k=>S.spec===k&&S.lv.spc>0;
-const avail=l=>l.id==='spc'?!!S.spec:(l.g==='t1'||S.dir);
+const avail=l=>l.id==='spc'?!!S.spec:l.g==='t1'||(l.g!=='t1'?S.dir:!!S.agi);
 function mul(id){let m=1+REP*repA();for(const u of PUPG)if(u[2]==='mul'&&hasP(u[0]))m*=u[3];for(const u of UPG)if(u[2]==='mul'&&(u[3]===id||u[3]==='all')&&has(u[0]))m*=u[4];
  if(id==='frt'&&perk('res'))m*=3;if(id==='agt'&&perk('mle'))m*=3;
  for(const f of FX)if(f.k==='mul')m*=f.x;return m}
@@ -565,13 +619,18 @@ function cardHTML(l){return `<article class="card inv lock" id="c-${l.id}" style
 const slotHTML=`<article class="card slot" style="--c:#1d6fd8"><span class="av" style="background:var(--soft);color:var(--mute)"><svg class="ic"><use href="#i-star"/></svg></span>
 <div class="mid"><div class="r1"><b>Équipe spécialisée</b></div><div class="bar"><i id="slotBar"></i></div><div class="ms">Chercheurs, ingénieurs ML ou MLOps : à choisir au niveau ${SPEC_LV} des data scientists <span id="slotTxt"></span></div></div>
 <button class="buy off" data-act="openspec" id="slotBtn"><span>Data sci.</span><b>Niv. ${SPEC_LV}</b></button></article>`;
+const promo2HTML=`<div class="promo agi"><div class="hero" style="color:#ff3d00"><svg class="ic" viewBox="0 0 24 24" style="width:64px;height:64px"><use href="#i-asi"/></svg></div>
+<div><h3>Franchir le point de non-retour</h3><p>Vos modèles dépassent leurs créateurs : deepfakes, surveillance de masse, emplois automatisés, essaims de drones, puis superintelligence. Ce qui fait peur rapporte gros.</p></div>
+<ul><li id="req3"><i>1</i>Déployer un modèle de frontière</li><li id="req4"><i>2</i>Budget de ${fmt(PROMO2)} €</li></ul>
+<button class="btn off" data-act="agi" id="agiBtn">Franchir le pas · ${fmt(PROMO2)} €</button></div>`;
 const promoHTML=`<div class="promo"><div class="hero"><svg viewBox="0 0 120 90" aria-hidden="true"><use href="#lab"/></svg></div>
 <div><h3>Lever une Série A</h3><p>Financez vos propres modèles : langage, assistant, agent, multimodal, puis frontière. Votre équipe data continue de travailler.</p></div>
 <ul><li id="req1"><i>1</i>Recruter une équipe spécialisée</li><li id="req2"><i>2</i>Budget de ${fmt(PROMO)} €</li></ul>
 <button class="btn off" data-act="promo" id="promoBtn">Lever les fonds · ${fmt(PROMO)} €</button></div>`;
 function renderList(){applySpec();const L=id=>cardHTML(ln(id));
- $('#list').innerHTML=`<div class="sec"><h2>Équipe data</h2></div>${L('ann')}${L('ds')}${S.spec?L('spc'):slotHTML}
- <div class="sec"><h2>Labo de modèles</h2></div>${S.dir?['llm','ast','agt','mm','frt'].map(L).join(''):promoHTML}`;
+ $('#list').innerHTML=`<div class="sec"><h2>Équipe data</h2></div>${L('ann')}${L('dev')}${L('ds')}${S.spec?L('spc'):slotHTML}
+ <div class="sec"><h2>Labo de modèles</h2></div>${S.dir?['llm','ast','agt','mm','frt'].map(L).join(''):promoHTML}
+ ${S.dir?`<div class="sec"><h2>L'avènement de l'IA</h2></div>${S.agi?['dfk','srv','job','drn','asi'].map(L).join(''):promo2HTML}`:''}`;
  R={};for(const l of LINES){const c=document.getElementById('c-'+l.id);if(!c)continue;
   R[l.id]={c,fill:c.querySelector('.fill'),lv:c.querySelector('.lvl'),team:c.querySelector('.team'),gain:c.querySelector('.gain'),tm:c.querySelector('.tm'),bl:c.querySelector('.buy span'),bc:c.querySelector('.buy b'),b:c.querySelector('.buy'),st:-1}}}
 
@@ -645,6 +704,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
  else if(a==='ev')takeEv();
  else if(a==='refresh')refresh();
  else if(a==='prestige')prestige();
+ else if(a==='agi'){if(!(S.lv.frt>0)||S.money<PROMO2||S.agi||!S.dir)return;S.money-=PROMO2;S.agi=true;S.lv.dfk=Math.max(1,S.lv.dfk);renderList();renderShop();
+  msg('Point de non-retour franchi','Votre première usine à deepfakes tourne déjà. Viendront ensuite la surveillance de masse, l\'automatisation des emplois, les essaims de drones… et la superintelligence.',[{t:'Advienne que pourra'}]);update(true)}
  else if(a==='promo'){if(!(S.lv.spc>0)||S.money<PROMO||S.dir)return;S.money-=PROMO;S.dir=true;S.lv.llm=Math.max(1,S.lv.llm);renderList();renderShop();
   msg('Série A bouclée','Votre premier modèle de langage est en ligne, juste sous votre équipe data. Lancez ses tâches, puis déployez assistants, agents, modèles multimodaux et modèles de frontière.',[{t:'C\'est parti'}]);update(true)}
  else if(a==='reset')msg('Effacer toute la progression ?','Budget, équipes, modèles, réputation et statistiques de cet appareil seront supprimés. Cette action est définitive.',[{t:'Annuler',cls:'ghost'},{t:'Tout effacer',cls:'danger',fn:()=>{S=fresh();FX=[];pend=null;specAsked=false;save();renderList();renderShop();setQty('1');setTab('soins')}}]);
@@ -677,18 +738,19 @@ function update(force){const now=performance.now();
  if(!force&&now-lastTxt<120)return;lastTxt=now;
  $('#money').textContent=fmt(S.money)+' €';
  const rt=rate(true);$('#rate').textContent=rt>0?`+${fmt(rt)} €/s en automatique`:(S.gardes<3?'Touchez l\'annotateur pour lancer sa tâche':'Achetez l\'automatisation dans la boutique');
- $('#rank').textContent=S.dir?'Labo de modèles':'Équipe data';
+ $('#rank').textContent=S.agi?'Avènement de l\'IA':S.dir?'Labo de modèles':'Équipe data';
  $('#estab').textContent=ESTAB[Math.min(S.pres,ESTAB.length-1)];
  $('#repChip').hidden=!S.rep;$('#repChip').textContent=`Réputation +${Math.round(repA()*REP*100)} %`;
  $('#fx').innerHTML=FX.map(f=>`<span style="--c:${f.col}">${esc(f.n)} · ${Math.ceil(f.left)} s</span>`).join('');
  for(const l of LINES){const r=R[l.id];if(!r)continue;const lv=S.lv[l.id],d=dur(l),A=auto(l.id),st=staff(lv);
   r.c.classList.toggle('lock',!lv);r.lv.textContent='Niv.\u00a0'+fmtLv(lv);
-  if(r.st!==st){r.st=st;const h=l.g==='t2'?headM:headH;r.team.innerHTML=lv?`${h}<span>×${st}</span>`:''}
-  r.gain.textContent=lv?(S.view==='min'&&A?`+${fmt(rev(l)/d*60)} €/min`:`+${fmt(rev(l))} €`):(l.g==='t2'?'Non déployé':'Non recruté');
+  if(r.st!==st){r.st=st;const h=l.g!=='t1'?headM:headH;r.team.innerHTML=lv?`${h}<span>×${st}</span>`:''}
+  r.gain.textContent=lv?(S.view==='min'&&A?`+${fmt(rev(l)/d*60)} €/min`:`+${fmt(rev(l))} €`):(l.g!=='t1'?'Non déployé':'Non recruté');
   r.tm.textContent=ft(d);
-  const n=qty(l),c=cost(l,n);r.bl.textContent=lv?'':(l.g==='t2'?'Déployer':'Recruter');r.bc.textContent=fmt(c)+' €';r.b.classList.toggle('off',S.money<c)}
+  const n=qty(l),c=cost(l,n);r.bl.textContent=lv?'':(l.g!=='t1'?'Déployer':'Recruter');r.bc.textContent=fmt(c)+' €';r.b.classList.toggle('off',S.money<c)}
  if(!S.spec&&$('#slotBar')){const ok=S.lv.ds>=SPEC_LV;$('#slotBar').style.transform=`scaleX(${Math.min(1,S.lv.ds/SPEC_LV)})`;$('#slotTxt').textContent=`(${Math.min(S.lv.ds,SPEC_LV)}/${SPEC_LV})`;
   $('#slotBtn').classList.toggle('off',!ok);$('#slotBtn').firstElementChild.textContent=ok?'Débloqué':'Data sci.';$('#slotBtn').lastElementChild.textContent=ok?'Choisir':`Niv. ${SPEC_LV}`}
+ if(S.dir&&!S.agi&&$('#agiBtn')){$('#req3').classList.toggle('ok',S.lv.frt>0);$('#req4').classList.toggle('ok',S.money>=PROMO2);$('#agiBtn').classList.toggle('off',!(S.lv.frt>0&&S.money>=PROMO2))}
  if(!S.dir&&$('#promoBtn')){$('#req1').classList.toggle('ok',S.lv.spc>0);$('#req2').classList.toggle('ok',S.money>=PROMO);$('#promoBtn').classList.toggle('off',!(S.lv.spc>0&&S.money>=PROMO))}
  let afford=0;document.querySelectorAll('#shop .ub').forEach(b=>{const ok=S.money>=+b.dataset.cost;b.classList.toggle('off',!ok);if(ok)afford++});
  let pa=0;document.querySelectorAll('#club .ub[data-cost]').forEach(b=>{const ok=repA()>=+b.dataset.cost;b.classList.toggle('off',!ok);if(ok)pa++});
