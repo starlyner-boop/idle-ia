@@ -42,17 +42,17 @@ button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
 .rf .ic{width:20px;height:20px}
 .rf.spin .ic{animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.money{font:700 clamp(28px,8.5vw,52px)/1.05 "Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;margin-top:8px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.money{font:700 clamp(26px,7.5vw,52px)/1.05 "Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;margin-top:8px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rate{font-size:15px;color:#9fd3e6;margin-top:2px}
 .fx{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .fx:empty{display:none}
 .fx span{font-size:13px;font-weight:800;background:#fff;color:var(--c);padding:3px 10px;border-radius:999px;white-space:nowrap}
-.mrow{display:flex;align-items:center;gap:12px;margin-top:8px}
+.mrow{display:flex;align-items:center;gap:8px;margin-top:8px}
 .mrow .money{flex:1;margin-top:0}
-.qbtn{flex:none;border:0;border-radius:14px;background:#fff;color:#06222e;min-width:66px;min-height:52px;padding:4px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;transition:transform .12s}
+.qbtn{flex:none;border:0;border-radius:14px;background:#fff;color:#06222e;min-width:58px;min-height:48px;padding:4px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;transition:transform .12s}
 .qbtn:active{transform:scale(.94)}
 .qbtn small{font-size:13px;font-weight:700;color:#4b6571}
-.qbtn b{font:700 18px "Space Grotesk",Inter,sans-serif}
+.qbtn b{font:700 16px "Space Grotesk",Inter,sans-serif}
 .qbtn.alt{background:rgb(255 255 255/.12);color:#fff}
 .qbtn.alt small{color:#9fd3e6}
 .au{position:absolute;top:-9px;right:-12px;background:var(--card);color:var(--ink);border:1px solid var(--line);font:700 13px/22px "Space Grotesk",Inter,sans-serif;border-radius:999px;padding:0 7px}
@@ -101,7 +101,17 @@ h2{font:700 24px/1.1 "Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;marg
 .card.lock .av,.card.lock .mid{opacity:.55}
 .card.lock .av{background:var(--mute)}
 .card.slot{border-style:dashed;background:transparent}
-.pop{position:absolute;left:84px;top:34px;font:700 15px "Space Grotesk",Inter,sans-serif;color:var(--c);pointer-events:none;animation:up .9s ease-out forwards;white-space:nowrap}
+.card.inv{grid-template-columns:auto minmax(0,1fr) 96px;gap:0;padding:0;align-items:stretch;border-radius:16px;margin-bottom:8px}
+.inv .av{width:48px;height:48px;border-radius:13px;margin:9px 12px 9px 9px;align-self:center}
+.inv .av .ic{width:26px;height:26px}
+.inv .mid{position:relative;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:8px 10px}
+.inv .fill{position:absolute;inset:0;background:color-mix(in srgb,var(--c) 26%,transparent);transform-origin:left;transform:scaleX(0);pointer-events:none}
+.inv .r1,.inv .r3{position:relative}
+.inv .r1{flex-wrap:nowrap}
+.inv .r1 b{font-size:15px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inv .team{flex:none;gap:2px}
+.inv .buy{border-radius:0 15px 15px 0;min-height:0;padding:6px 8px}
+.pop{position:absolute;left:72px;top:-12px;z-index:2;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:0 8px;font-size:14px !important;line-height:22px;font:700 15px "Space Grotesk",Inter,sans-serif;color:var(--c);pointer-events:none;animation:up .9s ease-out forwards;white-space:nowrap}
 @keyframes up{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-22px)}}
 .promo{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center}
 .hero{display:grid;place-items:center;height:96px;border-radius:14px;background:#06222e;color:#fff}
@@ -173,7 +183,7 @@ tr:last-child td{border-bottom:0}
 .toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translate(-50%,-20px);background:#ff2e7e;color:#fff;border:1px solid rgb(255 255 255/.18);box-shadow:0 6px 20px rgb(0 0 0/.25);padding:10px 16px;border-radius:14px;font-size:14px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;z-index:60;max-width:calc(100% - 32px);text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .foot{color:var(--mute);font-size:13px;margin-top:8px}
-@media (max-width:380px){.card{grid-template-columns:48px minmax(0,1fr) 92px;gap:10px;padding:10px}.av{width:48px;height:48px}.pop{left:64px}.promo{grid-template-columns:72px minmax(0,1fr)}.hero{height:72px}.hero svg{width:60px}}
+@media (max-width:380px){.card{grid-template-columns:48px minmax(0,1fr) 92px;gap:10px;padding:10px}.av{width:48px;height:48px}.pop{left:72px}.card.inv{grid-template-columns:auto minmax(0,1fr) 86px}.inv .av{width:44px;height:44px;margin:8px 10px 8px 8px}.promo{grid-template-columns:72px minmax(0,1fr)}.hero{height:72px}.hero svg{width:60px}}
 .boost{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom));width:96px;height:96px;border-radius:24px;border:0;padding:0;background:#06222e;color:#fff;overflow:hidden;z-index:35;box-shadow:0 10px 28px rgb(0 0 0/.3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;touch-action:manipulation;-webkit-touch-callout:none;transition:transform .08s}
 .boost:active{transform:scale(.92)}
 .boost i{position:absolute;inset:0;background:var(--pink);transform-origin:bottom;transform:scaleY(0)}
@@ -330,7 +340,7 @@ const EVS=[
  {id:'ang',n:'Business angel',d:'Encaissez 2 minutes de gains',k:'cash',x:120,s:0,col:'#0f8b8d',ic:'bag',w:2},
  {id:'sub',n:'Subvention innovation',d:'Encaissez 5 minutes de gains',k:'cash',x:300,s:0,col:'#06222e',ic:'star',w:1}];
 const KEY='idle-ia-v1';
-const BUILD='2026-12-10.135015';
+const BUILD='2026-12-10.140229';
 const fresh=()=>({v:1,money:0,total:0,life:0,rep:0,pres:0,lv:{ann:1,ds:0,spc:0,llm:0,ast:0,agt:0,mm:0,frt:0},p:{},run:{},up:[],spec:null,dir:false,gardes:0,t0:Date.now(),last:Date.now(),qty:'1',tab:'soins'});
 let S=fresh();
 let FX=[],pend=null,nextEv=40,specAsked=false;
@@ -382,10 +392,10 @@ function load(d){
 // list
 let R={};
 const headH='<svg viewBox="0 0 24 24"><use href="#i-man"/></svg>',headM='<svg viewBox="0 0 24 24"><use href="#i-chip"/></svg>';
-function cardHTML(l){return `<article class="card lock" id="c-${l.id}" style="--c:${l.col}">
+function cardHTML(l){return `<article class="card inv lock" id="c-${l.id}" style="--c:${l.col}">
 <button class="av" data-act="run" data-id="${l.id}" aria-label="Lancer une tâche : ${l.n}"><svg class="ic"><use href="#i-${l.ic}"/></svg><span class="lv">0</span><span class="au" hidden>Auto</span></button>
 <div class="mid" data-act="run" data-id="${l.id}"><div class="r1"><b>${l.n}</b><span class="team"></span></div>
-<div class="bar"><i></i></div><div class="r3"><span class="gain num"></span><span class="tm"></span></div></div>
+<i class="fill"></i><div class="r3"><span class="gain num"></span><span class="tm"></span></div></div>
 <button class="buy off" data-act="buy" data-id="${l.id}"><span></span><b></b></button></article>`}
 const slotHTML=`<article class="card slot" style="--c:#1d6fd8"><span class="av" style="background:var(--soft);color:var(--mute)"><svg class="ic"><use href="#i-star"/></svg></span>
 <div class="mid"><div class="r1"><b>Équipe spécialisée</b></div><div class="bar"><i id="slotBar"></i></div><div class="ms">Chercheurs, ingénieurs ML ou MLOps : à choisir au niveau ${SPEC_LV} des data scientists <span id="slotTxt"></span></div></div>
@@ -398,7 +408,7 @@ function renderList(){applySpec();const L=id=>cardHTML(ln(id));
  $('#list').innerHTML=`<div class="sec"><h2>Équipe data</h2></div>${L('ann')}${L('ds')}${S.spec?L('spc'):slotHTML}
  <div class="sec"><h2>Labo de modèles</h2></div>${S.dir?['llm','ast','agt','mm','frt'].map(L).join(''):promoHTML}`;
  R={};for(const l of LINES){const c=document.getElementById('c-'+l.id);if(!c)continue;
-  R[l.id]={c,fill:c.querySelector('.bar i'),lv:c.querySelector('.lv'),au:c.querySelector('.au'),team:c.querySelector('.team'),gain:c.querySelector('.gain'),tm:c.querySelector('.tm'),bl:c.querySelector('.buy span'),bc:c.querySelector('.buy b'),b:c.querySelector('.buy'),st:-1}}}
+  R[l.id]={c,fill:c.querySelector('.fill'),lv:c.querySelector('.lv'),au:c.querySelector('.au'),team:c.querySelector('.team'),gain:c.querySelector('.gain'),tm:c.querySelector('.tm'),bl:c.querySelector('.buy span'),bc:c.querySelector('.buy b'),b:c.querySelector('.buy'),st:-1}}}
 
 $('#specOpts').innerHTML=Object.entries(SPECS).map(([k,s])=>`<button class="opt" style="--c:${s.col}" data-act="spec" data-id="${k}"><span class="ui"><svg class="ic"><use href="#i-${s.ic}"/></svg></span><span><b>${s.n} · ${s.full}</b><small>${s.d}</small><em>${s.fx}</em></span></button>`).join('');
 
@@ -496,9 +506,9 @@ function update(force){const now=performance.now();
  $('#fx').innerHTML=FX.map(f=>`<span style="--c:${f.col}">${esc(f.n)} · ${Math.ceil(f.left)} s</span>`).join('');
  for(const l of LINES){const r=R[l.id];if(!r)continue;const lv=S.lv[l.id],d=dur(l),A=auto(l.id),st=staff(lv);
   r.c.classList.toggle('lock',!lv);r.lv.textContent=lv;
-  if(r.st!==st){r.st=st;const h=l.g==='t2'?headM:headH;r.team.innerHTML=lv?h.repeat(Math.min(st,5))+(st>5?`<span>+${st-5}</span>`:''):''}
+  if(r.st!==st){r.st=st;const h=l.g==='t2'?headM:headH;r.team.innerHTML=lv?`${h}<span>×${st}</span>`:''}
   r.au.hidden=!(A&&lv);r.au.classList.toggle('tmp',!autoUp(l.id));r.au.title=autoUp(l.id)?'Automatique':'Hackathon en cours';
-  r.gain.textContent=lv?(S.view==='min'&&A?`+${fmt(rev(l)/d*60)} €/min`:`+${fmt(rev(l))} €`):(l.g==='t2'?'Pas encore déployé':'Pas encore recruté');
+  r.gain.textContent=lv?(S.view==='min'&&A?`+${fmt(rev(l)/d*60)} €/min`:`+${fmt(rev(l))} €`):(l.g==='t2'?'Non déployé':'Non recruté');
   r.tm.textContent=ft(d);
   const n=qty(l),c=cost(l,n);r.bl.textContent=lv?'':(l.g==='t2'?'Déployer':'Recruter');r.bc.textContent=fmt(c)+' €';r.b.classList.toggle('off',S.money<c)}
  if(!S.spec&&$('#slotBar')){const ok=S.lv.ds>=SPEC_LV;$('#slotBar').style.transform=`scaleX(${Math.min(1,S.lv.ds/SPEC_LV)})`;$('#slotTxt').textContent=`(${Math.min(S.lv.ds,SPEC_LV)}/${SPEC_LV})`;
