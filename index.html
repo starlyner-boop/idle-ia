@@ -55,8 +55,7 @@ button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
 .qbtn b{font:700 18px "Space Grotesk",Inter,sans-serif}
 .qbtn.alt{background:rgb(255 255 255/.12);color:#fff}
 .qbtn.alt small{color:#9fd3e6}
-.au{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;background:#fff;color:var(--c);border:2px solid var(--card);display:grid;place-items:center}
-.au .ic{width:12px;height:12px;stroke-width:3}
+.au{position:absolute;top:-9px;right:-12px;background:var(--card);color:var(--ink);border:1px solid var(--line);font:700 13px/22px "Space Grotesk",Inter,sans-serif;border-radius:999px;padding:0 7px}
 .au.tmp{background:#7a5cff;color:#fff;border-color:#7a5cff}
 .sig{display:block;width:calc(100% + 32px);height:34px;margin:2px -16px 0}
 .sig path{fill:none;stroke-width:2;stroke-linejoin:round}
@@ -331,7 +330,7 @@ const EVS=[
  {id:'ang',n:'Business angel',d:'Encaissez 2 minutes de gains',k:'cash',x:120,s:0,col:'#0f8b8d',ic:'bag',w:2},
  {id:'sub',n:'Subvention innovation',d:'Encaissez 5 minutes de gains',k:'cash',x:300,s:0,col:'#06222e',ic:'star',w:1}];
 const KEY='idle-ia-v1';
-const BUILD='2026-12-10.134751';
+const BUILD='2026-12-10.135015';
 const fresh=()=>({v:1,money:0,total:0,life:0,rep:0,pres:0,lv:{ann:1,ds:0,spc:0,llm:0,ast:0,agt:0,mm:0,frt:0},p:{},run:{},up:[],spec:null,dir:false,gardes:0,t0:Date.now(),last:Date.now(),qty:'1',tab:'soins'});
 let S=fresh();
 let FX=[],pend=null,nextEv=40,specAsked=false;
@@ -384,7 +383,7 @@ function load(d){
 let R={};
 const headH='<svg viewBox="0 0 24 24"><use href="#i-man"/></svg>',headM='<svg viewBox="0 0 24 24"><use href="#i-chip"/></svg>';
 function cardHTML(l){return `<article class="card lock" id="c-${l.id}" style="--c:${l.col}">
-<button class="av" data-act="run" data-id="${l.id}" aria-label="Lancer une tâche : ${l.n}"><svg class="ic"><use href="#i-${l.ic}"/></svg><span class="lv">0</span><span class="au" hidden><svg class="ic"><use href="#i-auto"/></svg></span></button>
+<button class="av" data-act="run" data-id="${l.id}" aria-label="Lancer une tâche : ${l.n}"><svg class="ic"><use href="#i-${l.ic}"/></svg><span class="lv">0</span><span class="au" hidden>Auto</span></button>
 <div class="mid" data-act="run" data-id="${l.id}"><div class="r1"><b>${l.n}</b><span class="team"></span></div>
 <div class="bar"><i></i></div><div class="r3"><span class="gain num"></span><span class="tm"></span></div></div>
 <button class="buy off" data-act="buy" data-id="${l.id}"><span></span><b></b></button></article>`}
