@@ -6,7 +6,6 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#06222e">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Idle IA">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -182,10 +181,10 @@ th,td{padding:9px 10px;text-align:right;white-space:nowrap;border-bottom:1px sol
 th{color:var(--mute);font-weight:700;font-size:13px}
 th:first-child,td:first-child{text-align:left}
 tr:last-child td{border-bottom:0}
-.tabs{display:flex;background:var(--nav);box-shadow:0 200px 0 var(--nav);border-top:1px solid rgb(255 255 255/.07);padding:10px max(8px,env(safe-area-inset-right)) var(--navpb,max(6px,env(safe-area-inset-bottom))) max(8px,env(safe-area-inset-left))}
-.tabs button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:2px;color:rgb(255 255 255/.62);font-size:12px;font-weight:600;position:relative}
-.tabs button .ic{box-sizing:border-box;width:56px;height:32px;padding:4px 16px;border-radius:16px;transition:background .15s}
-.tabs button.on{color:#ff5a9a}
+.tabs{display:flex;background:var(--nav);box-shadow:0 200px 0 var(--nav);border-top:1px solid rgb(255 255 255/.07);padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.tabs button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 0;color:rgb(255 255 255/.62);font-size:11px;font-weight:500;position:relative}
+.tabs button .ic{box-sizing:border-box;width:48px;height:28px;padding:4px 14px;border-radius:999px;transition:background .15s}
+.tabs button.on{color:#ff5a9a;font-weight:600}
 .tabs button.on .ic{background:rgb(255 46 126/.2)}
 .dot{position:absolute;top:-4px;left:calc(50% + 10px);background:var(--pink);color:#fff;font-size:12px;font-weight:800;border-radius:99px;min-width:19px;line-height:19px;padding:0 5px}
 .dot:empty{display:none}
@@ -448,7 +447,7 @@ const EVS=[
  {id:'ang',n:'Business angel',d:'Encaissez 2 minutes de gains',k:'cash',x:120,s:0,col:'#0f8b8d',ic:'bag',w:2},
  {id:'sub',n:'Subvention innovation',d:'Encaissez 5 minutes de gains',k:'cash',x:300,s:0,col:'#06222e',ic:'star',w:1}];
 const KEY='idle-ia-v1';
-const BUILD='2026-12-10.171945';
+const BUILD='2026-12-10.172408';
 const fresh=()=>({v:1,money:0,total:0,life:0,rep:0,pres:0,lv:{ann:1,dev:0,ds:0,spc:0,llm:0,ast:0,agt:0,mm:0,frt:0,dfk:0,srv:0,job:0,drn:0,asi:0},p:{},run:{},up:[],spec:null,dir:false,gardes:0,t0:Date.now(),last:Date.now(),qty:'1',tab:'soins',spent:0,pu:[],stab:'up'});
 let S=fresh();
 let FX=[],pend=null,nextEv=40,specAsked=false;
@@ -557,13 +556,7 @@ function renderScene(){const id=S.ms&&ln(S.ms)&&S.lv[S.ms]?S.ms:null,W=Math.roun
  el.innerHTML=id?`<svg width="${W}" height="${SH}" viewBox="0 0 ${W} ${SH}" aria-hidden="true">${scn(id,W,c)}</svg>`:'';
  if(id&&matchMedia('(prefers-reduced-motion: reduce)').matches)el.firstChild.pauseAnimations()}
 let rsT;addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(renderScene,150)});
-// iOS home-screen apps with a translucent status bar report a viewport shorter than the screen,
-// which leaves a gap under the tab bar: size the app to the physical screen there instead.
-function fitApp(){const sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches,port=matchMedia('(orientation: portrait)').matches,
- h=port?Math.max(screen.height,screen.width):Math.min(screen.height,screen.width);const gap=Math.max(0,h-innerHeight);document.documentElement.classList.toggle('iosgap',!!sa&&gap>20);
- // labels end ~46px above the physical screen bottom, whatever strip iOS leaves under the app
- document.documentElement.style.setProperty('--navpb',sa?Math.max(2,46-gap)+'px':'')}
-fitApp();addEventListener('resize',fitApp);addEventListener('orientationchange',()=>setTimeout(fitApp,300));addEventListener('pageshow',fitApp);
+
 
 const has=id=>S.up.includes(id);
 // Club des fondateurs: permanent perks bought with reputation points (spent points stop giving their % bonus)
