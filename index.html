@@ -33,7 +33,7 @@ button{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer}
 button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
 .ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .num{font-family:"Space Grotesk",Inter,sans-serif}
-.app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.app{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
 .top{background:var(--head);color:#fff;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));position:relative;overflow:hidden}
 .top-in{max-width:1240px;margin:0 auto}
 .thd{display:flex;align-items:flex-start;gap:8px}
@@ -61,6 +61,8 @@ button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
 .qbtn.alt small{color:#9fd3e6}
 .au{position:absolute;top:-9px;right:-12px;background:var(--card);color:var(--ink);border:1px solid var(--line);font:700 13px/22px "Space Grotesk",Inter,sans-serif;border-radius:999px;padding:0 7px}
 .au.tmp{background:#7a5cff;color:#fff;border-color:#7a5cff}
+.scene{display:block;height:52px;margin:2px -16px 0;overflow:hidden}
+.scene svg{display:block}
 .sig{display:block;width:calc(100% + 32px);height:34px;margin:2px -16px 0}
 .sig path{fill:none;stroke-width:2;stroke-linejoin:round}
 .sig .base{stroke:rgb(94 224 255/.2)}
@@ -302,7 +304,8 @@ body[data-tab=shop] #soins{display:block}
       <div class="rate" id="rate">Touchez l'annotateur pour lancer sa tâche</div>
       <div class="fx" id="fx"></div>
     </div>
-    <svg class="sig" viewBox="0 0 640 40" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path class="base" id="sig1"/><path class="beat" id="sig2"/></svg>
+    <div class="scene" id="scene" hidden></div>
+    <svg class="sig" id="sigSvg" viewBox="0 0 640 40" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path class="base" id="sig1"/><path class="beat" id="sig2"/></svg>
   </header>
 
   <div class="body">
@@ -419,12 +422,83 @@ const EVS=[
  {id:'ang',n:'Business angel',d:'Encaissez 2 minutes de gains',k:'cash',x:120,s:0,col:'#0f8b8d',ic:'bag',w:2},
  {id:'sub',n:'Subvention innovation',d:'Encaissez 5 minutes de gains',k:'cash',x:300,s:0,col:'#06222e',ic:'star',w:1}];
 const KEY='idle-ia-v1';
-const BUILD='2026-12-10.150930';
+const BUILD='2026-12-10.160553';
 const fresh=()=>({v:1,money:0,total:0,life:0,rep:0,pres:0,lv:{ann:1,ds:0,spc:0,llm:0,ast:0,agt:0,mm:0,frt:0},p:{},run:{},up:[],spec:null,dir:false,gardes:0,t0:Date.now(),last:Date.now(),qty:'1',tab:'soins',spent:0,pu:[],stab:'up'});
 let S=fresh();
 let FX=[],pend=null,nextEv=40,specAsked=false;
 
 const ln=id=>LINES.find(l=>l.id===id);
+// header illustration: one animated scene per investment, shown for the line whose staff milestone was reached last
+const SH=52;let sd=1;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+const AT=(vals,dur,extra='')=>`<animateTransform attributeName="transform" type="translate" values="${vals}" dur="${dur}s" repeatCount="indefinite" ${extra}/>`;
+const AN=(attr,vals,dur,extra='')=>`<animate attributeName="${attr}" values="${vals}" dur="${dur}s" repeatCount="indefinite" ${extra}/>`;
+function scn(id,W,c){sd=7;const w='rgb(255 255 255/.88)',f='rgb(255 255 255/.16)',cx=Math.round(W/2);let o='';
+ if(id==='ann'){const sp=72,off=((cx-13)%sp)-sp,n=Math.ceil(W/sp)+3;let bx='',tg='';
+  for(let i=0;i<n;i++){const x=off+i*sp;
+   bx+=`<g transform="translate(${x},16)"><rect width="26" height="26" rx="6" fill="none" stroke="${w}" stroke-width="1.6"/><circle cx="8" cy="9" r="2.6" fill="${w}"/><path d="M3 22l7-7 5 5 3-3 5 5" fill="none" stroke="${w}" stroke-width="1.6" stroke-linejoin="round"/></g>`;
+   tg+=`<g transform="translate(${x+16},9)"><path d="M0 0h10l5 5-5 5H0z" fill="${c}"/><circle cx="3" cy="5" r="1.4" fill="#fff"/></g>`}
+  const mv=AT(`0 0;${-sp} 0`,2.4);
+  o=`<line x1="0" y1="46" x2="${W}" y2="46" stroke="${f}" stroke-width="2"/><g>${mv}${bx}</g>
+  <clipPath id="scL"><rect width="${cx}" height="${SH}"/></clipPath><g clip-path="url(#scL)"><g>${mv}${tg}</g></g>
+  <g transform="translate(${cx-2},0)"><g>${AT('0 -4;0 -4;0 5;0 -4',2.4,'keyTimes="0;.8;.92;1"')}<line x1="9" y1="-10" x2="9" y2="4" stroke="${w}" stroke-width="2"/><path d="M0 4h13l6 6-6 6H0z" fill="${c}" stroke="#fff" stroke-width="1"/></g></g>`}
+ else if(id==='ds'){const sp=16,n=Math.ceil(W/sp);let b='';
+  for(let i=0;i<n;i++){const hs=[0,0,0].map(()=>8+Math.round(rnd()*30)),v=[...hs,hs[0]];
+   b+=`<rect x="${i*sp+3}" width="10" rx="2" fill="${c}" opacity="${(.35+rnd()*.5).toFixed(2)}" y="${46-v[0]}" height="${v[0]}">${AN('height',v.join(';'),3+(i%5)*.4)}${AN('y',v.map(h=>46-h).join(';'),3+(i%5)*.4)}</rect>`}
+  let pts=[],len=0;for(let x=0;x<=W;x+=24){const y=Math.round(40-(x/W)*28+Math.sin(x/37)*5);if(pts.length){const [a,bb]=pts[pts.length-1];len+=Math.hypot(x-a,y-bb)}pts.push([x,y])}
+  len=Math.ceil(len);
+  o=`${b}<polyline points="${pts.join(' ')}" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="${len}" stroke-dashoffset="${len}">${AN('stroke-dashoffset',`${len};0;0`,5,'keyTimes="0;.7;1"')}</polyline>`}
+ else if(id==='spc'){const sp=110,n=Math.ceil(W/sp)+1;let r='';
+  for(let i=0;i<n;i++){const x=i*sp+20;r+=`<g transform="translate(${x},4)"><rect width="36" height="40" rx="5" fill="none" stroke="${w}" stroke-width="1.6"/>`;
+   for(let k=0;k<3;k++)r+=`<line x1="6" y1="${10+k*11}" x2="22" y2="${10+k*11}" stroke="${f}" stroke-width="3" stroke-linecap="round"/><circle cx="29" cy="${10+k*11}" r="2.4" fill="${k===1?c:'#4fe07a'}">${AN('opacity','1;.15;1',(.6+rnd()*1.4).toFixed(2),`begin="-${(rnd()*2).toFixed(2)}s"`)}</circle>`;
+   r+=`<line x1="18" y1="40" x2="18" y2="46" stroke="${f}" stroke-width="2"/></g>`}
+  let pk='';for(let k=0;k<6;k++)pk+=`<circle r="2.8" cy="50" fill="${c}">${AN('cx',`-10;${W+10}`,4,`begin="-${(k*4/6).toFixed(2)}s"`)}</circle>`;
+  o=`<line x1="0" y1="50" x2="${W}" y2="50" stroke="${f}" stroke-width="2"/>${r}${pk}`}
+ else if(id==='llm'){let t='',x=0;while(x<W+200){const wd=14+Math.round(rnd()*36);t+=`<rect x="${x}" y="40" width="${wd}" height="6" rx="3" fill="${f}"/>`;x+=wd+8}
+  const tok=[34,22,40,18,28];let line='',tx=0;tok.forEach((wd,i)=>{const a=i/tok.length,b2=(i+1)/tok.length*.75;line+=`<rect x="${tx}" y="0" height="6" rx="3" fill="#fff" width="0">${AN('width',`0;0;${wd};${wd};0`,4,`keyTimes="0;${(a*.75).toFixed(3)};${b2.toFixed(3)};.95;1"`)}</rect>`;tx+=wd+5});
+  o=`<g>${AT('0 0;-200 0',8)}${t}</g>
+  <g transform="translate(${cx-150},6)"><rect width="76" height="24" rx="10" fill="none" stroke="${w}" stroke-width="1.6"/><rect x="10" y="9" width="40" height="6" rx="3" fill="${w}"/><path d="M14 24l-4 7 10-7" fill="none" stroke="${w}" stroke-width="1.6"/></g>
+  <g transform="translate(${cx-60},4)"><rect width="190" height="30" rx="12" fill="${c}"/><path d="M168 30l8 7-2-7" fill="${c}"/><g transform="translate(12,12)">${line}</g><rect x="176" y="10" width="2" height="10" fill="#fff">${AN('opacity','1;0;1',.9)}</rect></g>`}
+ else if(id==='ast'){let st='';const star=(sz,col)=>`<path d="M0 ${-sz}Q0 0 ${sz} 0Q0 0 0 ${sz}Q0 0 ${-sz} 0Q0 0 0 ${-sz}Z" fill="${col}"/>`;
+  const n=Math.ceil(W/38);for(let i=0;i<n;i++){const x=Math.round(i*38+rnd()*24),y=Math.round(8+rnd()*36);if(Math.abs(x-cx)<44)continue;const d=(1.6+rnd()*1.8).toFixed(2);
+   st+=`<g transform="translate(${x},${y})"><g><animateTransform attributeName="transform" type="scale" values="0;1;0" dur="${d}s" begin="-${(rnd()*3).toFixed(2)}s" repeatCount="indefinite"/>${star(3+Math.round(rnd()*4),i%3?w:c)}</g></g>`}
+  o=`${st}<g transform="translate(${cx},26)"><circle r="20" fill="${c}" opacity=".25">${AN('r','14;22;14',2.4)}${AN('opacity','.35;.08;.35',2.4)}</circle>
+  <g><animateTransform attributeName="transform" type="rotate" values="0;90" dur="6s" repeatCount="indefinite"/><g><animateTransform attributeName="transform" type="scale" values="1;1.18;1" dur="2.4s" repeatCount="indefinite"/>${star(17,c)}${star(8,'#fff')}</g></g></g>`}
+ else if(id==='agt'){const sp=150,off=((cx-60)%sp)-sp,n=Math.ceil(W/sp)+3;let ok='',todo='';
+  for(let i=0;i<n;i++){const x=off+i*sp;ok+=`<g transform="translate(${x},38)"><circle r="7" fill="#4fe07a"/><path d="M-3.5 0l2.5 2.5 4.5-4.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+   todo+=`<circle cx="${x}" cy="38" r="7" fill="none" stroke="${w}" stroke-width="1.6" stroke-dasharray="3 3"/>`}
+  const mv=AT(`0 0;${-sp} 0`,4.7);
+  o=`<line x1="0" y1="48" x2="${W}" y2="48" stroke="${f}" stroke-width="2" stroke-dasharray="8 8">${AN('stroke-dashoffset','0;16',.5)}</line>
+  <clipPath id="scL"><rect width="${cx-10}" height="${SH}"/></clipPath><clipPath id="scR"><rect x="${cx-10}" width="${W}" height="${SH}"/></clipPath>
+  <g clip-path="url(#scL)"><g>${mv}${ok}</g></g><g clip-path="url(#scR)"><g>${mv}${todo}</g></g>
+  <g transform="translate(${cx-12},0)"><g>${AT('0 0;0 -2;0 0',.5)}
+   <line x1="12" y1="2" x2="12" y2="7" stroke="${w}" stroke-width="1.6"/><circle cx="12" cy="2" r="2.2" fill="${c}"/>
+   <rect x="1" y="7" width="22" height="15" rx="4" fill="${c}"/><circle cx="8" cy="14" r="2.2" fill="#fff"/><circle cx="16" cy="14" r="2.2" fill="#fff"/>
+   <rect x="3" y="24" width="18" height="13" rx="3" fill="${w}"/><rect x="21" y="26" width="10" height="9" rx="1.5" fill="none" stroke="${c}" stroke-width="2"/></g>
+   <line x1="8" y1="37" x2="8" y2="48" stroke="${w}" stroke-width="3" stroke-linecap="round">${AN('x2','4;12;4',.5)}</line>
+   <line x1="16" y1="37" x2="16" y2="48" stroke="${w}" stroke-width="3" stroke-linecap="round">${AN('x2','20;12;20',.5)}</line></g>`}
+ else if(id==='mm'){let t='',x=0,k=0;while(x<W+240){const g=k%3;
+   t+=g===0?`<g transform="translate(${x},14)"><rect width="30" height="22" rx="4" fill="none" stroke="${f}" stroke-width="1.6"/><circle cx="9" cy="8" r="3" fill="${f}"/><path d="M3 20l8-7 6 5 4-3 7 5" fill="none" stroke="${f}" stroke-width="1.6"/></g>`
+    :g===1?`<g transform="translate(${x},25)">${[4,10,16,8,13,6,11].map((h,j)=>`<line x1="${j*5}" y1="${-h}" x2="${j*5}" y2="${h}" stroke="${f}" stroke-width="2.4" stroke-linecap="round"/>`).join('')}</g>`
+    :`<g transform="translate(${x},14)">${[30,24,28,16].map((wd,j)=>`<rect y="${j*6}" width="${wd}" height="3" rx="1.5" fill="${f}"/>`).join('')}</g>`;x+=80;k++}
+  o=`<g>${AT('0 0;-240 0',9)}${t}</g><rect y="2" width="3" height="${SH-4}" rx="1.5" fill="${c}" opacity=".6">${AN('x',`0;${W}`,4.5)}</rect>
+  <g transform="translate(${cx},25)"><ellipse rx="40" ry="22" style="fill:var(--head)"/><g><animateTransform attributeName="transform" type="scale" values="1 1;1 1;1 .08;1 1" keyTimes="0;.9;.95;1" dur="4s" repeatCount="indefinite"/>
+   <path d="M-30 0Q0-26 30 0Q0 26-30 0Z" fill="#fff"/><g>${AT('-7 0;7 0;-7 0',4)}<circle r="10" fill="${c}"/><circle r="4.5" fill="#0a1120"/><circle cx="3" cy="-3" r="2" fill="#fff"/></g>
+   <path d="M-30 0Q0-26 30 0Q0 26-30 0Z" fill="none" stroke="${w}" stroke-width="1.6"/></g></g>`}
+ else if(id==='frt'){const sp=56,ys=[10,26,42],n=Math.ceil(W/sp)+1;let e='',p='',nd='';
+  for(let i=0;i<n;i++){const x=i*sp+20;
+   if(i<n-1)for(const a of ys)for(const b of ys){e+=`<line x1="${x}" y1="${a}" x2="${x+sp}" y2="${b}" stroke="${f}" stroke-width="1"/>`}
+   if(i<n-1)for(let k=0;k<2;k++){const a=ys[Math.floor(rnd()*3)],b=ys[Math.floor(rnd()*3)],d=(1+rnd()).toFixed(2),bg=(rnd()*2).toFixed(2);
+    p+=`<circle r="2.6" fill="${k?'#fff':c}"><animateMotion path="M${x} ${a}L${x+sp} ${b}" dur="${d}s" begin="-${bg}s" repeatCount="indefinite"/></circle>`}
+   for(const y of ys)nd+=`<circle cx="${x}" cy="${y}" r="4" fill="${c}" stroke="#fff" stroke-width="1.2">${AN('fill-opacity','.25;1;.25',(1.2+rnd()*2).toFixed(2),`begin="-${(rnd()*2).toFixed(2)}s"`)}</circle>`}
+  o=e+p+nd}
+ return o}
+let sceneKey='';
+function renderScene(){const id=S.ms&&ln(S.ms)&&S.lv[S.ms]?S.ms:null,W=Math.round($('.top').clientWidth),c=id?ln(id).col:'',key=`${id}|${W}|${c}`;
+ if(key===sceneKey)return;sceneKey=key;const el=$('#scene');$('#sigSvg').style.display=id?'none':'';el.hidden=!id;
+ el.innerHTML=id?`<svg width="${W}" height="${SH}" viewBox="0 0 ${W} ${SH}" aria-hidden="true">${scn(id,W,c)}</svg>`:'';
+ if(id&&matchMedia('(prefers-reduced-motion: reduce)').matches)el.firstChild.pauseAnimations()}
+let rsT;addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(renderScene,150)});
+
 const has=id=>S.up.includes(id);
 // Club des fondateurs: permanent perks bought with reputation points (spent points stop giving their % bonus)
 const PUPG=[['p-mul','Réseau de business angels','mul',2,2,'Tous les gains ×2','×2','#7a5cff'],['p-spd','Accélérateur de startups','spd',3,3,'Toutes les tâches 3× plus rapides','<svg class="ic"><use href="#i-fast"/></svg>','#ff2e7e']];
@@ -537,6 +611,7 @@ function buy(id){const l=ln(id);if(!avail(l))return;
  const before=staff(S.lv[id]),was=S.lv[id];S.money-=c;S.lv[id]+=n;const after=staff(S.lv[id]);
  if(!was)toast(`${l.n} : touchez sa carte pour lancer une tâche`);
  else if(after>before)toast(`Palier ${MS[after-2]} : ${after} ${l.u}`);
+ if(after>before&&S.ms!==id){S.ms=id;renderScene()}
  if(id==='ds'&&S.lv.ds>=SPEC_LV&&!S.spec&&!specAsked)openSpec();
  update(true)}
 function run(id){const l=ln(id);if(!avail(l)||!S.lv[id]||S.run[id])return;S.run[id]=true;S.p[id]=S.p[id]||0}
@@ -550,7 +625,7 @@ function prestige(){const g=repGain();if(g<1)return;const nx=ESTAB[Math.min(S.pr
  msg(`Nouvelle aventure : ${nx}`,`Vous gagnez ${g} point${g>1?'s':''} de réputation (bonus total +${Math.round((repA()+g)*REP*100)} % sur tous les gains). Budget, équipes, modèles, améliorations et spécialisation repartent de zéro.`,
   [{t:'Continuer ici',cls:'ghost'},{t:'Revendre et refonder',fn:()=>{
    const keep={rep:S.rep+g,pres:S.pres+1,life:S.life,gardes:S.gardes,t0:S.t0,qty:S.qty,spent:S.spent||0,pu:S.pu.slice(),stab:S.stab};
-   S=Object.assign(fresh(),keep);FX=[];pend=null;specAsked=false;renderList();renderShop();setTab('soins');save();
+   S=Object.assign(fresh(),keep);FX=[];pend=null;specAsked=false;renderList();renderShop();setTab('soins');renderScene();save();
    toast(`${nx} : +${Math.round(repA()*REP*100)} % sur tous les gains`);if(S.pres===1)setTimeout(()=>toast('Nouveau : le Club des fondateurs est ouvert dans la Boutique'),2600)}}])}
 
 document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act,id=t.dataset.id;
@@ -649,7 +724,7 @@ function start(data){
  if(away>60&&rt>0){const g=rt*away;earn(g);
   msg('Pendant votre absence',`Vos équipes et vos modèles ont tourné pendant ${fh(away).replace(/ /g,' ')} et rapporté ${fmt(g).replace(/ /g,' ')} €.`,[{t:'Encaisser'}])}
  window.claude?.hot?.snapshot?.(()=>S);
- setSkin(document.documentElement.dataset.skin);
+ setSkin(document.documentElement.dataset.skin);renderScene();
  renderList();renderShop();setQty(S.qty||'1');setView(S.view==='min'?'min':'task');setTab(S.tab==='shop'&&innerWidth>=1000?'soins':(S.tab||'soins'));
  lastT=performance.now();requestAnimationFrame(frame);
  $('#ver').textContent=`Version ${BUILD} · mise à jour automatique`;
