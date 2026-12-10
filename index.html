@@ -449,7 +449,7 @@ const EVS=[
  {id:'ang',n:'Business angel',d:'Encaissez 2 minutes de gains',k:'cash',x:120,s:0,col:'#0f8b8d',ic:'bag',w:2},
  {id:'sub',n:'Subvention innovation',d:'Encaissez 5 minutes de gains',k:'cash',x:300,s:0,col:'#06222e',ic:'star',w:1}];
 const KEY='idle-ia-v1';
-const BUILD='2026-12-10.171135';
+const BUILD='2026-12-10.171533';
 const fresh=()=>({v:1,money:0,total:0,life:0,rep:0,pres:0,lv:{ann:1,dev:0,ds:0,spc:0,llm:0,ast:0,agt:0,mm:0,frt:0,dfk:0,srv:0,job:0,drn:0,asi:0},p:{},run:{},up:[],spec:null,dir:false,gardes:0,t0:Date.now(),last:Date.now(),qty:'1',tab:'soins',spent:0,pu:[],stab:'up'});
 let S=fresh();
 let FX=[],pend=null,nextEv=40,specAsked=false;
@@ -793,7 +793,7 @@ async function checkUpdate(){try{const r=await fetch('version.json?t='+Date.now(
  if(!j||!j.v||j.v===BUILD)return;let last=null;try{last=JSON.parse(localStorage.getItem('idle-ia-upd')||'null')}catch(e){}
  if(last&&last.v===j.v&&Date.now()-last.t<120000)return;
  try{localStorage.setItem('idle-ia-upd',JSON.stringify({v:j.v,t:Date.now()}))}catch(e){}reloadTo(j.v)}catch(e){}}
-setInterval(checkUpdate,60000);
+setInterval(checkUpdate,60000);setTimeout(checkUpdate,800);addEventListener("pageshow",e=>{if(e.persisted)checkUpdate()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 function start(data){
  S=load(data);
