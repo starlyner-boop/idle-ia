@@ -13,7 +13,8 @@
 <title>Idle IA</title>
 <meta name="claude:search" content="Jeu incrémental (idle clicker) sur le thème de l'intelligence artificielle : on lance les tâches d'annotateurs et de data scientists, on recrute, on passe des paliers d'équipe et on achète des améliorations. On ouvre une équipe spécialisée (chercheurs, ingénieurs ML ou MLOps), on lève une Série A pour déployer des modèles de langage, assistants, agents, modèles multimodaux et modèles de frontière. Événements aléatoires et prestige en revendant la startup. Interface mobile bleu encre et rose, dans l'esprit d'Adventure Capitalist.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@500;700;800&family=Exo+2:wght@700;800&display=swap">
+<script>try{document.documentElement.dataset.skin=localStorage.getItem('idle-ia-skin')||'clean'}catch(e){}</script>
 <style>
 /* VOICE  game, crisp and techy but friendly: a startup's dashboard that prints money
    IDEA   the lab's job queue: each team or model is a row, each task a filling bar
@@ -35,10 +36,11 @@ button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
 .app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
 .top{background:var(--head);color:#fff;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));position:relative;overflow:hidden}
 .top-in{max-width:1240px;margin:0 auto}
-.t1{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.t1{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;min-width:0}
+.t1 .rank{overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
 .rank{font-size:13px;font-weight:700;background:rgb(255 255 255/.12);padding:4px 10px;border-radius:999px;white-space:nowrap}
 .rank.rep{background:var(--pink)}
-.rf{margin-left:auto;flex:none;width:38px;height:38px;border-radius:50%;border:0;background:rgb(255 255 255/.12);color:#fff;display:grid;place-items:center;padding:0}
+.rf{margin-left:auto;flex:none;width:36px;height:36px;border-radius:50%;border:0;background:rgb(255 255 255/.12);color:#fff;display:grid;place-items:center;padding:0}
 .rf .ic{width:20px;height:20px}
 .rf.spin .ic{animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -182,6 +184,49 @@ tr:last-child td{border-bottom:0}
 .opt b{display:block;font-size:17px}
 .opt small{display:block;color:var(--mute);font-size:13px;line-height:1.35}
 .opt em{display:block;font-style:normal;font-weight:700;font-size:14px;color:var(--c);margin-top:3px}
+.brand{display:none}
+.rf2{margin-left:0}
+.skin .sw{width:48px;height:48px;border-radius:12px;flex:none}
+.sw-clean{background:linear-gradient(#06222e 50%,#e3f1f7 50%);border:1px solid var(--line)}
+.sw-neon{background:#0a1120;border:2px solid #5ee0ff;box-shadow:0 0 10px rgb(94 224 255/.6),inset 0 0 10px rgb(167 102 255/.5)}
+.opt.on{border:2px solid var(--pink)}
+/* Néon skin: halfway between the clean look and an arcade sci-fi dashboard */
+html[data-skin=neon]{color-scheme:dark;--bg:#0a1120;--card:#101a2e;--ink:#e8f4ff;--mute:#8ea6c6;--line:#23395c;--soft:#17253d;--head:#0d1628}
+[data-skin=neon] body{background:radial-gradient(900px 500px at 10% -10%,rgb(94 224 255/.13),transparent 60%),radial-gradient(800px 500px at 110% 40%,rgb(167 102 255/.13),transparent 60%),linear-gradient(rgb(94 224 255/.045) 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,rgb(94 224 255/.045) 1px,transparent 1px) 0 0/28px 28px,#0a1120}
+[data-skin=neon] .top{background:linear-gradient(180deg,#101d36,#0b1426);border-bottom:1px solid rgb(94 224 255/.35);box-shadow:0 0 22px rgb(94 224 255/.15)}
+[data-skin=neon] .brand{display:block;text-align:center;font:800 26px/1.1 "Exo 2",Inter,sans-serif;background:linear-gradient(90deg,#5ee0ff,#a766ff 60%,#ff2e7e);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:8px}
+[data-skin=neon] .rank{background:rgb(94 224 255/.06);border:1px solid rgb(94 224 255/.4);color:#c9f3ff}
+[data-skin=neon] .rank.rep{background:rgb(255 46 126/.15);border-color:#ff2e7e;color:#ffd0e2}
+[data-skin=neon] .rf{background:rgb(10 20 40/.7);border:1px solid rgb(94 224 255/.5);box-shadow:0 0 10px rgb(94 224 255/.3)}
+[data-skin=neon] .mrow .money{font-family:"Exo 2",Inter,sans-serif;font-weight:800;padding:4px 12px;border:1.5px solid rgb(94 224 255/.7);border-radius:14px;background:rgb(8 18 36/.7);color:#e4fbff;text-shadow:0 0 12px rgb(94 224 255/.7);box-shadow:0 0 14px rgb(94 224 255/.35),inset 0 0 12px rgb(94 224 255/.12)}
+[data-skin=neon] .qbtn{background:rgb(8 18 36/.8);color:#f1e9ff;border:1.5px solid #a766ff;border-radius:16px;box-shadow:0 0 12px rgb(167 102 255/.5)}
+[data-skin=neon] .qbtn small{color:#c8b2ff}
+[data-skin=neon] .qbtn.alt{border-color:#5ee0ff;box-shadow:0 0 12px rgb(94 224 255/.45)}
+[data-skin=neon] .qbtn.alt small{color:#9fe9ff}
+[data-skin=neon] .rate{color:#9fe9ff}
+[data-skin=neon] .sig .base{stroke:rgb(94 224 255/.35)}
+[data-skin=neon] .sig .beat{stroke:#5ee0ff}
+[data-skin=neon] h2{font-family:"Exo 2",Inter,sans-serif;font-weight:800;background:linear-gradient(90deg,#5ee0ff,#a766ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+[data-skin=neon] .card.inv{background:linear-gradient(100deg,color-mix(in srgb,var(--c) 24%,#0f1a2e),#0f1a2e 60%);border:1.5px solid color-mix(in srgb,var(--c) 80%,transparent);box-shadow:0 0 10px color-mix(in srgb,var(--c) 40%,transparent),inset 0 0 14px color-mix(in srgb,var(--c) 14%,transparent)}
+[data-skin=neon] .card.inv.lock{--c:#56688a !important;box-shadow:none}
+[data-skin=neon] .card.inv.lock .av,[data-skin=neon] .card.inv.lock .mid{opacity:.7}
+[data-skin=neon] .inv .av{background:#0a1426;border:1.5px solid var(--c);color:var(--c);box-shadow:0 0 10px color-mix(in srgb,var(--c) 55%,transparent),inset 0 0 8px color-mix(in srgb,var(--c) 25%,transparent)}
+[data-skin=neon] .inv .av .ic{stroke-width:1.9;filter:drop-shadow(0 0 3px var(--c))}
+[data-skin=neon] .inv .r1 b{font-family:"Exo 2",Inter,sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.02em;font-size:14px}
+[data-skin=neon] .inv .lvl{color:color-mix(in srgb,var(--c) 65%,#fff)}
+[data-skin=neon] .inv .fill{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 8%,transparent),color-mix(in srgb,var(--c) 50%,transparent))}
+[data-skin=neon] .card.inv .buy,[data-skin=neon] .ub{background:linear-gradient(180deg,#4fe07a,#1f9e48);color:#fff;text-shadow:0 1px 0 rgb(0 0 0/.3);box-shadow:inset 0 1px 0 rgb(255 255 255/.4),inset 0 -2px 0 rgb(0 0 0/.15),0 0 12px rgb(79 224 122/.35)}
+[data-skin=neon] .card.inv .buy{border-radius:0 14px 14px 0}
+[data-skin=neon] .card.inv .buy.off,[data-skin=neon] .ub.off{background:#16243b;color:#6f87a8;text-shadow:none;box-shadow:inset 0 0 0 1px #24395a}
+[data-skin=neon] .up,[data-skin=neon] .promo,[data-skin=neon] .stat,[data-skin=neon] .scroll,[data-skin=neon] .card.slot{border-color:rgb(94 224 255/.3);background:rgb(14 24 44/.85)}
+[data-skin=neon] .up .ui{box-shadow:0 0 10px color-mix(in srgb,var(--c) 55%,transparent)}
+[data-skin=neon] .sheet{background:#0f1a2e;border:1.5px solid rgb(94 224 255/.45);box-shadow:0 0 30px rgb(94 224 255/.25)}
+[data-skin=neon] .btn:not(.off):not(.ghost):not(.danger){background:linear-gradient(180deg,#ff4d93,#d61d64);box-shadow:0 0 14px rgb(255 46 126/.45)}
+[data-skin=neon] .tabs{background:#0b1428;border-top:1px solid rgb(94 224 255/.3)}
+[data-skin=neon] .tabs button.on{color:#fff;background:linear-gradient(180deg,rgb(255 46 126/.22),transparent 80%);box-shadow:inset 0 2px 0 #ff2e7e;border-radius:10px}
+[data-skin=neon] .boost{background:#0a1426;border:2px solid #ff2e7e;box-shadow:0 0 20px rgb(255 46 126/.55)}
+[data-skin=neon] .boost b{text-shadow:0 0 8px rgb(255 46 126/.9)}
+[data-skin=neon] .pop{background:#0f1a2e;border-color:var(--c);color:color-mix(in srgb,var(--c) 60%,#fff);box-shadow:0 0 8px color-mix(in srgb,var(--c) 50%,transparent)}
 .toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translate(-50%,-20px);background:#ff2e7e;color:#fff;border:1px solid rgb(255 255 255/.18);box-shadow:0 6px 20px rgb(0 0 0/.25);padding:10px 16px;border-radius:14px;font-size:14px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;z-index:60;max-width:calc(100% - 32px);text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .foot{color:var(--mute);font-size:13px;margin-top:8px}
@@ -222,6 +267,7 @@ body[data-tab=shop] #soins{display:block}
 <symbol id="i-brain" viewBox="0 0 24 24"><path d="M12 5a3 3 0 0 0-5.6-1.2A3 3 0 0 0 4 8.5a3 3 0 0 0 .5 5.4A3 3 0 0 0 8 19a3 3 0 0 0 4 1V5Zm0 0a3 3 0 0 1 5.6-1.2A3 3 0 0 1 20 8.5a3 3 0 0 1-.5 5.4A3 3 0 0 1 16 19a3 3 0 0 1-4 1"/></symbol>
 <symbol id="i-man" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4.5"/><path d="M3.5 22c0-5.2 3.8-8.5 8.5-8.5s8.5 3.3 8.5 8.5Z"/></symbol>
 <symbol id="i-chip" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2.5"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="i-set" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
 <symbol id="i-auto" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.6-4.5M4 3.5v3.5h3.5M4 13a8 8 0 0 0 14.6 4.5M20 20.5V17h-3.5"/></symbol>
 <symbol id="i-fast" viewBox="0 0 24 24"><path d="m5 5 7 7-7 7M12 5l7 7-7 7"/></symbol>
 <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
@@ -237,7 +283,8 @@ body[data-tab=shop] #soins{display:block}
 <div class="app">
   <header class="top">
     <div class="top-in">
-      <div class="t1"><span class="rank" id="rank">Équipe data</span><span class="rank" id="estab"></span><span class="rank rep" id="repChip" hidden></span><button class="rf" data-act="refresh" id="rfBtn" aria-label="Actualiser l'application" title="Actualiser"><svg class="ic"><use href="#i-auto"/></svg></button></div>
+      <div class="brand">Idle IA</div>
+      <div class="t1"><span class="rank" id="rank">Équipe data</span><span class="rank" id="estab"></span><span class="rank rep" id="repChip" hidden></span><button class="rf" data-act="settings" aria-label="Paramètres" title="Paramètres"><svg class="ic"><use href="#i-set"/></svg></button><button class="rf rf2" data-act="refresh" id="rfBtn" aria-label="Actualiser l'application" title="Actualiser"><svg class="ic"><use href="#i-auto"/></svg></button></div>
       <div class="mrow"><div class="money" id="money">0 €</div><button class="qbtn" data-act="qty" id="qbtn" aria-label="Changer la quantité d'achat"><small>Achat</small><b id="qlab">×1</b></button><button class="qbtn alt" data-act="view" id="vbtn" aria-label="Afficher les gains par tâche ou par minute"><small>Gains</small><b id="vlab">/tâche</b></button></div>
       <div class="rate" id="rate">Touchez l'annotateur pour lancer sa tâche</div>
       <div class="fx" id="fx"></div>
@@ -287,6 +334,13 @@ body[data-tab=shop] #soins{display:block}
 <button class="boost" id="boost" hidden aria-label="Boost : tapotez pour accélérer les tâches"><i id="bFill"></i><b>BOOST</b><span id="bMul">×1,0</span></button>
 <div class="ev" id="ev" hidden><span class="ui" id="evI"></span><div><b id="evN"></b><small id="evD"></small><div class="bar"><i id="evBar"></i></div></div><button class="ub" data-act="ev">Saisir</button></div>
 
+<div class="mask" id="mSet"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="setT">
+  <h3 id="setT">Paramètres</h3>
+  <p>Apparence de l'application. Le choix est gardé sur cet appareil.</p>
+  <button class="opt skin" data-act="skin" data-id="clean"><span class="sw sw-clean"></span><span><b>Épuré</b><small>Sobre et lisible : bleu encre, glacier et rose.</small></span></button>
+  <button class="opt skin" data-act="skin" data-id="neon"><span class="sw sw-neon"></span><span><b>Néon</b><small>Ambiance jeu : fond circuit, contours lumineux, boutons d'achat verts.</small></span></button>
+  <div class="acts"><button class="btn ghost" data-act="close">Fermer</button></div>
+</div></div>
 <div class="mask" id="mSpec"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="specT">
   <h3 id="specT">Ouvrir une équipe spécialisée</h3>
   <p>Vos data scientists restent en poste. Choisissez la spécialité de la nouvelle équipe : le choix vaut jusqu'à la revente de la startup.</p>
@@ -342,7 +396,7 @@ const EVS=[
  {id:'ang',n:'Business angel',d:'Encaissez 2 minutes de gains',k:'cash',x:120,s:0,col:'#0f8b8d',ic:'bag',w:2},
  {id:'sub',n:'Subvention innovation',d:'Encaissez 5 minutes de gains',k:'cash',x:300,s:0,col:'#06222e',ic:'star',w:1}];
 const KEY='idle-ia-v1';
-const BUILD='2026-12-10.140704';
+const BUILD='2026-12-10.141743';
 const fresh=()=>({v:1,money:0,total:0,life:0,rep:0,pres:0,lv:{ann:1,ds:0,spc:0,llm:0,ast:0,agt:0,mm:0,frt:0},p:{},run:{},up:[],spec:null,dir:false,gardes:0,t0:Date.now(),last:Date.now(),qty:'1',tab:'soins'});
 let S=fresh();
 let FX=[],pend=null,nextEv=40,specAsked=false;
@@ -420,6 +474,9 @@ let msgFns=[];
 function msg(title,body,btns){$('#msgT').textContent=title;$('#msgB').textContent=body;msgFns=btns.map(b=>b.fn||null);
  $('#msgA').innerHTML=btns.map((b,i)=>`<button class="btn ${b.cls||''}" data-act="mb" data-i="${i}">${esc(b.t)}</button>`).join('');$('#mMsg').classList.add('on')}
 const openSpec=()=>{specAsked=true;$('#mSpec').classList.add('on')};
+function markSkin(){const k=document.documentElement.dataset.skin||'clean';document.querySelectorAll('.skin').forEach(b=>b.classList.toggle('on',b.dataset.id===k))}
+function setSkin(k){k=k==='neon'?'neon':'clean';document.documentElement.dataset.skin=k;try{localStorage.setItem('idle-ia-skin',k)}catch(e){}
+ document.querySelector('meta[name=theme-color]').content=k==='neon'?'#0b1426':'#06222e';markSkin()}
 function closeAll(){document.querySelectorAll('.mask').forEach(m=>m.classList.remove('on'))}
 
 // shop
@@ -467,6 +524,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
  else if(a==='openspec'){if(S.lv.ds>=SPEC_LV)openSpec();else toast(`Atteignez le niveau ${SPEC_LV} des data scientists`)}
  else if(a==='spec'){if(S.spec)return;S.spec=id;closeAll();renderList();renderShop();toast(`Nouvelle équipe : ${SPECS[id].pl}. Recrutez le premier !`);update(true)}
  else if(a==='close')closeAll();
+ else if(a==='settings'){markSkin();$('#mSet').classList.add('on')}
+ else if(a==='skin')setSkin(id);
  else if(a==='mb'){const f=msgFns[+t.dataset.i];closeAll();if(f)f()}
  else if(a==='ev')takeEv();
  else if(a==='refresh')refresh();
@@ -554,6 +613,7 @@ function start(data){
  if(away>60&&rt>0){const g=rt*away;earn(g);
   msg('Pendant votre absence',`Vos équipes et vos modèles ont tourné pendant ${fh(away).replace(/ /g,' ')} et rapporté ${fmt(g).replace(/ /g,' ')} €.`,[{t:'Encaisser'}])}
  window.claude?.hot?.snapshot?.(()=>S);
+ setSkin(document.documentElement.dataset.skin);
  renderList();renderShop();setQty(S.qty||'1');setView(S.view==='min'?'min':'task');setTab(S.tab==='shop'&&innerWidth>=1000?'soins':(S.tab||'soins'));
  lastT=performance.now();requestAnimationFrame(frame);
  $('#ver').textContent=`Version ${BUILD} · mise à jour automatique`;
