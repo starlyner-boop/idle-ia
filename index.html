@@ -186,6 +186,12 @@ tr:last-child td{border-bottom:0}
 .tabs button .ic{box-sizing:border-box;width:48px;height:28px;padding:4px 14px;border-radius:999px;transition:background .15s}
 .tabs button.on{color:#ff5a9a;font-weight:600}
 .tabs button.on .ic{background:rgb(255 46 126/.2)}
+.tabs .boost{touch-action:manipulation;color:#ffd166}
+.tabs .boost .bp{position:relative;width:48px;height:28px;border-radius:999px;overflow:hidden;background:rgb(255 209 102/.16)}
+.tabs .boost .bp i{position:absolute;inset:0;background:linear-gradient(90deg,#ffb020,#ff2e7e);transform-origin:left;transform:scaleX(0)}
+.tabs .boost .bp .ic{position:relative;background:none}
+.tabs .boost:active .bp{transform:scale(.92)}
+.tabs .boost #bMul{font-variant-numeric:tabular-nums;font-weight:700}
 .dot{position:absolute;top:-4px;left:calc(50% + 10px);background:var(--pink);color:#fff;font-size:12px;font-weight:800;border-radius:99px;min-width:19px;line-height:19px;padding:0 5px}
 .dot:empty{display:none}
 .ev{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(460px,calc(100% - 24px));display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:2px solid var(--c);border-radius:18px;padding:10px 12px;box-shadow:0 10px 30px rgb(0 0 0/.25);z-index:40;animation:evin .35s ease-out}
@@ -245,23 +251,12 @@ html[data-skin=neon]{color-scheme:dark;--bg:#0a1120;--card:#101a2e;--ink:#e8f4ff
 [data-skin=neon] .sheet{background:#0f1a2e;border:1.5px solid rgb(94 224 255/.45);box-shadow:0 0 30px rgb(94 224 255/.25)}
 [data-skin=neon] .btn:not(.off):not(.ghost):not(.danger){background:linear-gradient(180deg,#ff4d93,#d61d64);box-shadow:0 0 14px rgb(255 46 126/.45)}
 [data-skin=neon] .tabs{border-top:1px solid rgb(94 224 255/.25)}
-[data-skin=neon] .boost{background:#0a1426;border:2px solid #ff2e7e;box-shadow:0 0 20px rgb(255 46 126/.55)}
-[data-skin=neon] .boost b{text-shadow:0 0 8px rgb(255 46 126/.9)}
 [data-skin=neon] .pop{background:#0f1a2e;border-color:var(--c);color:color-mix(in srgb,var(--c) 60%,#fff);box-shadow:0 0 8px color-mix(in srgb,var(--c) 50%,transparent)}
 .toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translate(-50%,-20px);background:#ff2e7e;color:#fff;border:1px solid rgb(255 255 255/.18);box-shadow:0 6px 20px rgb(0 0 0/.25);padding:10px 16px;border-radius:14px;font-size:14px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;z-index:60;max-width:calc(100% - 32px);text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .foot{color:var(--mute);font-size:13px;margin-top:8px}
 @media (max-width:380px){.card{grid-template-columns:48px minmax(0,1fr) 92px;gap:10px;padding:10px}.av{width:48px;height:48px}.pop{left:72px}.card.inv{grid-template-columns:auto minmax(0,1fr) 86px}.inv .av{width:44px;height:44px;margin:8px 10px 8px 8px}.promo{grid-template-columns:72px minmax(0,1fr)}.hero{height:72px}.hero svg{width:60px}}
-.boost{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom));width:96px;height:96px;border-radius:24px;border:0;padding:0;background:#06222e;color:#fff;overflow:hidden;z-index:35;box-shadow:0 10px 28px rgb(0 0 0/.3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;touch-action:manipulation;-webkit-touch-callout:none;transition:transform .08s}
-.boost:active{transform:scale(.92)}
-.boost i{position:absolute;inset:0;background:var(--pink);transform-origin:bottom;transform:scaleY(0)}
-.boost b,.boost span{position:relative;font-family:"Space Grotesk",Inter,sans-serif}
-.boost b{font-size:19px;font-weight:700;letter-spacing:.04em}
-.boost span{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
-body.hasboost main,body.hasboost aside{padding-bottom:210px}
-body.hasboost .ev{bottom:calc(192px + env(safe-area-inset-bottom))}
 @media (min-width:1000px){
-.boost{right:440px}
 .body{grid-template-columns:minmax(0,1fr) 420px}
 aside{display:block!important;border-left:1px solid var(--line);background:color-mix(in srgb,var(--bg) 60%,var(--card))}
 main{display:block!important}
@@ -283,6 +278,7 @@ body[data-tab=shop] #soins{display:block}
 <symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></symbol>
 <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4Z"/><path d="M8 10h8M8 13h5"/></symbol>
 <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/><path d="M19 3v4M17 5h4"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
 <symbol id="i-dev" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20M10 8.5l-2 2 2 2M14 8.5l2 2-2 2"/></symbol>
 <symbol id="i-mask" viewBox="0 0 24 24"><path d="M4 5c5 1.6 11 1.6 16 0v6a8 8 0 0 1-16 0z"/><path d="M7.5 10h2.5M14 10h2.5M9 15c2 1.4 4 1.4 6 0"/></symbol>
 <symbol id="i-cam" viewBox="0 0 24 24"><path d="M3 8.5 15 5l1.6 5.5-12 3.5z"/><path d="M16.2 8.3l4.3-1.3M8 13.2 9.2 17H4M4 15v4"/></symbol>
@@ -367,10 +363,10 @@ body[data-tab=shop] #soins{display:block}
     <button data-act="tab" data-tab="soins" class="on"><svg class="ic"><use href="#i-list"/></svg>Startup</button>
     <button data-act="tab" data-tab="shop"><svg class="ic"><use href="#i-bag"/></svg>Boutique<span class="dot" id="dot"></span></button>
     <button data-act="tab" data-tab="bilan"><svg class="ic"><use href="#i-star"/></svg>Carrière<span class="dot" id="dot2"></span></button>
+    <button class="boost" id="boost" hidden aria-label="Boost : tapotez pour accélérer les tâches"><span class="bp"><i id="bFill"></i><svg class="ic"><use href="#i-bolt"/></svg></span><span id="bMul">Boost</span></button>
   </nav>
 </div>
 
-<button class="boost" id="boost" hidden aria-label="Boost : tapotez pour accélérer les tâches"><i id="bFill"></i><b>BOOST</b><span id="bMul">×1,0</span></button>
 <div class="ev" id="ev" hidden><span class="ui" id="evI"></span><div><b id="evN"></b><small id="evD"></small><div class="bar"><i id="evBar"></i></div></div><button class="ub" data-act="ev">Saisir</button></div>
 
 <div class="mask" id="mSet"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="setT">
@@ -447,7 +443,7 @@ const EVS=[
  {id:'ang',n:'Business angel',d:'Encaissez 2 minutes de gains',k:'cash',x:120,s:0,col:'#0f8b8d',ic:'bag',w:2},
  {id:'sub',n:'Subvention innovation',d:'Encaissez 5 minutes de gains',k:'cash',x:300,s:0,col:'#06222e',ic:'star',w:1}];
 const KEY='idle-ia-v1';
-const BUILD='2026-12-10.172408';
+const BUILD='2026-12-10.173039';
 const fresh=()=>({v:1,money:0,total:0,life:0,rep:0,pres:0,lv:{ann:1,dev:0,ds:0,spc:0,llm:0,ast:0,agt:0,mm:0,frt:0,dfk:0,srv:0,job:0,drn:0,asi:0},p:{},run:{},up:[],spec:null,dir:false,gardes:0,t0:Date.now(),last:Date.now(),qty:'1',tab:'soins',spent:0,pu:[],stab:'up'});
 let S=fresh();
 let FX=[],pend=null,nextEv=40,specAsked=false;
@@ -771,7 +767,7 @@ function update(force){const now=performance.now();
 let lastT=performance.now(),lastSave=Date.now();
 function boostFrame(dt){const on=has('boost');tapR*=Math.exp(-dt);boostM=on?1+2*Math.min(1,tapR/4.5):1;
  const b=$('#boost');if(b.hidden===on){b.hidden=!on;document.body.classList.toggle('hasboost',on)}
- if(on){$('#bFill').style.transform=`scaleY(${(boostM-1)/2})`;$('#bMul').textContent='×'+boostM.toFixed(1).replace('.',',')}}
+ if(on){$('#bFill').style.transform=`scaleX(${(boostM-1)/2})`;$('#bMul').textContent=boostM>1.05?'×'+boostM.toFixed(1).replace('.',','):'Boost'}}
 function boostTap(e){if(e)e.preventDefault();if(!has('boost'))return;tapR=Math.min(tapR+1,8)}
 $('#boost').addEventListener('pointerdown',boostTap);
 addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&has('boost')){boostTap(e)}});
