@@ -182,8 +182,7 @@ th,td{padding:9px 10px;text-align:right;white-space:nowrap;border-bottom:1px sol
 th{color:var(--mute);font-weight:700;font-size:13px}
 th:first-child,td:first-child{text-align:left}
 tr:last-child td{border-bottom:0}
-.tabs{display:flex;background:var(--nav);box-shadow:0 200px 0 var(--nav);border-top:1px solid rgb(255 255 255/.07);padding:6px max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
-html.iosgap .tabs{padding-bottom:2px}
+.tabs{display:flex;background:var(--nav);box-shadow:0 200px 0 var(--nav);border-top:1px solid rgb(255 255 255/.07);padding:10px max(8px,env(safe-area-inset-right)) var(--navpb,max(6px,env(safe-area-inset-bottom))) max(8px,env(safe-area-inset-left))}
 .tabs button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:2px;color:rgb(255 255 255/.62);font-size:12px;font-weight:600;position:relative}
 .tabs button .ic{box-sizing:border-box;width:56px;height:32px;padding:4px 16px;border-radius:16px;transition:background .15s}
 .tabs button.on{color:#ff5a9a}
@@ -449,7 +448,7 @@ const EVS=[
  {id:'ang',n:'Business angel',d:'Encaissez 2 minutes de gains',k:'cash',x:120,s:0,col:'#0f8b8d',ic:'bag',w:2},
  {id:'sub',n:'Subvention innovation',d:'Encaissez 5 minutes de gains',k:'cash',x:300,s:0,col:'#06222e',ic:'star',w:1}];
 const KEY='idle-ia-v1';
-const BUILD='2026-12-10.171533';
+const BUILD='2026-12-10.171945';
 const fresh=()=>({v:1,money:0,total:0,life:0,rep:0,pres:0,lv:{ann:1,dev:0,ds:0,spc:0,llm:0,ast:0,agt:0,mm:0,frt:0,dfk:0,srv:0,job:0,drn:0,asi:0},p:{},run:{},up:[],spec:null,dir:false,gardes:0,t0:Date.now(),last:Date.now(),qty:'1',tab:'soins',spent:0,pu:[],stab:'up'});
 let S=fresh();
 let FX=[],pend=null,nextEv=40,specAsked=false;
@@ -561,7 +560,9 @@ let rsT;addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(renderSc
 // iOS home-screen apps with a translucent status bar report a viewport shorter than the screen,
 // which leaves a gap under the tab bar: size the app to the physical screen there instead.
 function fitApp(){const sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches,port=matchMedia('(orientation: portrait)').matches,
- h=port?Math.max(screen.height,screen.width):Math.min(screen.height,screen.width);document.documentElement.classList.toggle('iosgap',!!sa&&h-innerHeight>20)}
+ h=port?Math.max(screen.height,screen.width):Math.min(screen.height,screen.width);const gap=Math.max(0,h-innerHeight);document.documentElement.classList.toggle('iosgap',!!sa&&gap>20);
+ // labels end ~46px above the physical screen bottom, whatever strip iOS leaves under the app
+ document.documentElement.style.setProperty('--navpb',sa?Math.max(2,46-gap)+'px':'')}
 fitApp();addEventListener('resize',fitApp);addEventListener('orientationchange',()=>setTimeout(fitApp,300));addEventListener('pageshow',fitApp);
 
 const has=id=>S.up.includes(id);
