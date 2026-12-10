@@ -301,7 +301,7 @@ body[data-tab=shop] #soins{display:block}
           <p class="lead">Revendez la startup pour en fonder une plus ambitieuse, avec un bonus de réputation permanent.</p>
           <div class="promo">
             <div class="hero gold"><svg viewBox="0 0 120 90" aria-hidden="true"><use href="#rocket"/></svg></div>
-            <div><h3 id="prT">Revendre la startup</h3><p>Chaque point de réputation ajoute 2 % à tous les gains, pour toujours. Budget, équipes, modèles, améliorations et spécialisation repartent de zéro.</p></div>
+            <div><h3 id="prT">Revendre la startup</h3><p>Chaque point de réputation ajoute 4 % à tous les gains, pour toujours. Budget, équipes, modèles, améliorations et spécialisation repartent de zéro.</p></div>
             <div class="figs"><div><small>Réputation</small><b id="prNow">0</b></div><div><small>À gagner</small><b id="prGain">+0</b></div><div><small>Bonus futur</small><b id="prBonus">+0 %</b></div></div>
             <p class="lead" id="prNext" style="grid-column:1/-1;margin:0"></p>
             <button class="btn off" data-act="prestige" id="prBtn">Revendre et refonder</button>
@@ -370,7 +370,7 @@ const LINES=[
  {id:'mm',n:'Modèle multimodal',pl:'modèles multimodaux',u:'instances',g:'t2',c:1.7916e8,k:1.09,r:8.958e7,t:600,col:'#8e44d8',ic:'eye'},
  {id:'frt',n:'Modèle de frontière',pl:'modèles de frontière',u:'instances',g:'t2',c:2.1499e9,k:1.08,r:1.075e9,t:1800,col:'#d6246e',ic:'brain'}];
 const MS=[10,25,50,100,150,200,250,300,400,500];
-const SPEC_LV=25, PROMO=1e7, REP=.02, REPDIV=1e10, OFFLINE=4*3600;
+const SPEC_LV=25, PROMO=1e7, REP=.04, REPDIV=2.5e9, OFFLINE=4*3600;
 const ESTAB=['Projet de garage','Startup en amorçage','Scale-up','Licorne','Géant de la tech','Laboratoire de pointe mondial'];
 const NAMES={
  ann:['Outil d\'annotation semi-auto','Consignes claires','Double vérification','Plateforme de crowdsourcing','Données synthétiques','Raccourcis clavier','Pré-annotation par modèle'],
@@ -396,7 +396,7 @@ const EVS=[
  {id:'ang',n:'Business angel',d:'Encaissez 2 minutes de gains',k:'cash',x:120,s:0,col:'#0f8b8d',ic:'bag',w:2},
  {id:'sub',n:'Subvention innovation',d:'Encaissez 5 minutes de gains',k:'cash',x:300,s:0,col:'#06222e',ic:'star',w:1}];
 const KEY='idle-ia-v1';
-const BUILD='2026-12-10.141743';
+const BUILD='2026-12-10.145838';
 const fresh=()=>({v:1,money:0,total:0,life:0,rep:0,pres:0,lv:{ann:1,ds:0,spc:0,llm:0,ast:0,agt:0,mm:0,frt:0},p:{},run:{},up:[],spec:null,dir:false,gardes:0,t0:Date.now(),last:Date.now(),qty:'1',tab:'soins'});
 let S=fresh();
 let FX=[],pend=null,nextEv=40,specAsked=false;
