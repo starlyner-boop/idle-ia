@@ -104,7 +104,9 @@ h2{font:700 24px/1.1 "Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;marg
 .card.inv{grid-template-columns:auto minmax(0,1fr) 96px;gap:0;padding:0;align-items:stretch;border-radius:16px;margin-bottom:8px}
 .inv .av{width:48px;height:48px;border-radius:13px;margin:9px 12px 9px 9px;align-self:center}
 .inv .av .ic{width:26px;height:26px}
-.inv .mid{position:relative;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:8px 10px}
+.inv .mid{position:relative;display:flex;flex-direction:column;justify-content:center;gap:1px;padding:7px 10px}
+.inv .lvl{position:relative;font:700 13px/1.2 "Space Grotesk",Inter,sans-serif;color:var(--mute);font-variant-numeric:tabular-nums}
+.inv .r3{line-height:1.25}
 .inv .fill{position:absolute;inset:0;background:color-mix(in srgb,var(--c) 26%,transparent);transform-origin:left;transform:scaleX(0);pointer-events:none}
 .inv .r1,.inv .r3{position:relative}
 .inv .r1{flex-wrap:nowrap}
@@ -340,7 +342,7 @@ const EVS=[
  {id:'ang',n:'Business angel',d:'Encaissez 2 minutes de gains',k:'cash',x:120,s:0,col:'#0f8b8d',ic:'bag',w:2},
  {id:'sub',n:'Subvention innovation',d:'Encaissez 5 minutes de gains',k:'cash',x:300,s:0,col:'#06222e',ic:'star',w:1}];
 const KEY='idle-ia-v1';
-const BUILD='2026-12-10.140229';
+const BUILD='2026-12-10.140704';
 const fresh=()=>({v:1,money:0,total:0,life:0,rep:0,pres:0,lv:{ann:1,ds:0,spc:0,llm:0,ast:0,agt:0,mm:0,frt:0},p:{},run:{},up:[],spec:null,dir:false,gardes:0,t0:Date.now(),last:Date.now(),qty:'1',tab:'soins'});
 let S=fresh();
 let FX=[],pend=null,nextEv=40,specAsked=false;
@@ -369,10 +371,11 @@ const rate=a=>LINES.reduce((s,l)=>s+(S.lv[l.id]&&avail(l)&&(a?autoUp(l.id):true)
 const repGain=()=>Math.floor(Math.sqrt(S.total/REPDIV));
 function applySpec(){const s=SPECS[S.spec];if(!s)return;Object.assign(SPC,{n:s.n,pl:s.pl,u:s.pl,r:s.r,t:s.t,col:s.col,ic:s.ic})}
 
-const SUF=['M','Md','Bn','Bd','Tn','Td','Qn','Qd','Sn','Sd'];
+const SUF=['M','Md','Bn','Bd','Tn','Td','Qn','Qd','Qin','Qid','Sx','Sxd','Sp','Spd','Oc','Ocd','No','Nod','Dc','Dcd'];
 function fmt(n){if(!isFinite(n))return '∞';if(n<100&&n%1>=.05)return n.toFixed(1).replace('.',',');if(n<1e6)return Math.floor(n).toLocaleString('fr-FR').replace(/\s/g,' ');
  const e=Math.floor(Math.log10(n)/3),i=e-2;if(i>=SUF.length)return n.toExponential(2).replace('.',',');
  return (n/10**(e*3)).toFixed(2).replace('.',',')+' '+SUF[i]}
+function fmtLv(n){if(n<1000)return String(n);const u=n<1e6?['K',1e3]:['M',1e6];return (n/u[1]).toFixed(3).replace(/\.?0+$/,'').replace('.',',')+'\u00a0'+u[0]}
 function ft(d){if(d<1)return d.toFixed(2).replace('.',',')+' s';if(d<60)return d.toFixed(1).replace('.',',')+' s';
  if(d<3600)return Math.floor(d/60)+' min '+String(Math.floor(d%60)).padStart(2,'0');return fh(d)}
 function fh(sec){const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);return h?`${h} h ${String(m).padStart(2,'0')}`:`${m} min`}
@@ -393,8 +396,8 @@ function load(d){
 let R={};
 const headH='<svg viewBox="0 0 24 24"><use href="#i-man"/></svg>',headM='<svg viewBox="0 0 24 24"><use href="#i-chip"/></svg>';
 function cardHTML(l){return `<article class="card inv lock" id="c-${l.id}" style="--c:${l.col}">
-<button class="av" data-act="run" data-id="${l.id}" aria-label="Lancer une tâche : ${l.n}"><svg class="ic"><use href="#i-${l.ic}"/></svg><span class="lv">0</span><span class="au" hidden>Auto</span></button>
-<div class="mid" data-act="run" data-id="${l.id}"><div class="r1"><b>${l.n}</b><span class="team"></span></div>
+<button class="av" data-act="run" data-id="${l.id}" aria-label="Lancer une tâche : ${l.n}"><svg class="ic"><use href="#i-${l.ic}"/></svg></button>
+<div class="mid" data-act="run" data-id="${l.id}"><div class="r1"><b>${l.n}</b><span class="team"></span></div><div class="lvl"></div>
 <i class="fill"></i><div class="r3"><span class="gain num"></span><span class="tm"></span></div></div>
 <button class="buy off" data-act="buy" data-id="${l.id}"><span></span><b></b></button></article>`}
 const slotHTML=`<article class="card slot" style="--c:#1d6fd8"><span class="av" style="background:var(--soft);color:var(--mute)"><svg class="ic"><use href="#i-star"/></svg></span>
@@ -408,7 +411,7 @@ function renderList(){applySpec();const L=id=>cardHTML(ln(id));
  $('#list').innerHTML=`<div class="sec"><h2>Équipe data</h2></div>${L('ann')}${L('ds')}${S.spec?L('spc'):slotHTML}
  <div class="sec"><h2>Labo de modèles</h2></div>${S.dir?['llm','ast','agt','mm','frt'].map(L).join(''):promoHTML}`;
  R={};for(const l of LINES){const c=document.getElementById('c-'+l.id);if(!c)continue;
-  R[l.id]={c,fill:c.querySelector('.fill'),lv:c.querySelector('.lv'),au:c.querySelector('.au'),team:c.querySelector('.team'),gain:c.querySelector('.gain'),tm:c.querySelector('.tm'),bl:c.querySelector('.buy span'),bc:c.querySelector('.buy b'),b:c.querySelector('.buy'),st:-1}}}
+  R[l.id]={c,fill:c.querySelector('.fill'),lv:c.querySelector('.lvl'),team:c.querySelector('.team'),gain:c.querySelector('.gain'),tm:c.querySelector('.tm'),bl:c.querySelector('.buy span'),bc:c.querySelector('.buy b'),b:c.querySelector('.buy'),st:-1}}}
 
 $('#specOpts').innerHTML=Object.entries(SPECS).map(([k,s])=>`<button class="opt" style="--c:${s.col}" data-act="spec" data-id="${k}"><span class="ui"><svg class="ic"><use href="#i-${s.ic}"/></svg></span><span><b>${s.n} · ${s.full}</b><small>${s.d}</small><em>${s.fx}</em></span></button>`).join('');
 
@@ -505,9 +508,8 @@ function update(force){const now=performance.now();
  $('#repChip').hidden=!S.rep;$('#repChip').textContent=`Réputation +${Math.round(S.rep*REP*100)} %`;
  $('#fx').innerHTML=FX.map(f=>`<span style="--c:${f.col}">${esc(f.n)} · ${Math.ceil(f.left)} s</span>`).join('');
  for(const l of LINES){const r=R[l.id];if(!r)continue;const lv=S.lv[l.id],d=dur(l),A=auto(l.id),st=staff(lv);
-  r.c.classList.toggle('lock',!lv);r.lv.textContent=lv;
+  r.c.classList.toggle('lock',!lv);r.lv.textContent='Niv.\u00a0'+fmtLv(lv);
   if(r.st!==st){r.st=st;const h=l.g==='t2'?headM:headH;r.team.innerHTML=lv?`${h}<span>×${st}</span>`:''}
-  r.au.hidden=!(A&&lv);r.au.classList.toggle('tmp',!autoUp(l.id));r.au.title=autoUp(l.id)?'Automatique':'Hackathon en cours';
   r.gain.textContent=lv?(S.view==='min'&&A?`+${fmt(rev(l)/d*60)} €/min`:`+${fmt(rev(l))} €`):(l.g==='t2'?'Non déployé':'Non recruté');
   r.tm.textContent=ft(d);
   const n=qty(l),c=cost(l,n);r.bl.textContent=lv?'':(l.g==='t2'?'Déployer':'Recruter');r.bc.textContent=fmt(c)+' €';r.b.classList.toggle('off',S.money<c)}
