@@ -448,7 +448,7 @@ const EVS=[
  {id:'ang',n:'Business angel',d:'Encaissez 2 minutes de gains',k:'cash',x:120,s:0,col:'#0f8b8d',ic:'bag',w:2},
  {id:'sub',n:'Subvention innovation',d:'Encaissez 5 minutes de gains',k:'cash',x:300,s:0,col:'#06222e',ic:'star',w:1}];
 const KEY='idle-ia-v1';
-const BUILD='2026-12-10.173658';
+const BUILD='2026-12-10.183233';
 const fresh=()=>({v:1,money:0,total:0,life:0,rep:0,pres:0,lv:{ann:1,dev:0,ds:0,spc:0,llm:0,ast:0,agt:0,mm:0,frt:0,dfk:0,srv:0,job:0,drn:0,asi:0},p:{},run:{},up:[],spec:null,dir:false,gardes:0,t0:Date.now(),last:Date.now(),qty:'1',tab:'soins',spent:0,pu:[],stab:'up'});
 let S=fresh();
 let FX=[],pend=null,nextEv=40,specAsked=false;
@@ -561,7 +561,10 @@ let rsT;addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(renderSc
 
 const has=id=>S.up.includes(id);
 // Club des fondateurs: permanent perks bought with reputation points (spent points stop giving their % bonus)
-const PUPG=[['p-all','Assistant d\'achats','bulk',0,1000,'Bouton « Tout acheter » : toutes les améliorations abordables en un geste','<svg class="ic"><use href="#i-bag"/></svg>','#0f8b8d'],['p-mul','Réseau de business angels','mul',2,2,'Tous les gains ×2','×2','#7a5cff'],['p-spd','Accélérateur de startups','spd',3,3,'Toutes les tâches 3× plus rapides','<svg class="ic"><use href="#i-fast"/></svg>','#ff2e7e']];
+const PUPG=[['p-mul','Réseau de business angels','mul',2,2,'Tous les gains ×2','×2','#7a5cff'],['p-spd','Accélérateur de startups','spd',3,3,'Toutes les tâches 3× plus rapides','<svg class="ic"><use href="#i-fast"/></svg>','#ff2e7e'],
+ ['p-rspd','Réputation qui ouvre les portes','rspd',0,100,'Tâches 0,5 % plus rapides par point de réputation disponible','<svg class="ic"><use href="#i-star"/></svg>','#c77d12'],
+ ['p-all','Assistant d\'achats','bulk',0,1000,'Bouton « Tout acheter » : toutes les améliorations abordables en un geste','<svg class="ic"><use href="#i-bag"/></svg>','#0f8b8d']];
+const rspdM=()=>hasP('p-rspd')?1+.005*repA():1;
 const hasP=id=>S.pu.includes(id);
 const repA=()=>Math.max(0,S.rep-(S.spent||0));
 const clubOpen=()=>S.pres>0||S.rep>0;
@@ -572,7 +575,7 @@ function mul(id){let m=1+REP*repA();for(const u of PUPG)if(u[2]==='mul'&&hasP(u[
  if(id==='frt'&&perk('res'))m*=3;if(id==='agt'&&perk('mle'))m*=3;
  for(const f of FX)if(f.k==='mul')m*=f.x;return m}
 let tapR=0,boostM=1;
-function spd(id){let m=boostM;for(const u of PUPG)if(u[2]==='spd'&&hasP(u[0]))m*=u[3];for(const u of UPG)if(u[2]==='spd'&&u[3]===id&&has(u[0]))m*=u[4];
+function spd(id){let m=boostM*rspdM();for(const u of PUPG)if(u[2]==='spd'&&hasP(u[0]))m*=u[3];for(const u of UPG)if(u[2]==='spd'&&u[3]===id&&has(u[0]))m*=u[4];
  if(perk('ops'))m*=1.25;for(const f of FX)if(f.k==='spd')m*=f.x;return m}
 const autoUp=id=>has(id+'-a');
 const auto=id=>autoUp(id)||FX.some(f=>f.k==='auto');
@@ -666,7 +669,7 @@ function renderShop(){
 function renderClub(){const on=clubOpen();$('#shopSeg').hidden=!on;if(!on)S.stab='up';
  document.querySelectorAll('#shopSeg button').forEach(b=>b.classList.toggle('on',b.dataset.id===S.stab));
  $('#paneUp').hidden=S.stab==='club';$('#paneClub').hidden=S.stab!=='club';
- $('#club').innerHTML=PUPG.map(u=>`<div class="up" style="--c:${u[7]}"><span class="ui">${u[6]}</span><div><b>${u[1]}</b><small>${u[5]}</small></div>${hasP(u[0])?'<button class="ub got" disabled>Acquis</button>':`<button class="ub off" data-act="pup" data-id="${u[0]}" data-cost="${u[4]}">${u[4]} pts</button>`}</div>`).join('')}
+ $('#club').innerHTML=PUPG.map(u=>`<div class="up" style="--c:${u[7]}"><span class="ui">${u[6]}</span><div><b>${u[1]}</b><small>${u[5]}${u[2]==='rspd'?` (actuellement +${fmt(repA()*.5)} %)`:''}</small></div>${hasP(u[0])?'<button class="ub got" disabled>Acquis</button>':`<button class="ub off" data-act="pup" data-id="${u[0]}" data-cost="${u[4]}">${u[4]} pts</button>`}</div>`).join('')}
 function pup(id){const u=PUPG.find(x=>x[0]===id);if(!u||hasP(id)||repA()<u[4])return;
  S.spent=(S.spent||0)+u[4];S.pu.push(id);toast(`${u[1]} : ${u[5].toLowerCase()}`);renderClub();update(true);save()}
 
