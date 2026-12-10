@@ -42,17 +42,22 @@ button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
 .rf .ic{width:20px;height:20px}
 .rf.spin .ic{animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.money{font:700 clamp(34px,10vw,52px)/1.05 "Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;margin-top:8px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.money{font:700 clamp(28px,8.5vw,52px)/1.05 "Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;margin-top:8px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rate{font-size:15px;color:#9fd3e6;margin-top:2px}
 .fx{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .fx:empty{display:none}
 .fx span{font-size:13px;font-weight:800;background:#fff;color:var(--c);padding:3px 10px;border-radius:999px;white-space:nowrap}
 .mrow{display:flex;align-items:center;gap:12px;margin-top:8px}
 .mrow .money{flex:1;margin-top:0}
-.qbtn{flex:none;border:0;border-radius:14px;background:#fff;color:#06222e;min-width:76px;min-height:52px;padding:4px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;transition:transform .12s}
+.qbtn{flex:none;border:0;border-radius:14px;background:#fff;color:#06222e;min-width:66px;min-height:52px;padding:4px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;transition:transform .12s}
 .qbtn:active{transform:scale(.94)}
 .qbtn small{font-size:13px;font-weight:700;color:#4b6571}
 .qbtn b{font:700 18px "Space Grotesk",Inter,sans-serif}
+.qbtn.alt{background:rgb(255 255 255/.12);color:#fff}
+.qbtn.alt small{color:#9fd3e6}
+.au{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;background:#fff;color:var(--c);border:2px solid var(--card);display:grid;place-items:center}
+.au .ic{width:12px;height:12px;stroke-width:3}
+.au.tmp{background:#7a5cff;color:#fff;border-color:#7a5cff}
 .sig{display:block;width:calc(100% + 32px);height:34px;margin:2px -16px 0}
 .sig path{fill:none;stroke-width:2;stroke-linejoin:round}
 .sig .base{stroke:rgb(94 224 255/.2)}
@@ -91,6 +96,7 @@ h2{font:700 24px/1.1 "Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;marg
 .buy{align-self:stretch;min-height:56px;border-radius:14px;border:0;background:var(--c);color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:6px;gap:1px;transition:transform .12s}
 .buy:active{transform:scale(.96)}
 .buy span{font-size:13px;font-weight:700;opacity:.9}
+.buy span:empty{display:none}
 .buy b{font:700 15px/1.2 "Space Grotesk",Inter,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
 .buy.off{background:var(--soft);color:var(--mute)}
 .card.lock .av,.card.lock .mid{opacity:.55}
@@ -221,7 +227,7 @@ body[data-tab=shop] #soins{display:block}
   <header class="top">
     <div class="top-in">
       <div class="t1"><span class="rank" id="rank">Équipe data</span><span class="rank" id="estab"></span><span class="rank rep" id="repChip" hidden></span><button class="rf" data-act="refresh" id="rfBtn" aria-label="Actualiser l'application" title="Actualiser"><svg class="ic"><use href="#i-auto"/></svg></button></div>
-      <div class="mrow"><div class="money" id="money">0 €</div><button class="qbtn" data-act="qty" id="qbtn" aria-label="Changer la quantité d'achat"><small>Achat</small><b id="qlab">×1</b></button></div>
+      <div class="mrow"><div class="money" id="money">0 €</div><button class="qbtn" data-act="qty" id="qbtn" aria-label="Changer la quantité d'achat"><small>Achat</small><b id="qlab">×1</b></button><button class="qbtn alt" data-act="view" id="vbtn" aria-label="Afficher les gains par tâche ou par minute"><small>Gains</small><b id="vlab">/tâche</b></button></div>
       <div class="rate" id="rate">Touchez l'annotateur pour lancer sa tâche</div>
       <div class="fx" id="fx"></div>
     </div>
@@ -325,7 +331,7 @@ const EVS=[
  {id:'ang',n:'Business angel',d:'Encaissez 2 minutes de gains',k:'cash',x:120,s:0,col:'#0f8b8d',ic:'bag',w:2},
  {id:'sub',n:'Subvention innovation',d:'Encaissez 5 minutes de gains',k:'cash',x:300,s:0,col:'#06222e',ic:'star',w:1}];
 const KEY='idle-ia-v1';
-const BUILD='2026-12-10.132810';
+const BUILD='2026-12-10.134751';
 const fresh=()=>({v:1,money:0,total:0,life:0,rep:0,pres:0,lv:{ann:1,ds:0,spc:0,llm:0,ast:0,agt:0,mm:0,frt:0},p:{},run:{},up:[],spec:null,dir:false,gardes:0,t0:Date.now(),last:Date.now(),qty:'1',tab:'soins'});
 let S=fresh();
 let FX=[],pend=null,nextEv=40,specAsked=false;
@@ -378,8 +384,8 @@ function load(d){
 let R={};
 const headH='<svg viewBox="0 0 24 24"><use href="#i-man"/></svg>',headM='<svg viewBox="0 0 24 24"><use href="#i-chip"/></svg>';
 function cardHTML(l){return `<article class="card lock" id="c-${l.id}" style="--c:${l.col}">
-<button class="av" data-act="run" data-id="${l.id}" aria-label="Lancer une tâche : ${l.n}"><svg class="ic"><use href="#i-${l.ic}"/></svg><span class="lv">0</span></button>
-<div class="mid" data-act="run" data-id="${l.id}"><div class="r1"><b>${l.n}</b><span class="chip"></span><span class="team"></span></div>
+<button class="av" data-act="run" data-id="${l.id}" aria-label="Lancer une tâche : ${l.n}"><svg class="ic"><use href="#i-${l.ic}"/></svg><span class="lv">0</span><span class="au" hidden><svg class="ic"><use href="#i-auto"/></svg></span></button>
+<div class="mid" data-act="run" data-id="${l.id}"><div class="r1"><b>${l.n}</b><span class="team"></span></div>
 <div class="bar"><i></i></div><div class="r3"><span class="gain num"></span><span class="tm"></span></div></div>
 <button class="buy off" data-act="buy" data-id="${l.id}"><span></span><b></b></button></article>`}
 const slotHTML=`<article class="card slot" style="--c:#1d6fd8"><span class="av" style="background:var(--soft);color:var(--mute)"><svg class="ic"><use href="#i-star"/></svg></span>
@@ -393,7 +399,7 @@ function renderList(){applySpec();const L=id=>cardHTML(ln(id));
  $('#list').innerHTML=`<div class="sec"><h2>Équipe data</h2></div>${L('ann')}${L('ds')}${S.spec?L('spc'):slotHTML}
  <div class="sec"><h2>Labo de modèles</h2></div>${S.dir?['llm','ast','agt','mm','frt'].map(L).join(''):promoHTML}`;
  R={};for(const l of LINES){const c=document.getElementById('c-'+l.id);if(!c)continue;
-  R[l.id]={c,fill:c.querySelector('.bar i'),lv:c.querySelector('.lv'),chip:c.querySelector('.chip'),team:c.querySelector('.team'),gain:c.querySelector('.gain'),tm:c.querySelector('.tm'),bl:c.querySelector('.buy span'),bc:c.querySelector('.buy b'),b:c.querySelector('.buy'),st:-1}}}
+  R[l.id]={c,fill:c.querySelector('.bar i'),lv:c.querySelector('.lv'),au:c.querySelector('.au'),team:c.querySelector('.team'),gain:c.querySelector('.gain'),tm:c.querySelector('.tm'),bl:c.querySelector('.buy span'),bc:c.querySelector('.buy b'),b:c.querySelector('.buy'),st:-1}}}
 
 $('#specOpts').innerHTML=Object.entries(SPECS).map(([k,s])=>`<button class="opt" style="--c:${s.col}" data-act="spec" data-id="${k}"><span class="ui"><svg class="ic"><use href="#i-${s.ic}"/></svg></span><span><b>${s.n} · ${s.full}</b><small>${s.d}</small><em>${s.fx}</em></span></button>`).join('');
 
@@ -435,6 +441,7 @@ function upg(id){const u=UPG.find(x=>x[0]===id);if(!u||has(id)||S.money<u[5])ret
  if(u[2]==='auto')S.run[u[3]]=true;toast(u[1]+' : '+fx(u).toLowerCase());renderShop();update(true)}
 function setTab(t){S.tab=t;document.body.dataset.tab=t;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));update(true)}
 const QS=['1','10','100','next','max'],QL={'1':'×1','10':'×10','100':'×100',next:'Palier',max:'Max'};
+function setView(v){S.view=v;$('#vlab').textContent=v==='min'?'/min':'/tâche';update(true)}
 function setQty(q){S.qty=q;$('#qlab').textContent=QL[q];update(true)}
 function prestige(){const g=repGain();if(g<1)return;const nx=ESTAB[Math.min(S.pres+1,ESTAB.length-1)];
  msg(`Nouvelle aventure : ${nx}`,`Vous gagnez ${g} point${g>1?'s':''} de réputation (bonus total +${Math.round((S.rep+g)*REP*100)} % sur tous les gains). Budget, équipes, modèles, améliorations et spécialisation repartent de zéro.`,
@@ -444,7 +451,7 @@ function prestige(){const g=repGain();if(g<1)return;const nx=ESTAB[Math.min(S.pr
    toast(`${nx} : +${Math.round(S.rep*REP*100)} % sur tous les gains`)}}])}
 
 document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act,id=t.dataset.id;
- if(a==='run')run(id);else if(a==='buy')buy(id);else if(a==='up')upg(id);else if(a==='tab')setTab(t.dataset.tab);else if(a==='qty')setQty(QS[(QS.indexOf(S.qty)+1)%QS.length]);
+ if(a==='run')run(id);else if(a==='buy')buy(id);else if(a==='up')upg(id);else if(a==='tab')setTab(t.dataset.tab);else if(a==='view')setView(S.view==='min'?'task':'min');else if(a==='qty')setQty(QS[(QS.indexOf(S.qty)+1)%QS.length]);
  else if(a==='openspec'){if(S.lv.ds>=SPEC_LV)openSpec();else toast(`Atteignez le niveau ${SPEC_LV} des data scientists`)}
  else if(a==='spec'){if(S.spec)return;S.spec=id;closeAll();renderList();renderShop();toast(`Nouvelle équipe : ${SPECS[id].pl}. Recrutez le premier !`);update(true)}
  else if(a==='close')closeAll();
@@ -491,10 +498,10 @@ function update(force){const now=performance.now();
  for(const l of LINES){const r=R[l.id];if(!r)continue;const lv=S.lv[l.id],d=dur(l),A=auto(l.id),st=staff(lv);
   r.c.classList.toggle('lock',!lv);r.lv.textContent=lv;
   if(r.st!==st){r.st=st;const h=l.g==='t2'?headM:headH;r.team.innerHTML=lv?h.repeat(Math.min(st,5))+(st>5?`<span>+${st-5}</span>`:''):''}
-  r.chip.textContent=A&&lv?(autoUp(l.id)?'Auto':'Hackathon'):'';
-  r.gain.textContent=lv?`+${fmt(rev(l))} €`:(l.g==='t2'?'Pas encore déployé':'Pas encore recruté');
+  r.au.hidden=!(A&&lv);r.au.classList.toggle('tmp',!autoUp(l.id));r.au.title=autoUp(l.id)?'Automatique':'Hackathon en cours';
+  r.gain.textContent=lv?(S.view==='min'&&A?`+${fmt(rev(l)/d*60)} €/min`:`+${fmt(rev(l))} €`):(l.g==='t2'?'Pas encore déployé':'Pas encore recruté');
   r.tm.textContent=ft(d);
-  const n=qty(l),c=cost(l,n);r.bl.textContent=lv?`×${n}`:(l.g==='t2'?'Déployer':'Recruter');r.bc.textContent=fmt(c)+' €';r.b.classList.toggle('off',S.money<c)}
+  const n=qty(l),c=cost(l,n);r.bl.textContent=lv?'':(l.g==='t2'?'Déployer':'Recruter');r.bc.textContent=fmt(c)+' €';r.b.classList.toggle('off',S.money<c)}
  if(!S.spec&&$('#slotBar')){const ok=S.lv.ds>=SPEC_LV;$('#slotBar').style.transform=`scaleX(${Math.min(1,S.lv.ds/SPEC_LV)})`;$('#slotTxt').textContent=`(${Math.min(S.lv.ds,SPEC_LV)}/${SPEC_LV})`;
   $('#slotBtn').classList.toggle('off',!ok);$('#slotBtn').firstElementChild.textContent=ok?'Débloqué':'Data sci.';$('#slotBtn').lastElementChild.textContent=ok?'Choisir':`Niv. ${SPEC_LV}`}
  if(!S.dir&&$('#promoBtn')){$('#req1').classList.toggle('ok',S.lv.spc>0);$('#req2').classList.toggle('ok',S.money>=PROMO);$('#promoBtn').classList.toggle('off',!(S.lv.spc>0&&S.money>=PROMO))}
@@ -536,7 +543,7 @@ function start(data){
  if(away>60&&rt>0){const g=rt*away;earn(g);
   msg('Pendant votre absence',`Vos équipes et vos modèles ont tourné pendant ${fh(away).replace(/ /g,' ')} et rapporté ${fmt(g).replace(/ /g,' ')} €.`,[{t:'Encaisser'}])}
  window.claude?.hot?.snapshot?.(()=>S);
- renderList();renderShop();setQty(S.qty||'1');setTab(S.tab==='shop'&&innerWidth>=1000?'soins':(S.tab||'soins'));
+ renderList();renderShop();setQty(S.qty||'1');setView(S.view==='min'?'min':'task');setTab(S.tab==='shop'&&innerWidth>=1000?'soins':(S.tab||'soins'));
  lastT=performance.now();requestAnimationFrame(frame);
  $('#ver').textContent=`Version ${BUILD} · mise à jour automatique`;
  try{const u=JSON.parse(localStorage.getItem('idle-ia-upd')||'null');if(u&&!u.shown&&Date.now()-u.t<120000){toast(u.v==='manual'?'Application actualisée':'Mise à jour installée');u.shown=1;localStorage.setItem('idle-ia-upd',JSON.stringify(u))}}catch(e){}
