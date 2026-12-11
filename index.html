@@ -47,6 +47,18 @@ button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
 .rank.rep{background:var(--pink)}
 .rf{margin-left:auto;flex:none;width:36px;height:36px;border-radius:50%;border:0;background:rgb(255 255 255/.12);color:#fff;display:grid;place-items:center;padding:0}
 .rf .ic{width:20px;height:20px}
+.achh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:18px 0 8px;font:700 18px "Space Grotesk",Inter,sans-serif}
+.achh small{font:700 13px Inter,sans-serif;color:var(--mute)}
+.achs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.ach{display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px;opacity:.55}
+.ach.ok{opacity:1;border-color:#ffb020}
+.ach .ai{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--soft);color:var(--mute)}
+.ach.ok .ai{background:#ffb020;color:#fff}
+.ach .ai .ic{width:17px;height:17px}
+.ach b{display:block;font-size:13px;line-height:1.2}
+.ach small{display:block;font-size:11.5px;line-height:1.25;color:var(--mute)}
+.cf{position:fixed;top:-14px;width:8px;height:13px;border-radius:2px;z-index:80;pointer-events:none;animation:cf 2.6s cubic-bezier(.25,.6,.4,1) forwards}
+@keyframes cf{to{transform:translate(var(--dx),108vh) rotate(var(--r))}}
 .setrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 8px}
 .setrow .btn{display:flex;align-items:center;justify-content:center;gap:8px}
 .setrow .ic{width:20px;height:20px}
@@ -283,6 +295,7 @@ body[data-tab=shop] #soins{display:block}
 <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4Z"/><path d="M8 10h8M8 13h5"/></symbol>
 <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/><path d="M19 3v4M17 5h4"/></symbol>
 <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
 <symbol id="i-dev" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20M10 8.5l-2 2 2 2M14 8.5l2 2-2 2"/></symbol>
 <symbol id="i-mask" viewBox="0 0 24 24"><path d="M4 5c5 1.6 11 1.6 16 0v6a8 8 0 0 1-16 0z"/><path d="M7.5 10h2.5M14 10h2.5M9 15c2 1.4 4 1.4 6 0"/></symbol>
 <symbol id="i-cam" viewBox="0 0 24 24"><path d="M3 8.5 15 5l1.6 5.5-12 3.5z"/><path d="M16.2 8.3l4.3-1.3M8 13.2 9.2 17H4M4 15v4"/></symbol>
@@ -335,6 +348,8 @@ body[data-tab=shop] #soins{display:block}
             <button class="btn off" data-act="prestige" id="prBtn">Revendre et refonder</button>
           </div>
           <div class="stats" id="stats"></div>
+          <h3 class="achh">Succès <small id="achN"></small></h3>
+          <div class="achs" id="achs"></div>
           <div class="scroll"><table><thead><tr><th>Équipe</th><th>Niv.</th><th>Effectif</th><th>Par tâche</th><th>Durée</th><th>€/s</th></tr></thead><tbody id="tbl"></tbody></table></div>
           <div class="setrow"><button class="btn ghost" data-act="settings"><svg class="ic"><use href="#i-set"/></svg>Thème</button><button class="btn ghost" data-act="refresh" id="rfBtn"><svg class="ic"><use href="#i-auto"/></svg>Actualiser</button></div>
           <button class="btn ghost" data-act="reset">Effacer toute la progression</button>
@@ -379,6 +394,7 @@ body[data-tab=shop] #soins{display:block}
   <p>Apparence de l'application. Le choix est gardé sur cet appareil.</p>
   <button class="opt skin" data-act="skin" data-id="clean"><span class="sw sw-clean"></span><span><b>Épuré</b><small>Sobre et lisible : bleu encre, glacier et rose.</small></span></button>
   <button class="opt skin" data-act="skin" data-id="neon"><span class="sw sw-neon"></span><span><b>Néon</b><small>Ambiance jeu : fond circuit, contours lumineux, boutons d'achat verts.</small></span></button>
+  <button class="btn ghost" data-act="snd" id="sndBtn" style="width:100%;margin-top:6px">Sons : activés</button>
   <div class="acts"><button class="btn ghost" data-act="close">Fermer</button></div>
 </div></div>
 <div class="mask" id="mSpec"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="specT">
@@ -448,8 +464,8 @@ const EVS=[
  {id:'ang',n:'Business angel',d:'Encaissez 2 minutes de gains',k:'cash',x:120,s:0,col:'#0f8b8d',ic:'bag',w:2},
  {id:'sub',n:'Subvention innovation',d:'Encaissez 5 minutes de gains',k:'cash',x:300,s:0,col:'#06222e',ic:'star',w:1}];
 const KEY='idle-ia-v1';
-const BUILD='2026-12-11.153755';
-const fresh=()=>({v:1,money:0,total:0,life:0,rep:0,pres:0,lv:{ann:1,dev:0,ds:0,spc:0,llm:0,ast:0,agt:0,mm:0,frt:0,dfk:0,srv:0,job:0,drn:0,asi:0},p:{},run:{},up:[],spec:null,dir:false,gardes:0,t0:Date.now(),last:Date.now(),qty:'1',tab:'soins',spent:0,pu:[],stab:'up'});
+const BUILD='2026-12-11.154214';
+const fresh=()=>({v:1,money:0,total:0,life:0,rep:0,pres:0,lv:{ann:1,dev:0,ds:0,spc:0,llm:0,ast:0,agt:0,mm:0,frt:0,dfk:0,srv:0,job:0,drn:0,asi:0},p:{},run:{},up:[],spec:null,dir:false,gardes:0,t0:Date.now(),last:Date.now(),qty:'1',tab:'soins',spent:0,pu:[],stab:'up',ach:[]});
 let S=fresh();
 let FX=[],pend=null,nextEv=40,specAsked=false;
 
@@ -560,6 +576,47 @@ let rsT;addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(renderSc
 
 
 const has=id=>S.up.includes(id);
+const ACHB=.05,anyLv=n=>Object.values(S.lv).some(v=>v>=n);
+const ACH=[
+ ['a1','Premiers pas','Annotateurs au niveau 25',()=>S.lv.ann>=25],
+ ['a2','Hello world','Recruter un développeur junior',()=>S.lv.dev>0],
+ ['a3','Équipe complète','Recruter une équipe spécialisée',()=>S.lv.spc>0],
+ ['a4','Centurion','Un investissement au niveau 100',()=>anyLv(100)],
+ ['a5','Série A','Lever une Série A',()=>S.dir],
+ ['a6','Frontière','Déployer un modèle de frontière',()=>S.lv.frt>0],
+ ['a7','Non-retour','Franchir le point de non-retour',()=>!!S.agi],
+ ['a8','Singularité','Déployer une superintelligence',()=>S.lv.asi>0],
+ ['a9','Premier million','Gagner 1 M € avec une startup',()=>S.total>=1e6],
+ ['a10','Milliardaire','Gagner 1 Md € avec une startup',()=>S.total>=1e9],
+ ['a11','Hors norme','Gagner 1 Bn € avec une startup',()=>S.total>=1e12],
+ ['a12','Démesure','Gagner 1 Bd € avec une startup',()=>S.total>=1e15],
+ ['a13','Collectionneur','Posséder 25 améliorations',()=>S.up.length>=25],
+ ['a14','Tout le catalogue','Posséder 75 améliorations',()=>S.up.length>=75],
+ ['a15','Pied au plancher','Atteindre ×3 avec le Boost',()=>boostM>=2.9],
+ ['a16','Infatigable','Effectuer 10 000 tâches',()=>S.gardes>=1e4],
+ ['a17','Serial entrepreneur','Revendre une startup',()=>S.pres>=1],
+ ['a18','Récidiviste','Revendre 5 startups',()=>S.pres>=5],
+ ['a19','Membre du club','Un achat au Club des fondateurs',()=>S.pu.length>0],
+ ['a20','Vitesse lumière','Un investissement au niveau 500',()=>anyLv(500)]];
+function checkAch(){const nw=ACH.filter(a=>!S.ach.includes(a[0])&&a[3]());if(!nw.length)return;
+ nw.forEach(a=>S.ach.push(a[0]));sfx('ach');confetti(40);
+ toast(nw.length>1?`${nw.length} succès débloqués : +${nw.length*5} % de gains`:`Succès : ${nw[0][1]} (+5 % de gains)`);renderAch()}
+function renderAch(){const el=$('#achs');if(!el)return;$('#achN').textContent=`${S.ach.length} / ${ACH.length} · +${Math.round(S.ach.length*ACHB*100)} % de gains`;
+ el.innerHTML=ACH.map(a=>{const ok=S.ach.includes(a[0]);return `<div class="ach${ok?' ok':''}"><span class="ai"><svg class="ic"><use href="#i-${ok?'star':'lock'}"/></svg></span><div><b>${a[1]}</b><small>${a[2]}</small></div></div>`}).join('')}
+// sounds (Web Audio, unlocked on the first touch) and confetti
+let AC=null,sndOn=localStorage.getItem('idle-ia-snd')!=='0';
+addEventListener('pointerdown',()=>{if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}else if(AC.state==='suspended')AC.resume()},{passive:true});
+function tone(f,t0,d,type='sine',v=.08){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;o.connect(g);g.connect(AC.destination);
+ const t=AC.currentTime+t0;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d+.02)}
+function sfx(k){if(!sndOn||!AC)return;try{
+ if(k==='buy')tone(880,0,.07,'triangle',.06);
+ else if(k==='lvl')[523,659,784].forEach((f,i)=>tone(f,i*.07,.16,'triangle',.07));
+ else if(k==='ach')[784,988,1175,1568].forEach((f,i)=>tone(f,i*.08,.22,'sine',.08));
+ else if(k==='pres')[262,330,392,523,659,784,1047].forEach((f,i)=>tone(f,i*.06,.3,'triangle',.07))}catch(e){}}
+function confetti(n){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cols=['#ff2e7e','#5ee0ff','#ffd166','#4fe07a','#a766ff'];
+ for(let i=0;i<n;i++){const c=document.createElement('i');c.className='cf';c.style.left=Math.random()*100+'vw';c.style.background=cols[i%cols.length];
+  c.style.setProperty('--dx',(Math.random()*160-80)+'px');c.style.setProperty('--r',(Math.random()*900-450)+'deg');c.style.animationDelay=Math.random()*.4+'s';
+  document.body.appendChild(c);setTimeout(()=>c.remove(),3200)}}
 // Club des fondateurs: permanent perks bought with reputation points (spent points stop giving their % bonus)
 const PUPG=[['p-mul','Réseau de business angels','mul',2,2,'Tous les gains ×2','×2','#7a5cff'],['p-spd','Accélérateur de startups','spd',3,3,'Toutes les tâches 3× plus rapides','<svg class="ic"><use href="#i-fast"/></svg>','#ff2e7e'],
  ['p-all','Assistant d\'achats','bulk',0,1000,'Bouton « Tout acheter » : toutes les améliorations abordables en un geste','<svg class="ic"><use href="#i-bag"/></svg>','#0f8b8d']];
@@ -570,7 +627,7 @@ const clubOpen=()=>S.pres>0||S.rep>0;
 const staff=lv=>1+MS.filter(m=>lv>=m).length;
 const perk=k=>S.spec===k&&S.lv.spc>0;
 const avail=l=>l.id==='spc'?!!S.spec:l.g==='t1'||(l.g!=='t1'?S.dir:!!S.agi);
-function mul(id){let m=1+REP*repA();for(const u of PUPG)if(u[2]==='mul'&&hasP(u[0]))m*=u[3];for(const u of UPG)if(u[2]==='mul'&&(u[3]===id||u[3]==='all')&&has(u[0]))m*=u[4];
+function mul(id){let m=(1+REP*repA())*(1+ACHB*S.ach.length);for(const u of PUPG)if(u[2]==='mul'&&hasP(u[0]))m*=u[3];for(const u of UPG)if(u[2]==='mul'&&(u[3]===id||u[3]==='all')&&has(u[0]))m*=u[4];
  if(id==='frt'&&perk('res'))m*=3;if(id==='agt'&&perk('mle'))m*=3;
  for(const f of FX)if(f.k==='mul')m*=f.x;return m}
 let tapR=0,boostM=1;
@@ -606,7 +663,7 @@ function save(){S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S)
 function load(d){
  if(!d||!d.lv){try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){d=null}}
  const b=fresh();if(!d||!d.lv)return b;
- Object.assign(b,d);b.lv=Object.assign(fresh().lv,d.lv);b.p=d.p||{};b.run=d.run||{};b.up=Array.isArray(d.up)?d.up:[];b.pu=Array.isArray(d.pu)?d.pu:[];b.spent=+d.spent||0;if(b.pu.includes('p-rspd')){b.pu=b.pu.filter(x=>x!=='p-rspd');b.spent=Math.max(0,b.spent-100)}
+ Object.assign(b,d);b.lv=Object.assign(fresh().lv,d.lv);b.p=d.p||{};b.run=d.run||{};b.up=Array.isArray(d.up)?d.up:[];b.pu=Array.isArray(d.pu)?d.pu:[];b.spent=+d.spent||0;b.ach=Array.isArray(d.ach)?d.ach:[];if(b.pu.includes('p-rspd')){b.pu=b.pu.filter(x=>x!=='p-rspd');b.spent=Math.max(0,b.spent-100)}
  if(b.life<b.total)b.life=b.total;if(!['1','10','100','next','max'].includes(b.qty))b.qty='1';return b}
 
 {const bits='1011001110100101100111010010110011101001';let p='M0 30',y=30;for(let i=0;i<bits.length;i++){const ny=bits[i]==='1'?10:30;if(ny!==y){p+=` L${i*16} ${ny}`;y=ny}p+=` L${i*16+16} ${y}`}
@@ -648,6 +705,7 @@ const openSpec=()=>{specAsked=true;$('#mSpec').classList.add('on')};
 function markSkin(){const k=document.documentElement.dataset.skin||'clean';document.querySelectorAll('.skin').forEach(b=>b.classList.toggle('on',b.dataset.id===k))}
 function setSkin(k){k=k==='neon'?'neon':'clean';document.documentElement.dataset.skin=k;try{localStorage.setItem('idle-ia-skin',k)}catch(e){}
  document.querySelector('meta[name=theme-color]').content=k==='neon'?'#0b1426':'#06222e';markSkin()}
+function sndLabel(){const b=$('#sndBtn');if(b)b.textContent=sndOn?'Sons : activés':'Sons : coupés'}
 function closeAll(){document.querySelectorAll('.mask').forEach(m=>m.classList.remove('on'))}
 
 // shop
@@ -677,7 +735,7 @@ function pup(id){const u=PUPG.find(x=>x[0]===id);if(!u||hasP(id)||repA()<u[4])re
 // actions
 function buy(id){const l=ln(id);if(!avail(l))return;
  const n=qty(l);const c=cost(l,n);if(S.money<c)return;
- const before=staff(S.lv[id]),was=S.lv[id];S.money-=c;S.lv[id]+=n;const after=staff(S.lv[id]);
+ const before=staff(S.lv[id]),was=S.lv[id];S.money-=c;S.lv[id]+=n;const after=staff(S.lv[id]);sfx(after>before||lvSpd(S.lv[id])>lvSpd(was)?'lvl':'buy');if(lvSpd(S.lv[id])>lvSpd(was))confetti(30);
  if(!was)toast(`${l.n} : touchez sa carte pour lancer une tâche`);
  else if(lvSpd(S.lv[id])>lvSpd(was))toast(`Palier ${SMS.filter(m=>S.lv[id]>=m).pop()} : ${l.n} 2× plus rapide (×${lvSpd(S.lv[id])})`);
  else if(after>before)toast(`Palier ${MS[after-2]} : ${after} ${l.u}`);
@@ -688,7 +746,7 @@ function run(id){const l=ln(id);if(!avail(l)||!S.lv[id]||S.run[id])return;S.run[
 function buyAll(){if(!hasP('p-all'))return;let n=0;
  for(const u of UPG.filter(u=>!has(u[0])&&uvis(u)).sort((a,b)=>a[5]-b[5]))if(S.money>=u[5]){S.money-=u[5];S.up.push(u[0]);if(u[2]==='auto')S.run[u[3]]=true;n++}
  toast(n?`${n} amélioration${n>1?'s':''} achetée${n>1?'s':''}`:'Aucune amélioration abordable pour l\'instant');renderShop();update(true)}
-function upg(id){const u=UPG.find(x=>x[0]===id);if(!u||has(id)||S.money<u[5])return;S.money-=u[5];S.up.push(id);
+function upg(id){const u=UPG.find(x=>x[0]===id);if(!u||has(id)||S.money<u[5])return;S.money-=u[5];S.up.push(id);sfx('buy');
  if(u[2]==='auto')S.run[u[3]]=true;toast(u[1]+' : '+fx(u).toLowerCase());renderShop();update(true)}
 function setTab(t){S.tab=t;document.body.dataset.tab=t;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));update(true)}
 const QS=['1','10','100','next','max'],QL={'1':'×1','10':'×10','100':'×100',next:'Palier',max:'Max'};
@@ -697,9 +755,9 @@ function setQty(q){S.qty=q;$('#qlab').textContent=QL[q];update(true)}
 function prestige(){const g=repGain();if(g<1)return;const nx=ESTAB[Math.min(S.pres+1,ESTAB.length-1)];
  msg(`Nouvelle aventure : ${nx}`,`Vous gagnez ${g} point${g>1?'s':''} de réputation (bonus total +${Math.round((repA()+g)*REP*100)} % sur tous les gains). Budget, équipes, modèles, améliorations et spécialisation repartent de zéro.`,
   [{t:'Continuer ici',cls:'ghost'},{t:'Revendre et refonder',fn:()=>{
-   const keep={rep:S.rep+g,pres:S.pres+1,life:S.life,gardes:S.gardes,t0:S.t0,qty:S.qty,spent:S.spent||0,pu:S.pu.slice(),stab:S.stab};
+   const keep={ach:S.ach.slice(),rep:S.rep+g,pres:S.pres+1,life:S.life,gardes:S.gardes,t0:S.t0,qty:S.qty,spent:S.spent||0,pu:S.pu.slice(),stab:S.stab};
    S=Object.assign(fresh(),keep);FX=[];pend=null;specAsked=false;renderList();renderShop();setTab('soins');renderScene();save();
-   toast(`${nx} : +${Math.round(repA()*REP*100)} % sur tous les gains`);if(S.pres===1)setTimeout(tutoRep,600)}}])}
+   toast(`${nx} : +${Math.round(repA()*REP*100)} % sur tous les gains`);sfx('pres');confetti(120);if(S.pres===1)setTimeout(tutoRep,600)}}])}
 // first New Game+: explain reputation, then the Club
 function tutoRep(){msg('Votre réputation vous suit',`Vous repartez de zéro, mais avec ${repA()} points de réputation. Chaque point disponible ajoute 4 % à tous vos gains et rend toutes les tâches 0,02 % plus rapides, pour toute la suite de la partie.`,
  [{t:'Suivant',fn:()=>msg('Le Club des fondateurs est ouvert','Dans la Boutique, l\'onglet « Club des fondateurs » vend des atouts permanents payés en points de réputation : gains ×2, tâches 3× plus rapides, bouton « Tout acheter »… Attention : un point dépensé ne donne plus ses bonus de gains et de vitesse.',
@@ -710,6 +768,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
  else if(a==='openspec'){if(S.lv.ds>=SPEC_LV)openSpec();else toast(`Atteignez le niveau ${SPEC_LV} des data scientists`)}
  else if(a==='spec'){if(S.spec)return;S.spec=id;closeAll();renderList();renderShop();toast(`Nouvelle équipe : ${SPECS[id].pl}. Recrutez le premier !`);update(true)}
  else if(a==='close')closeAll();
+ else if(a==='snd'){sndOn=!sndOn;localStorage.setItem('idle-ia-snd',sndOn?'1':'0');sndLabel();sfx('buy')}
  else if(a==='settings'){markSkin();$('#mSet').classList.add('on')}
  else if(a==='skin')setSkin(id);
  else if(a==='mb'){const f=msgFns[+t.dataset.i];closeAll();if(f)f()}
@@ -778,7 +837,7 @@ function update(force){const now=performance.now();
   const rows=LINES.filter(l=>S.lv[l.id]&&avail(l));
   $('#tbl').innerHTML=rows.length?rows.map(l=>`<tr><td>${l.n}</td><td>${S.lv[l.id]}</td><td>${staff(S.lv[l.id])}</td><td>${fmt(rev(l))} €</td><td>${ft(dur(l))}</td><td>${fmt(rev(l)/dur(l))}</td></tr>`).join(''):'<tr><td colspan="6">Aucune équipe</td></tr>'}
 }
-let lastT=performance.now(),lastSave=Date.now();
+let lastT=performance.now(),lastSave=Date.now(),lastAch=0;
 function boostFrame(dt){const on=has('boost');tapR*=Math.exp(-dt);boostM=on?1+2*Math.min(1,tapR/4.5):1;
  const b=$('#boost');if(b.hidden===on){b.hidden=!on;document.body.classList.toggle('hasboost',on)}
  if(on){$('#bFill').style.transform=`scaleX(${(boostM-1)/2})`;$('#bMul').textContent=boostM>1.05?'×'+boostM.toFixed(1).replace('.',','):'Boost'}}
@@ -786,7 +845,7 @@ function boostTap(e){if(e)e.preventDefault();if(!has('boost'))return;tapR=Math.m
 $('#boost').addEventListener('pointerdown',boostTap);
 addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&has('boost')){boostTap(e)}});
 function frame(t){const dt=Math.min(Math.max(0,(t-lastT)/1000),OFFLINE);lastT=t;boostFrame(dt);tickEv(dt);tick(dt);update(false);
- if(Date.now()-lastSave>5000){lastSave=Date.now();save()}requestAnimationFrame(frame)}
+ if(Date.now()-lastSave>5000){lastSave=Date.now();save()}if(Date.now()-lastAch>1000){lastAch=Date.now();checkAch()}requestAnimationFrame(frame)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 addEventListener('pagehide',save);
 
@@ -805,7 +864,7 @@ function start(data){
  if(away>60&&rt>0){const g=rt*away;earn(g);
   msg('Pendant votre absence',`Vos équipes et vos modèles ont tourné pendant ${fh(away).replace(/ /g,' ')} et rapporté ${fmt(g).replace(/ /g,' ')} €.`,[{t:'Encaisser'}])}
  window.claude?.hot?.snapshot?.(()=>S);
- setSkin(document.documentElement.dataset.skin);renderScene();
+ setSkin(document.documentElement.dataset.skin);renderScene();renderAch();sndLabel();
  renderList();renderShop();setQty(S.qty||'1');setView(S.view==='min'?'min':'task');setTab(S.tab==='shop'&&innerWidth>=1000?'soins':(S.tab||'soins'));
  lastT=performance.now();requestAnimationFrame(frame);
  $('#ver').textContent=`Version ${BUILD} · mise à jour automatique`;
