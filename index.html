@@ -363,7 +363,7 @@ body[data-tab=shop] #soins{display:block}
           <p class="lead">Revendez la startup pour en fonder une plus ambitieuse, avec un bonus de réputation permanent.</p>
           <div class="promo">
             <div class="hero gold"><svg viewBox="0 0 120 90" aria-hidden="true"><use href="#rocket"/></svg></div>
-            <div><h3 id="prT">Revendre la startup</h3><p>Chaque point de réputation ajoute 4 % à tous les gains et 0,02 % de vitesse, pour toujours. Budget, équipes, modèles, améliorations et spécialisation repartent de zéro.</p></div>
+            <div><h3 id="prT">Revendre la startup</h3><p>Chaque point de réputation ajoute 4 % à tous les gains et 0,02 % de vitesse (jusqu'à ×3), pour toujours. Budget, équipes, modèles, améliorations et spécialisation repartent de zéro.</p></div>
             <div class="figs"><div><small>Réputation</small><b id="prNow">0</b></div><div><small>À gagner</small><b id="prGain">+0</b></div><div><small>Bonus futur</small><b id="prBonus">+0 %</b></div></div>
             <p class="lead" id="prNext" style="grid-column:1/-1;margin:0"></p>
             <button class="btn off" data-act="prestige" id="prBtn">Revendre et refonder</button>
@@ -435,6 +435,7 @@ body[data-tab=shop] #soins{display:block}
   <button class="opt skin" data-act="skin" data-id="clean"><span class="sw sw-clean"></span><span><b>Épuré</b><small>Sobre et lisible : bleu encre, glacier et rose.</small></span></button>
   <button class="opt skin" data-act="skin" data-id="neon"><span class="sw sw-neon"></span><span><b>Néon</b><small>Ambiance jeu : fond circuit, contours lumineux, boutons d'achat verts.</small></span></button>
   <button class="btn ghost" data-act="snd" id="sndBtn" style="width:100%;margin-top:6px">Sons : activés</button>
+  <button class="btn ghost" data-act="ts" id="tsBtn" style="width:100%;margin-top:6px">Mode test : vitesse ×1</button>
   <button class="btn ghost" data-act="tuto" style="width:100%;margin-top:6px">Revoir le tutoriel</button>
   <div class="acts"><button class="btn ghost" data-act="close">Fermer</button></div>
 </div></div>
@@ -474,13 +475,13 @@ const LINES=[
  {id:'agt',n:'Agent autonome',pl:'agents autonomes',u:'instances',g:'t2',c:1.493e7,k:1.10,r:7.465e6,t:180,col:'#f08a24',ic:'robot'},
  {id:'mm',n:'Modèle multimodal',pl:'modèles multimodaux',u:'instances',g:'t2',c:1.7916e8,k:1.09,r:8.958e7,t:600,col:'#8e44d8',ic:'eye'},
  {id:'frt',n:'Modèle de frontière',pl:'modèles de frontière',u:'instances',g:'t2',c:2.1499e9,k:1.08,r:1.075e9,t:1800,col:'#d6246e',ic:'brain'},
- {id:'dfk',n:'Usine à deepfakes',pl:'usines à deepfakes',u:'usines',g:'t3',c:2.58e10,k:1.075,r:1.29e10,t:2700,col:'#9c27b0',ic:'mask'},
- {id:'srv',n:'Surveillance de masse',pl:'réseaux de surveillance',u:'réseaux',g:'t3',c:3.1e11,k:1.07,r:1.55e11,t:3600,col:'#5f7d95',ic:'cam'},
- {id:'job',n:'Automatisation des emplois',pl:'secteurs automatisés',u:'secteurs',g:'t3',c:3.7e12,k:1.07,r:1.85e12,t:5400,col:'#c62828',ic:'job'},
- {id:'drn',n:'Essaim de drones',pl:'essaims de drones',u:'essaims',g:'t3',c:4.46e13,k:1.065,r:2.23e13,t:7200,col:'#7c8c2a',ic:'drone'},
- {id:'asi',n:'Superintelligence',pl:'superintelligences',u:'copies',g:'t3',c:5.35e14,k:1.06,r:2.675e14,t:10800,col:'#ff3d00',ic:'asi'}];
+ {id:'dfk',n:'Usine à deepfakes',pl:'usines à deepfakes',u:'usines',g:'t3',c:1e+19,k:1.075,r:5e+18,t:2700,col:'#9c27b0',ic:'mask'},
+ {id:'srv',n:'Surveillance de masse',pl:'réseaux de surveillance',u:'réseaux',g:'t3',c:1e+22,k:1.07,r:5e+21,t:3600,col:'#5f7d95',ic:'cam'},
+ {id:'job',n:'Automatisation des emplois',pl:'secteurs automatisés',u:'secteurs',g:'t3',c:1e+25,k:1.07,r:5e+24,t:5400,col:'#c62828',ic:'job'},
+ {id:'drn',n:'Essaim de drones',pl:'essaims de drones',u:'essaims',g:'t3',c:1e+28,k:1.065,r:5e+27,t:7200,col:'#7c8c2a',ic:'drone'},
+ {id:'asi',n:'Superintelligence',pl:'superintelligences',u:'copies',g:'t3',c:1e+40,k:1.06,r:5e+39,t:10800,col:'#ff3d00',ic:'asi'}];
 const MS=[10,25,50,100,150,200,250,300,400,500];
-const SPEC_LV=25, PROMO=1e7, PROMO2=1e11, REP=.04, REPDIV=2.5e9, OFFLINE=4*3600;
+const SPEC_LV=25, PROMO=1e7, PROMO2=1e17, REP=.04, REPDIV=2.5e9, OFFLINE=4*3600;
 const ESTAB=['Projet de garage','Startup en amorçage','Scale-up','Licorne','Géant de la tech','Laboratoire de pointe mondial'];
 const NAMES={
  ann:['Outil d\'annotation semi-auto','Consignes claires','Double vérification','Plateforme de crowdsourcing','Données synthétiques','Raccourcis clavier','Pré-annotation par modèle'],
@@ -534,7 +535,7 @@ const DIL={
    ['Protéger vos utilisateurs',()=>{fxAdd('d4','Confiance des utilisateurs','mul',3,60,'#5f7d95');return 'Gains ×3 pendant 60 s'}]]]};
 function dilemma(id){const d=DIL[id];msg(d[0],d[1],d[2].map(([t,f],i)=>({t,cls:i?'':'ghost',fn:()=>{const r=f();sfx('lvl');toast(`${t} : ${r}`);update(true)}})))}
 const KEY='idle-ia-v1';
-const BUILD='2026-12-11.155715';
+const BUILD='2026-12-11.185817';
 const fresh=()=>({v:1,money:0,total:0,life:0,rep:0,pres:0,lv:{ann:1,dev:0,ds:0,spc:0,llm:0,ast:0,agt:0,mm:0,frt:0,dfk:0,srv:0,job:0,drn:0,asi:0},p:{},run:{},up:[],spec:null,dir:false,gardes:0,t0:Date.now(),last:Date.now(),qty:'1',tab:'soins',spent:0,pu:[],stab:'up',ach:[],r0:Date.now(),sing:0,day:null,best:0,dbl:'',mg:[],rd:[],rs:null,parts:0,fus:0,hist:[],runs:[]});
 let S=fresh();
 let FX=[],pend=null,nextEv=40,specAsked=false;
@@ -706,29 +707,30 @@ function hireMgr(id){const m=MGR.find(x=>x[0]===id);if(!m||S.mg.includes(id)||re
 const offCap=()=>OFFLINE+PUPG.reduce((h,u)=>h+(u[2]==='vault'&&hasP(u[0])?u[3]*3600:0),0)+rsX('vault')*3600;
 // ---- research: one at a time, runs in real time (also while away)
 const RSH=[
- ['r1','Rétropropagation',600,'Tâches 10 % plus rapides','spd',1.1],
- ['r2','Grappes de GPU',1800,'Tous les gains ×1,5','mul',1.5],
- ['r3','Transformers',3600,'Tâches 25 % plus rapides','spd',1.25],
- ['r4','Mélange d\'experts',7200,'Coffre : 2 h de plus hors ligne','vault',2],
- ['r5','Apprentissage par renforcement',14400,'Tous les gains ×2','mul',2],
- ['r6','Distillation',28800,'Tâches 1,5× plus rapides','spd',1.5],
- ['r7','Alignement',43200,'Réputation gagnée +25 %','rep',1.25],
- ['r8','Auto-amélioration récursive',86400,'Tous les gains ×3','mul',3]];
+ ['r1','Rétropropagation',300,'Tâches 10 % plus rapides','spd',1.1],
+ ['r2','Grappes de GPU',900,'Tous les gains ×1,5','mul',1.5],
+ ['r3','Transformers',1800,'Tâches 25 % plus rapides','spd',1.25],
+ ['r4','Mélange d\'experts',3600,'Coffre : 2 h de plus hors ligne','vault',2],
+ ['r5','Apprentissage par renforcement',7200,'Gains ×2 · débloque le point de non-retour','mul',2],
+ ['r6','Distillation',14400,'Tâches 1,5× plus rapides · débloque la fusion en conglomérat','spd',1.5],
+ ['r7','Alignement',25200,'Réputation gagnée +25 %','rep',1.25],
+ ['r8','Auto-amélioration récursive',43200,'Gains ×3 · débloque la Superintelligence','mul',3]];
+const rsDone=id=>S.rd.includes(id),lockL=l=>l.id==='asi'&&!rsDone('r8');
 function rsX(k){let m=k==='vault'?0:1;for(const r of RSH)if(r[4]===k&&S.rd&&S.rd.includes(r[0]))m=k==='vault'?m+r[5]:m*r[5];return m}
 const rsNext=()=>RSH.find(r=>!S.rd.includes(r[0]));
-function rsStart(){const r=rsNext();if(!r||S.rs)return;S.rs={id:r[0],t0:Date.now()};sfx('buy');renderRsh();save()}
-function rsTick(){if(!S.rs)return;const r=RSH.find(x=>x[0]===S.rs.id);if(Date.now()-S.rs.t0>=r[2]*1000){S.rd.push(r[0]);S.rs=null;sfx('ach');confetti(40);toast(`Recherche terminée : ${r[1]} (${r[3].toLowerCase()})`);update(true)}renderRsh()}
+function rsStart(){const r=rsNext();if(!r||S.rs)return;S.rs={id:r[0],p:0};sfx('buy');renderRsh();save()}
+function rsTick(){if(!S.rs)return;const r=RSH.find(x=>x[0]===S.rs.id);if(S.rs.p>=r[2]){S.rd.push(r[0]);S.rs=null;sfx('ach');confetti(40);toast(`Recherche terminée : ${r[1]} (${r[3].toLowerCase()})`);update(true)}renderRsh()}
 function renderRsh(){const el=$('#rsh');if(!el)return;const nx=rsNext();$('#dotR').textContent=nx&&!S.rs?'1':'';
  el.innerHTML=RSH.map(r=>{const done=S.rd.includes(r[0]),cur=S.rs&&S.rs.id===r[0],isNx=nx&&nx[0]===r[0];
-  let right=done?'<span class="rk">✓</span>':cur?`<span class="rt">${fh(Math.max(60,r[2]-(Date.now()-S.rs.t0)/1000))}</span>`:isNx?'<button class="ub" data-act="rsh">Lancer</button>':'<span class="rt">'+fh(r[2])+'</span>';
-  const pc=cur?Math.min(100,(Date.now()-S.rs.t0)/10/r[2]):done?100:0;
+  let right=done?'<span class="rk">✓</span>':cur?`<span class="rt">${fh(Math.max(60,r[2]-S.rs.p))}</span>`:isNx?'<button class="ub" data-act="rsh">Lancer</button>':'<span class="rt">'+fh(r[2])+'</span>';
+  const pc=cur?Math.min(100,S.rs.p*100/r[2]):done?100:0;
   return `<div class="rs${done?' ok':''}${cur?' cur':''}${!done&&!cur&&!isNx?' lk':''}"><div><b>${r[1]}</b><small>${r[3]} · ${fh(r[2])}</small><div class="bar"><i style="width:${pc}%"></i></div></div>${right}</div>`}).join('')}
 // ---- merger (second prestige layer)
 const partsGain=()=>Math.floor(Math.cbrt(S.rep/100));
 function renderFus(){const c=$('#fus');c.hidden=!(S.pres>0||S.parts>0);if(c.hidden)return;const g=partsGain();
  $('#fusNow').textContent=S.parts||0;$('#fusGain').textContent='+'+g;$('#fusB').textContent=`×${1+(S.parts||0)+g}`;
- $('#fusNext').textContent=`Prochaine part à ${fmt(100*(g+1)**3)} points de réputation gagnés (actuellement ${fmt(S.rep)}).`;$('#fusBtn').classList.toggle('off',g<1)}
-function fusion(){const g=partsGain();if(g<1)return;
+ $('#fusNext').textContent=rsDone('r6')?`Prochaine part à ${fmt(100*(g+1)**3)} points de réputation gagnés (actuellement ${fmt(S.rep)}).`:'Nécessite la recherche « Distillation ».';$('#fusBtn').classList.toggle('off',g<1||!rsDone('r6'))}
+function fusion(){const g=partsGain();if(g<1||!rsDone('r6'))return;
  msg('Fusionner en conglomérat ?',`Vous gagnez ${g} part${g>1?'s':''} du conglomérat. Chaque part multiplie les gains et la réputation gagnée (×${1+(S.parts||0)+g} au total) et accélère les tâches de 10 %. Réputation, achats du Club et managers repartent de zéro. Succès, recherche et records sont gardés.`,
  [{t:'Pas encore',cls:'ghost'},{t:'Fusionner',fn:()=>{
   const keep={parts:(S.parts||0)+g,fus:(S.fus||0)+1,rd:S.rd.slice(),rs:S.rs,hist:S.hist,runs:S.runs,best:S.best||0,day:S.day,dbl:S.dbl||'',ach:S.ach.slice(),pres:S.pres,life:S.life,gardes:S.gardes,t0:S.t0,qty:S.qty,stab:'up'};
@@ -779,7 +781,7 @@ const PUPG=[['p-mul','Réseau de business angels','mul',2,2,'Tous les gains ×2'
  ['p-v1','Coffre-fort renforcé','vault',4,5,'Gains hors ligne jusqu\'à 4 h de plus','<svg class="ic"><use href="#i-lock"/></svg>','#2a7de1'],
  ['p-v2','Coffre-fort blindé','vault',4,25,'Gains hors ligne jusqu\'à 4 h de plus','<svg class="ic"><use href="#i-lock"/></svg>','#06222e'],
  ['p-all','Assistant d\'achats','bulk',0,1000,'Bouton « Tout acheter » : toutes les améliorations abordables en un geste','<svg class="ic"><use href="#i-bag"/></svg>','#0f8b8d']];
-const RSPD=.0002,rspdM=()=>1+RSPD*repA();
+const RSPD=.0002,RSPDMAX=2,rspdM=()=>1+Math.min(RSPDMAX,RSPD*repA());
 const hasP=id=>S.pu.includes(id);
 const repA=()=>Math.max(0,S.rep-(S.spent||0));
 const clubOpen=()=>S.pres>0||S.rep>0;
@@ -804,7 +806,8 @@ function qty(l){const lv=S.lv[l.id];
  return +S.qty}
 const cost=(l,n)=>l.c*l.k**S.lv[l.id]*(l.k**n-1)/(l.k-1);
 const rate=a=>LINES.reduce((s,l)=>s+(S.lv[l.id]&&avail(l)&&(a?autoUp(l.id):true)?rev(l)/dur(l):0),0);
-const repK=()=>(1+(S.parts||0))*rsX('rep'),repGain=()=>Math.floor(Math.sqrt(S.total/REPDIV)*repK());
+// reputation grows with the square of the orders of magnitude earned above 1 Md €: cannot run away
+const REPA=1,repK=()=>rsX('rep'),repGain=()=>S.total<1e9?0:Math.floor(REPA*Math.log10(S.total/1e9)**2*repK());
 function applySpec(){const s=SPECS[S.spec];if(!s)return;Object.assign(SPC,{n:s.n,pl:s.pl,u:s.pl,r:s.r,t:s.t,col:s.col,ic:s.ic})}
 
 const SUF=['M','Md','Bn','Bd','Tn','Td','Qn','Qd','Qin','Qid','Sx','Sxd','Sp','Spd','Oc','Ocd','No','Nod','Dc','Dcd'];
@@ -822,7 +825,7 @@ function save(){S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S)
 function load(d){
  if(!d||!d.lv){try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){d=null}}
  const b=fresh();if(!d||!d.lv)return b;
- Object.assign(b,d);b.lv=Object.assign(fresh().lv,d.lv);b.p=d.p||{};b.run=d.run||{};b.up=Array.isArray(d.up)?d.up:[];b.pu=Array.isArray(d.pu)?d.pu:[];b.spent=+d.spent||0;b.ach=Array.isArray(d.ach)?d.ach:[];for(const k of ['mg','rd','hist','runs'])b[k]=Array.isArray(d[k])?d[k]:[];if(b.pu.includes('p-rspd')){b.pu=b.pu.filter(x=>x!=='p-rspd');b.spent=Math.max(0,b.spent-100)}
+ Object.assign(b,d);b.lv=Object.assign(fresh().lv,d.lv);b.p=d.p||{};b.run=d.run||{};b.up=Array.isArray(d.up)?d.up:[];b.pu=Array.isArray(d.pu)?d.pu:[];b.spent=+d.spent||0;b.ach=Array.isArray(d.ach)?d.ach:[];for(const k of ['mg','rd','hist','runs'])b[k]=Array.isArray(d[k])?d[k]:[];if(b.rs&&b.rs.p==null)b.rs.p=(Date.now()-b.rs.t0)/1000;if(b.pu.includes('p-rspd')){b.pu=b.pu.filter(x=>x!=='p-rspd');b.spent=Math.max(0,b.spent-100)}
  if(b.life<b.total)b.life=b.total;if(!['1','10','100','next','max'].includes(b.qty))b.qty='1';return b}
 
 {const bits='1011001110100101100111010010110011101001';let p='M0 30',y=30;for(let i=0;i<bits.length;i++){const ny=bits[i]==='1'?10:30;if(ny!==y){p+=` L${i*16} ${ny}`;y=ny}p+=` L${i*16+16} ${y}`}
@@ -841,7 +844,7 @@ const slotHTML=`<article class="card slot" style="--c:#1d6fd8"><span class="av" 
 <button class="buy off" data-act="openspec" id="slotBtn"><span>Data sci.</span><b>Niv. ${SPEC_LV}</b></button></article>`;
 const promo2HTML=`<div class="promo agi"><div class="hero" style="color:#ff3d00"><svg class="ic" viewBox="0 0 24 24" style="width:64px;height:64px"><use href="#i-asi"/></svg></div>
 <div><h3>Franchir le point de non-retour</h3><p>Vos modèles dépassent leurs créateurs : deepfakes, surveillance de masse, emplois automatisés, essaims de drones, puis superintelligence. Ce qui fait peur rapporte gros.</p></div>
-<ul><li id="req3"><i>1</i>Déployer un modèle de frontière</li><li id="req4"><i>2</i>Budget de ${fmt(PROMO2)} €</li></ul>
+<ul><li id="req3"><i>1</i>Déployer un modèle de frontière</li><li id="req4"><i>2</i>Budget de ${fmt(PROMO2)} €</li><li id="req5"><i>3</i>Recherche « Apprentissage par renforcement »</li></ul>
 <button class="btn off" data-act="agi" id="agiBtn">Franchir le pas · ${fmt(PROMO2)} €</button></div>`;
 const promoHTML=`<div class="promo"><div class="hero"><svg viewBox="0 0 120 90" aria-hidden="true"><use href="#lab"/></svg></div>
 <div><h3>Lever une Série A</h3><p>Financez vos propres modèles : langage, assistant, agent, multimodal, puis frontière. Votre équipe data continue de travailler.</p></div>
@@ -864,7 +867,7 @@ const openSpec=()=>{specAsked=true;$('#mSpec').classList.add('on')};
 function markSkin(){const k=document.documentElement.dataset.skin||'clean';document.querySelectorAll('.skin').forEach(b=>b.classList.toggle('on',b.dataset.id===k))}
 function setSkin(k){k=k==='neon'?'neon':'clean';document.documentElement.dataset.skin=k;try{localStorage.setItem('idle-ia-skin',k)}catch(e){}
  document.querySelector('meta[name=theme-color]').content=k==='neon'?'#0b1426':'#06222e';markSkin()}
-function sndLabel(){const b=$('#sndBtn');if(b)b.textContent=sndOn?'Sons : activés':'Sons : coupés'}
+function sndLabel(){const t=$('#tsBtn');if(t)t.textContent=`Mode test : vitesse ×${TS}`;const b=$('#sndBtn');if(b)b.textContent=sndOn?'Sons : activés':'Sons : coupés'}
 function closeAll(){document.querySelectorAll('.mask').forEach(m=>m.classList.remove('on'))}
 
 // shop
@@ -892,7 +895,7 @@ function pup(id){const u=PUPG.find(x=>x[0]===id);if(!u||hasP(id)||repA()<u[4])re
  S.spent=(S.spent||0)+u[4];S.pu.push(id);toast(`${u[1]} : ${u[5].toLowerCase()}`);renderClub();update(true);save()}
 
 // actions
-function buy(id){const l=ln(id);if(!avail(l))return;
+function buy(id){const l=ln(id);if(!avail(l))return;if(lockL(l)){toast('Recherche requise : Auto-amélioration récursive');return}
  const n=qty(l);const c=cost(l,n);if(S.money<c)return;
  const before=staff(S.lv[id]),was=S.lv[id];S.money-=c;S.lv[id]+=n;dayInc('l',n);const after=staff(S.lv[id]);sfx(after>before||lvSpd(S.lv[id])>lvSpd(was)?'lvl':'buy');if(lvSpd(S.lv[id])>lvSpd(was))confetti(30);
  if(!was)toast(`${l.n} : touchez sa carte pour lancer une tâche`);
@@ -919,7 +922,7 @@ function prestige(){const g=repGain();if(g<1)return;const nx=ESTAB[Math.min(S.pr
    S=Object.assign(fresh(),keep);FX=[];pend=null;specAsked=false;renderList();renderShop();setTab('soins');renderScene();save();
    toast(`${nx} : +${Math.round(repA()*REP*100)} % sur tous les gains`);sfx('pres');confetti(120);if(S.pres===1)setTimeout(tutoRep,600)}}])}
 // first New Game+: explain reputation, then the Club
-function tutoRep(){msg('Votre réputation vous suit',`Vous repartez de zéro, mais avec ${repA()} points de réputation. Chaque point disponible ajoute 4 % à tous vos gains et rend toutes les tâches 0,02 % plus rapides, pour toute la suite de la partie.`,
+function tutoRep(){msg('Votre réputation vous suit',`Vous repartez de zéro, mais avec ${repA()} points de réputation. Chaque point disponible ajoute 4 % à tous vos gains et rend toutes les tâches 0,02 % plus rapides (jusqu'à ×3), pour toute la suite de la partie.`,
  [{t:'Suivant',fn:()=>msg('Le Club des fondateurs est ouvert','Dans la Boutique, l\'onglet « Club des fondateurs » vend des atouts permanents payés en points de réputation : gains ×2, tâches 3× plus rapides, bouton « Tout acheter »… Attention : un point dépensé ne donne plus ses bonus de gains et de vitesse.',
   [{t:'Plus tard',cls:'ghost'},{t:'Voir le Club',fn:()=>{S.stab='club';setTab('shop');renderClub()}}])}])}
 
@@ -929,6 +932,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
  else if(a==='spec'){if(S.spec)return;S.spec=id;closeAll();renderList();renderShop();toast(`Nouvelle équipe : ${SPECS[id].pl}. Recrutez le premier !`);update(true)}
  else if(a==='close')closeAll();
  else if(a==='day')claimDay();
+ else if(a==='ts'){TS=TS===1?10:1;localStorage.setItem('idle-ia-ts',TS);sndLabel();toast(`Mode test : tout va ${TS}× plus vite`)}
  else if(a==='tuto'){closeAll();setTimeout(()=>tuto(0),50)}
  else if(a==='mgr')hireMgr(id);
  else if(a==='rsh')rsStart();
@@ -941,7 +945,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
  else if(a==='ev')takeEv();
  else if(a==='refresh')refresh();
  else if(a==='prestige')prestige();
- else if(a==='agi'){if(!(S.lv.frt>0)||S.money<PROMO2||S.agi||!S.dir)return;S.money-=PROMO2;S.agi=true;S.lv.dfk=Math.max(1,S.lv.dfk);renderList();renderShop();
+ else if(a==='agi'){if(!(S.lv.frt>0)||S.money<PROMO2||S.agi||!S.dir)return;if(!rsDone('r5')){toast('Terminez d\'abord la recherche « Apprentissage par renforcement »');return}S.money-=PROMO2;S.agi=true;S.lv.dfk=Math.max(1,S.lv.dfk);renderList();renderShop();
   msg('Point de non-retour franchi','Votre première usine à deepfakes tourne déjà. Viendront ensuite la surveillance de masse, l\'automatisation des emplois, les essaims de drones… et la superintelligence.',[{t:'Advienne que pourra'}]);update(true)}
  else if(a==='promo'){if(!(S.lv.spc>0)||S.money<PROMO||S.dir)return;S.money-=PROMO;S.dir=true;S.lv.llm=Math.max(1,S.lv.llm);renderList();renderShop();
   msg('Série A bouclée','Votre premier modèle de langage est en ligne, juste sous votre équipe data. Lancez ses tâches, puis déployez assistants, agents, modèles multimodaux et modèles de frontière.',[{t:'C\'est parti'}]);update(true)}
@@ -985,10 +989,10 @@ function update(force){const now=performance.now();
   if(r.st!==st){r.st=st;const h=l.g!=='t1'?headM:headH;r.team.innerHTML=lv?`${h}<span>×${st}</span>`:''}
   r.gain.textContent=lv?(S.view==='min'&&A?`+${fmt(rev(l)/d*60)} €/min`:`+${fmt(rev(l))} €`):(l.g!=='t1'?'Non déployé':'Non recruté');
   r.tm.textContent=ft(d);
-  const n=qty(l),c=cost(l,n);r.bl.textContent=lv?'':(l.g!=='t1'?'Déployer':'Recruter');r.bc.textContent=fmt(c)+' €';r.b.classList.toggle('off',S.money<c)}
+  const n=qty(l),c=cost(l,n);if(lockL(l)){r.bl.textContent='Recherche';r.bc.textContent='requise';r.b.classList.add('off')}else{r.bl.textContent=lv?'':(l.g!=='t1'?'Déployer':'Recruter');r.bc.textContent=fmt(c)+' €';r.b.classList.toggle('off',S.money<c)}}
  if(!S.spec&&$('#slotBar')){const ok=S.lv.ds>=SPEC_LV;$('#slotBar').style.transform=`scaleX(${Math.min(1,S.lv.ds/SPEC_LV)})`;$('#slotTxt').textContent=`(${Math.min(S.lv.ds,SPEC_LV)}/${SPEC_LV})`;
   $('#slotBtn').classList.toggle('off',!ok);$('#slotBtn').firstElementChild.textContent=ok?'Débloqué':'Data sci.';$('#slotBtn').lastElementChild.textContent=ok?'Choisir':`Niv. ${SPEC_LV}`}
- if(S.dir&&!S.agi&&$('#agiBtn')){$('#req3').classList.toggle('ok',S.lv.frt>0);$('#req4').classList.toggle('ok',S.money>=PROMO2);$('#agiBtn').classList.toggle('off',!(S.lv.frt>0&&S.money>=PROMO2))}
+ if(S.dir&&!S.agi&&$('#agiBtn')){$('#req3').classList.toggle('ok',S.lv.frt>0);$('#req4').classList.toggle('ok',S.money>=PROMO2);$('#req5').classList.toggle('ok',rsDone('r5'));$('#agiBtn').classList.toggle('off',!(S.lv.frt>0&&S.money>=PROMO2&&rsDone('r5')))}
  if(!S.dir&&$('#promoBtn')){$('#req1').classList.toggle('ok',S.lv.spc>0);$('#req2').classList.toggle('ok',S.money>=PROMO);$('#promoBtn').classList.toggle('off',!(S.lv.spc>0&&S.money>=PROMO))}
  let afford=0;document.querySelectorAll('#shop .ub').forEach(b=>{const ok=S.money>=+b.dataset.cost;b.classList.toggle('off',!ok);if(ok)afford++});
  let pa=0;document.querySelectorAll('#paneClub .ub[data-cost]').forEach(b=>{const ok=repA()>=+b.dataset.cost;b.classList.toggle('off',!ok);if(ok)pa++});
@@ -998,12 +1002,13 @@ function update(force){const now=performance.now();
  const g=repGain();$('#dot2').textContent=g>=1&&g>=Math.max(1,S.rep*.5)?'+'+g:'';
  if(S.tab==='bilan'){const play=(Date.now()-S.t0)/1000,nx=ESTAB[Math.min(S.pres+1,ESTAB.length-1)];
   $('#prT').textContent=`Revendre et devenir : ${nx}`;$('#prNow').textContent=repA();$('#prGain').textContent='+'+g;$('#prBonus').textContent=`+${Math.round((repA()+g)*REP*100)} %`;
-  $('#prNext').textContent=`Prochain point de réputation à ${fmt(((g+1)/repK())**2*REPDIV)} € gagnés avec cette startup (actuellement ${fmt(S.total)} €).`;
+  $('#prNext').textContent=`Prochain point de réputation à ${fmt(1e9*10**Math.sqrt((g+1)/(REPA*repK())))} € gagnés avec cette startup (actuellement ${fmt(S.total)} €).`;
   $('#prBtn').classList.toggle('off',g<1);
   $('#stats').innerHTML=[['Gagné ici',fmt(S.total)+' €'],['Gagné en carrière',fmt(S.life)+' €'],['Tâches effectuées',fmt(S.gardes)],['Revenu automatique',fmt(rt)+' €/s'],['Temps de jeu',fh(play)],['Améliorations',`${S.up.length} / ${UPG.length}`],['Parts du conglomérat',fmt(S.parts||0)],['Record Singularité',S.best?fh(S.best):'—']].map(([a,b])=>`<div class="stat"><small>${a}</small><b>${b}</b></div>`).join('');
   const rows=LINES.filter(l=>S.lv[l.id]&&avail(l));
   $('#tbl').innerHTML=rows.length?rows.map(l=>`<tr><td>${l.n}</td><td>${S.lv[l.id]}</td><td>${staff(S.lv[l.id])}</td><td>${fmt(rev(l))} €</td><td>${ft(dur(l))}</td><td>${fmt(rev(l)/dur(l))}</td></tr>`).join(''):'<tr><td colspan="6">Aucune équipe</td></tr>'}
 }
+let TS=+localStorage.getItem('idle-ia-ts')||1;
 let lastT=performance.now(),lastSave=Date.now(),lastAch=0;
 function boostFrame(dt){const on=has('boost');tapR*=Math.exp(-dt);boostM=on?1+2*Math.min(1,tapR/4.5):1;
  const b=$('#boost');if(b.hidden===on){b.hidden=!on;document.body.classList.toggle('hasboost',on)}
@@ -1011,7 +1016,7 @@ function boostFrame(dt){const on=has('boost');tapR*=Math.exp(-dt);boostM=on?1+2*
 function boostTap(e){if(e)e.preventDefault();if(!has('boost'))return;tapR=Math.min(tapR+1,8)}
 $('#boost').addEventListener('pointerdown',boostTap);
 addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&has('boost')){boostTap(e)}});
-function frame(t){const dt=Math.min(Math.max(0,(t-lastT)/1000),OFFLINE);lastT=t;boostFrame(dt);tickEv(dt);tick(dt);update(false);
+function frame(t){const dt=Math.min(Math.max(0,(t-lastT)/1000),OFFLINE)*TS;lastT=t;if(S.rs)S.rs.p+=dt;boostFrame(dt);tickEv(dt);tick(dt);update(false);
  if(Date.now()-lastSave>5000){lastSave=Date.now();save()}if(Date.now()-lastAch>1000){lastAch=Date.now();checkAch()}requestAnimationFrame(frame)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 addEventListener('pagehide',save);
@@ -1027,6 +1032,7 @@ setInterval(checkUpdate,60000);setTimeout(checkUpdate,800);addEventListener("pag
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 function start(data){
  S=load(data);
+ if(S.rs)S.rs.p+=Math.max(0,(Date.now()-S.last)/1000);
  const away=Math.min((Date.now()-S.last)/1000,offCap()),rt=rate(true);
  if(away>60&&rt>0){const g=rt*away;earn(g);
   const dbl=S.dbl!==today();
@@ -1040,6 +1046,7 @@ function start(data){
  $('#ver').textContent=`Version ${BUILD} · mise à jour automatique`;
  try{const u=JSON.parse(localStorage.getItem('idle-ia-upd')||'null');if(u&&!u.shown&&Date.now()-u.t<120000){toast(u.v==='manual'?'Application actualisée':'Mise à jour installée');u.shown=1;localStorage.setItem('idle-ia-upd',JSON.stringify(u))}}catch(e){}
  setTimeout(checkUpdate,3000)}
+window.__ia={rsDone,get S(){return S},set S(v){S=v},tick,buy,upg,run,rate,cost,LINES,UPG,PUPG,MGR,RSH,avail,has,hasP,repA,repGain,partsGain,pup,hireMgr,rsStart,rsTick,checkAch,mul,spd,dur,rev,staff};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
