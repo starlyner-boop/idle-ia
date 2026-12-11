@@ -448,7 +448,7 @@ const EVS=[
  {id:'ang',n:'Business angel',d:'Encaissez 2 minutes de gains',k:'cash',x:120,s:0,col:'#0f8b8d',ic:'bag',w:2},
  {id:'sub',n:'Subvention innovation',d:'Encaissez 5 minutes de gains',k:'cash',x:300,s:0,col:'#06222e',ic:'star',w:1}];
 const KEY='idle-ia-v1';
-const BUILD='2026-12-11.153500';
+const BUILD='2026-12-11.153755';
 const fresh=()=>({v:1,money:0,total:0,life:0,rep:0,pres:0,lv:{ann:1,dev:0,ds:0,spc:0,llm:0,ast:0,agt:0,mm:0,frt:0,dfk:0,srv:0,job:0,drn:0,asi:0},p:{},run:{},up:[],spec:null,dir:false,gardes:0,t0:Date.now(),last:Date.now(),qty:'1',tab:'soins',spent:0,pu:[],stab:'up'});
 let S=fresh();
 let FX=[],pend=null,nextEv=40,specAsked=false;
@@ -574,7 +574,9 @@ function mul(id){let m=1+REP*repA();for(const u of PUPG)if(u[2]==='mul'&&hasP(u[
  if(id==='frt'&&perk('res'))m*=3;if(id==='agt'&&perk('mle'))m*=3;
  for(const f of FX)if(f.k==='mul')m*=f.x;return m}
 let tapR=0,boostM=1;
-function spd(id){let m=boostM*rspdM();for(const u of PUPG)if(u[2]==='spd'&&hasP(u[0]))m*=u[3];for(const u of UPG)if(u[2]==='spd'&&u[3]===id&&has(u[0]))m*=u[4];
+// speed ×2 at levels 100, 200, 300, 400, 500 of each line
+const SMS=[100,200,300,400,500],lvSpd=lv=>2**SMS.filter(m=>lv>=m).length;
+function spd(id){let m=boostM*rspdM()*lvSpd(S.lv[id]||0);for(const u of PUPG)if(u[2]==='spd'&&hasP(u[0]))m*=u[3];for(const u of UPG)if(u[2]==='spd'&&u[3]===id&&has(u[0]))m*=u[4];
  if(perk('ops'))m*=1.25;for(const f of FX)if(f.k==='spd')m*=f.x;return m}
 const autoUp=id=>has(id+'-a');
 const auto=id=>autoUp(id)||FX.some(f=>f.k==='auto');
@@ -677,6 +679,7 @@ function buy(id){const l=ln(id);if(!avail(l))return;
  const n=qty(l);const c=cost(l,n);if(S.money<c)return;
  const before=staff(S.lv[id]),was=S.lv[id];S.money-=c;S.lv[id]+=n;const after=staff(S.lv[id]);
  if(!was)toast(`${l.n} : touchez sa carte pour lancer une tâche`);
+ else if(lvSpd(S.lv[id])>lvSpd(was))toast(`Palier ${SMS.filter(m=>S.lv[id]>=m).pop()} : ${l.n} 2× plus rapide (×${lvSpd(S.lv[id])})`);
  else if(after>before)toast(`Palier ${MS[after-2]} : ${after} ${l.u}`);
  if(after>before&&S.ms!==id){S.ms=id;renderScene()}
  if(id==='ds'&&S.lv.ds>=SPEC_LV&&!S.spec&&!specAsked)openSpec();
@@ -752,7 +755,7 @@ function update(force){const now=performance.now();
  $('#repChip').hidden=!S.rep;$('#repChip').textContent=`Réputation +${Math.round(repA()*REP*100)} %`;
  $('#fx').innerHTML=FX.map(f=>`<span style="--c:${f.col}">${esc(f.n)} · ${Math.ceil(f.left)} s</span>`).join('');
  for(const l of LINES){const r=R[l.id];if(!r)continue;const lv=S.lv[l.id],d=dur(l),A=auto(l.id),st=staff(lv);
-  r.c.classList.toggle('lock',!lv);r.lv.textContent='Niv.\u00a0'+fmtLv(lv);
+  r.c.classList.toggle('lock',!lv);r.lv.textContent='Niv.\u00a0'+fmtLv(lv)+(lvSpd(lv)>1?` · vitesse ×${lvSpd(lv)}`:'');
   if(r.st!==st){r.st=st;const h=l.g!=='t1'?headM:headH;r.team.innerHTML=lv?`${h}<span>×${st}</span>`:''}
   r.gain.textContent=lv?(S.view==='min'&&A?`+${fmt(rev(l)/d*60)} €/min`:`+${fmt(rev(l))} €`):(l.g!=='t1'?'Non déployé':'Non recruté');
   r.tm.textContent=ft(d);
