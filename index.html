@@ -435,6 +435,7 @@ body[data-tab=shop] #soins{display:block}
   <button class="opt skin" data-act="skin" data-id="clean"><span class="sw sw-clean"></span><span><b>Épuré</b><small>Sobre et lisible : bleu encre, glacier et rose.</small></span></button>
   <button class="opt skin" data-act="skin" data-id="neon"><span class="sw sw-neon"></span><span><b>Néon</b><small>Ambiance jeu : fond circuit, contours lumineux, boutons d'achat verts.</small></span></button>
   <button class="btn ghost" data-act="snd" id="sndBtn" style="width:100%;margin-top:6px">Sons : activés</button>
+  <button class="btn ghost" data-act="tuto" style="width:100%;margin-top:6px">Revoir le tutoriel</button>
   <div class="acts"><button class="btn ghost" data-act="close">Fermer</button></div>
 </div></div>
 <div class="mask" id="mSpec"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="specT">
@@ -533,7 +534,7 @@ const DIL={
    ['Protéger vos utilisateurs',()=>{fxAdd('d4','Confiance des utilisateurs','mul',3,60,'#5f7d95');return 'Gains ×3 pendant 60 s'}]]]};
 function dilemma(id){const d=DIL[id];msg(d[0],d[1],d[2].map(([t,f],i)=>({t,cls:i?'':'ghost',fn:()=>{const r=f();sfx('lvl');toast(`${t} : ${r}`);update(true)}})))}
 const KEY='idle-ia-v1';
-const BUILD='2026-12-11.155452';
+const BUILD='2026-12-11.155715';
 const fresh=()=>({v:1,money:0,total:0,life:0,rep:0,pres:0,lv:{ann:1,dev:0,ds:0,spc:0,llm:0,ast:0,agt:0,mm:0,frt:0,dfk:0,srv:0,job:0,drn:0,asi:0},p:{},run:{},up:[],spec:null,dir:false,gardes:0,t0:Date.now(),last:Date.now(),qty:'1',tab:'soins',spent:0,pu:[],stab:'up',ach:[],r0:Date.now(),sing:0,day:null,best:0,dbl:'',mg:[],rd:[],rs:null,parts:0,fus:0,hist:[],runs:[]});
 let S=fresh();
 let FX=[],pend=null,nextEv=40,specAsked=false;
@@ -746,6 +747,14 @@ function renderHist(){const el=$('#chart');if(!el)return;const H=S.hist.filter(h
  const ago=m=>m<60?`il y a ${Math.round(m)} min`:`il y a ${(m/60).toFixed(1).replace('.',',').replace(',0','')} h`;
  el.innerHTML=`<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Revenus par seconde, de ${fmt(H[0][1])} à ${fmt(H[H.length-1][1])} €/s">${g}<polygon points="${L},${Hh-B} ${pts} ${X(t1)},${Hh-B}" class="ar"/><polyline points="${pts}" class="ln"/><circle cx="${X(t1)}" cy="${Y(H[H.length-1][1])}" r="3.5" class="pt"/><text x="${L}" y="${Hh-4}">${ago((Date.now()-t0)/60000)}</text><text x="${W-6}" y="${Hh-4}" text-anchor="end">maintenant · ${fmt(H[H.length-1][1])} €/s</text></svg>`}
  const R=S.runs.slice(-8).reverse(),n=S.runs.length;$('#runs').innerHTML=R.length?`<table><thead><tr><th>Revente</th><th>Durée</th><th>Gagné</th><th>Réputation</th></tr></thead><tbody>${R.map((r,i)=>`<tr><td>n° ${n-i}</td><td>${fh(r.d)}</td><td>${fmt(r.tot)} €</td><td>+${fmt(r.g)}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">Aucune revente pour l\'instant.</p>'}
+// first launch tutorial (also from Settings)
+const TUTO=[
+ ['Bienvenue dans Idle IA','Vous venez de fonder une startup d\'intelligence artificielle. Objectif : devenir le plus grand laboratoire du monde… et peut-être déclencher la Singularité.'],
+ ['Lancez des tâches','Touchez une équipe pour lancer une tâche : quand la barre est pleine, vous encaissez. Le bouton à droite achète des niveaux. Aux paliers (10, 25, 50…) l\'équipe s\'agrandit, et à partir du niveau 100 elle va 2× plus vite.'],
+ ['Automatisez','Dans la Boutique, achetez l\'automatisation : vos équipes travaillent alors seules, même application fermée. L\'onglet Recherche avance aussi en temps réel.'],
+ ['Grandissez','Saisissez les événements qui apparaissent, relevez le défi du jour et débloquez des succès. Quand la croissance ralentit, revendez la startup dans Carrière pour gagner de la réputation et repartir plus fort.']];
+function tuto(i=0){const [t,b]=TUTO[i],last=i===TUTO.length-1;
+ msg(`${t} (${i+1}/${TUTO.length})`,b,last?[{t:'C\'est parti !',fn:()=>{setTab('soins');confetti(40)}}]:[{t:'Passer',cls:'ghost'},{t:'Suivant',fn:()=>setTimeout(()=>tuto(i+1),50)}])}
 function checkAch(){rsTick();histTick();renderFus();if(S.lv.asi>=100&&!S.sing)singEnd();renderDay();const nw=ACH.filter(a=>!S.ach.includes(a[0])&&a[3]());if(!nw.length)return;
  nw.forEach(a=>S.ach.push(a[0]));sfx('ach');confetti(40);
  toast(nw.length>1?`${nw.length} succès débloqués : +${nw.length*5} % de gains`:`Succès : ${nw[0][1]} (+5 % de gains)`);renderAch()}
@@ -920,6 +929,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
  else if(a==='spec'){if(S.spec)return;S.spec=id;closeAll();renderList();renderShop();toast(`Nouvelle équipe : ${SPECS[id].pl}. Recrutez le premier !`);update(true)}
  else if(a==='close')closeAll();
  else if(a==='day')claimDay();
+ else if(a==='tuto'){closeAll();setTimeout(()=>tuto(0),50)}
  else if(a==='mgr')hireMgr(id);
  else if(a==='rsh')rsStart();
  else if(a==='fus')fusion();
@@ -1023,6 +1033,7 @@ function start(data){
   msg('Pendant votre absence',`Vos équipes et vos modèles ont tourné pendant ${fh(away).replace(/ /g,' ')} et rapporté ${fmt(g).replace(/ /g,' ')} € (coffre : ${fh(offCap())} au plus).${dbl?' Une fois par jour, vous pouvez doubler ce montant.':''}`,
    dbl?[{t:'Encaisser',cls:'ghost'},{t:'Doubler ×2',fn:()=>{S.dbl=today();earn(g);sfx('ach');confetti(40);toast(`+${fmt(g)} € supplémentaires`);update(true)}}]:[{t:'Encaisser'}])}
  window.claude?.hot?.snapshot?.(()=>S);
+ if(S.life<1)setTimeout(tuto,500);
  setSkin(document.documentElement.dataset.skin);renderScene();renderAch();renderHist();sndLabel();
  renderList();renderShop();setQty(S.qty||'1');setView(S.view==='min'?'min':'task');setTab(S.tab==='shop'&&innerWidth>=1000?'soins':(S.tab||'soins'));
  lastT=performance.now();requestAnimationFrame(frame);
