@@ -329,7 +329,7 @@ body[data-tab=shop] #soins{display:block}
           <p class="lead">Revendez la startup pour en fonder une plus ambitieuse, avec un bonus de réputation permanent.</p>
           <div class="promo">
             <div class="hero gold"><svg viewBox="0 0 120 90" aria-hidden="true"><use href="#rocket"/></svg></div>
-            <div><h3 id="prT">Revendre la startup</h3><p>Chaque point de réputation ajoute 4 % à tous les gains, pour toujours. Budget, équipes, modèles, améliorations et spécialisation repartent de zéro.</p></div>
+            <div><h3 id="prT">Revendre la startup</h3><p>Chaque point de réputation ajoute 4 % à tous les gains et 0,02 % de vitesse, pour toujours. Budget, équipes, modèles, améliorations et spécialisation repartent de zéro.</p></div>
             <div class="figs"><div><small>Réputation</small><b id="prNow">0</b></div><div><small>À gagner</small><b id="prGain">+0</b></div><div><small>Bonus futur</small><b id="prBonus">+0 %</b></div></div>
             <p class="lead" id="prNext" style="grid-column:1/-1;margin:0"></p>
             <button class="btn off" data-act="prestige" id="prBtn">Revendre et refonder</button>
@@ -448,7 +448,7 @@ const EVS=[
  {id:'ang',n:'Business angel',d:'Encaissez 2 minutes de gains',k:'cash',x:120,s:0,col:'#0f8b8d',ic:'bag',w:2},
  {id:'sub',n:'Subvention innovation',d:'Encaissez 5 minutes de gains',k:'cash',x:300,s:0,col:'#06222e',ic:'star',w:1}];
 const KEY='idle-ia-v1';
-const BUILD='2026-12-10.183233';
+const BUILD='2026-12-11.153500';
 const fresh=()=>({v:1,money:0,total:0,life:0,rep:0,pres:0,lv:{ann:1,dev:0,ds:0,spc:0,llm:0,ast:0,agt:0,mm:0,frt:0,dfk:0,srv:0,job:0,drn:0,asi:0},p:{},run:{},up:[],spec:null,dir:false,gardes:0,t0:Date.now(),last:Date.now(),qty:'1',tab:'soins',spent:0,pu:[],stab:'up'});
 let S=fresh();
 let FX=[],pend=null,nextEv=40,specAsked=false;
@@ -562,9 +562,8 @@ let rsT;addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(renderSc
 const has=id=>S.up.includes(id);
 // Club des fondateurs: permanent perks bought with reputation points (spent points stop giving their % bonus)
 const PUPG=[['p-mul','Réseau de business angels','mul',2,2,'Tous les gains ×2','×2','#7a5cff'],['p-spd','Accélérateur de startups','spd',3,3,'Toutes les tâches 3× plus rapides','<svg class="ic"><use href="#i-fast"/></svg>','#ff2e7e'],
- ['p-rspd','Réputation qui ouvre les portes','rspd',0,100,'Tâches 0,5 % plus rapides par point de réputation disponible','<svg class="ic"><use href="#i-star"/></svg>','#c77d12'],
  ['p-all','Assistant d\'achats','bulk',0,1000,'Bouton « Tout acheter » : toutes les améliorations abordables en un geste','<svg class="ic"><use href="#i-bag"/></svg>','#0f8b8d']];
-const rspdM=()=>hasP('p-rspd')?1+.005*repA():1;
+const RSPD=.0002,rspdM=()=>1+RSPD*repA();
 const hasP=id=>S.pu.includes(id);
 const repA=()=>Math.max(0,S.rep-(S.spent||0));
 const clubOpen=()=>S.pres>0||S.rep>0;
@@ -605,7 +604,7 @@ function save(){S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S)
 function load(d){
  if(!d||!d.lv){try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){d=null}}
  const b=fresh();if(!d||!d.lv)return b;
- Object.assign(b,d);b.lv=Object.assign(fresh().lv,d.lv);b.p=d.p||{};b.run=d.run||{};b.up=Array.isArray(d.up)?d.up:[];b.pu=Array.isArray(d.pu)?d.pu:[];b.spent=+d.spent||0;
+ Object.assign(b,d);b.lv=Object.assign(fresh().lv,d.lv);b.p=d.p||{};b.run=d.run||{};b.up=Array.isArray(d.up)?d.up:[];b.pu=Array.isArray(d.pu)?d.pu:[];b.spent=+d.spent||0;if(b.pu.includes('p-rspd')){b.pu=b.pu.filter(x=>x!=='p-rspd');b.spent=Math.max(0,b.spent-100)}
  if(b.life<b.total)b.life=b.total;if(!['1','10','100','next','max'].includes(b.qty))b.qty='1';return b}
 
 {const bits='1011001110100101100111010010110011101001';let p='M0 30',y=30;for(let i=0;i<bits.length;i++){const ny=bits[i]==='1'?10:30;if(ny!==y){p+=` L${i*16} ${ny}`;y=ny}p+=` L${i*16+16} ${y}`}
@@ -697,7 +696,11 @@ function prestige(){const g=repGain();if(g<1)return;const nx=ESTAB[Math.min(S.pr
   [{t:'Continuer ici',cls:'ghost'},{t:'Revendre et refonder',fn:()=>{
    const keep={rep:S.rep+g,pres:S.pres+1,life:S.life,gardes:S.gardes,t0:S.t0,qty:S.qty,spent:S.spent||0,pu:S.pu.slice(),stab:S.stab};
    S=Object.assign(fresh(),keep);FX=[];pend=null;specAsked=false;renderList();renderShop();setTab('soins');renderScene();save();
-   toast(`${nx} : +${Math.round(repA()*REP*100)} % sur tous les gains`);if(S.pres===1)setTimeout(()=>toast('Nouveau : le Club des fondateurs est ouvert dans la Boutique'),2600)}}])}
+   toast(`${nx} : +${Math.round(repA()*REP*100)} % sur tous les gains`);if(S.pres===1)setTimeout(tutoRep,600)}}])}
+// first New Game+: explain reputation, then the Club
+function tutoRep(){msg('Votre réputation vous suit',`Vous repartez de zéro, mais avec ${repA()} points de réputation. Chaque point disponible ajoute 4 % à tous vos gains et rend toutes les tâches 0,02 % plus rapides, pour toute la suite de la partie.`,
+ [{t:'Suivant',fn:()=>msg('Le Club des fondateurs est ouvert','Dans la Boutique, l\'onglet « Club des fondateurs » vend des atouts permanents payés en points de réputation : gains ×2, tâches 3× plus rapides, bouton « Tout acheter »… Attention : un point dépensé ne donne plus ses bonus de gains et de vitesse.',
+  [{t:'Plus tard',cls:'ghost'},{t:'Voir le Club',fn:()=>{S.stab='club';setTab('shop');renderClub()}}])}])}
 
 document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act,id=t.dataset.id;
  if(a==='run')run(id);else if(a==='buy')buy(id);else if(a==='up')upg(id);else if(a==='pup')pup(id);else if(a==='buyall')buyAll();else if(a==='stab'){S.stab=id;renderClub();update(true)}else if(a==='tab')setTab(t.dataset.tab);else if(a==='view')setView(S.view==='min'?'task':'min');else if(a==='qty')setQty(QS[(QS.indexOf(S.qty)+1)%QS.length]);
