@@ -585,7 +585,7 @@ const DIL={
    ['Protéger vos utilisateurs',()=>{fxAdd('d4','Confiance des utilisateurs','mul',3,60,'#5f7d95');return 'Gains ×3 pendant 60 s'}]]]};
 function dilemma(id){const d=DIL[id];msg(d[0],d[1],d[2].map(([t,f],i)=>({t,cls:i?'':'ghost',fn:()=>{const r=f();sfx('lvl');toast(`${t} : ${r}`);update(true)}})))}
 const KEY='idle-ia-v1';
-const BUILD='2026-12-12.174243';
+const BUILD='2026-12-12.174954';
 const fresh=()=>({v:1,money:0,total:0,life:0,rep:0,pres:0,lv:{ann:1,dev:0,ds:0,spc:0,llm:0,ast:0,agt:0,mm:0,frt:0,dfk:0,srv:0,job:0,drn:0,asi:0},p:{},run:{},up:[],spec:null,dir:false,gardes:0,t0:Date.now(),last:Date.now(),qty:'1',tab:'soins',spent:0,pu:[],stab:'up',ach:[],r0:Date.now(),sing:0,day:null,best:0,dbl:'',mg:[],rd:[],rs:null,parts:0,fus:0,hist:[],runs:[]});
 let S=fresh();
 let FX=[],pend=null,nextEv=40,specAsked=false;
@@ -827,30 +827,65 @@ let AC=null,sndOn=localStorage.getItem('idle-ia-snd')!=='0';
 addEventListener('pointerdown',()=>{if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}else if(AC.state==='suspended')AC.resume()},{passive:true});
 function tone(f,t0,d,type='sine',v=.08){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;o.connect(g);g.connect(AC.destination);
  const t=AC.currentTime+t0;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d+.02)}
-// ---- theme song: 140 BPM, square lead, triangle bass, noise drums (8 bars, loops)
-const BPM=140,BEAT=60/BPM,
- MEL='A4 .5 C5 .5 E5 1 A5 1 G5 1 F5 1 E5 .5 C5 .5 A4 2 C5 .5 E5 .5 G5 1 A5 1 G5 1 E5 1 D5 1 B4 2 A4 .5 C5 .5 E5 1 A5 1 C6 1 B5 1 A5 .5 G5 .5 F5 2 E5 1 G5 1 C6 1 B5 1 A5 4'.split(' '),
- BAS='A2 A3 A2 A3 F2 F3 F2 F3 C3 C4 C3 C4 G2 G3 G2 G3 A2 A3 A2 A3 F2 F3 F2 F3 C3 C4 C3 C4 G2 G3 E3 G3'.split(' ');
-let musOn=localStorage.getItem('idle-ia-mus')!=='0',musG=null,musT=null,musNodes=[],noiseB=null;
-const hz=n=>440*2**(({C:-9,D:-7,E:-5,F:-4,G:-2,A:0,B:2}[n[0]]+12*(+n.slice(1)-4))/12);
-function mNote(type,f,t,d,v){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;o.connect(g);g.connect(musG);
- g.gain.setValueAtTime(v,t);g.gain.setValueAtTime(v,t+d*.8);g.gain.linearRampToValueAtTime(0,t+d*.95);o.start(t);o.stop(t+d);musNodes.push(o)}
-function mNoise(t,d,v,hp){if(!noiseB){noiseB=AC.createBuffer(1,AC.sampleRate*.3,AC.sampleRate);const c=noiseB.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1}
- const n=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();n.buffer=noiseB;f.type='highpass';f.frequency.value=hp;n.connect(f);f.connect(g);g.connect(musG);
- g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);n.start(t);n.stop(t+d);musNodes.push(n)}
-function mKick(t){const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(40,t+.12);
- o.connect(g);g.connect(musG);g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.14);o.start(t);o.stop(t+.15);musNodes.push(o)}
-function musLoop(t0){musNodes=musNodes.filter(n=>n._end>AC.currentTime);let t=t0;
- for(let i=0;i<MEL.length;i+=2){const d=+MEL[i+1]*BEAT;mNote('square',hz(MEL[i]),t,d,.13);t+=d}
- BAS.forEach((n,i)=>mNote('triangle',hz(n),t0+i*BEAT,BEAT,.32));
- for(let b=0;b<32;b++){const tb=t0+b*BEAT;mKick(tb);if(b%2)mNoise(tb,.12,.22,1500);mNoise(tb+BEAT/2,.04,.07,7000);mNoise(tb,.04,.05,7000)}
- const len=32*BEAT;musT=setTimeout(()=>musLoop(t0+len),(t0+len-AC.currentTime-.6)*1000)}
-function musStart(){if(!musOn||!AC||musG)return;musG=AC.createGain();musG.gain.value=.35;musG.connect(AC.destination);musLoop(AC.currentTime+.1)}
+// ---- theme song "Conquête": D minor, 140 BPM, 16 bars + 8-bar break — robotic arp, heroic lead with echo, pad, pulsing bass, reverb snare + rolls
+const BPM=140,BEAT=60/BPM,LOOPB=64,
+ CH=[['D4','F4','A4'],['A#3','D4','F4'],['G3','A#3','D4'],['A3','C#4','E4'],['D4','F4','A4'],['A#3','D4','F4'],['F3','A3','C4'],['A3','C#4','E4']],
+ MEL='D5 2 A4 1 D5 1 F5 2 E5 1 D5 1 F5 3 D5 1 A#4 4 G5 2 F5 1 D5 1 G5 2 A5 1 A#5 1 A5 6 E5 2 D6 3 A5 1 F5 2 D5 2 F5 2 A#5 2 D6 2 C6 1 A#5 1 A5 3 C6 1 F5 4 E5 2 A5 2 C#6 4'.split(' ');
+let musOn=localStorage.getItem('idle-ia-mus')!=='0',musG=null,musT=null,musNodes=[],noiseB=null,busV=null,busE=null;
+const hz=n=>{const k={C:-9,D:-7,E:-5,F:-4,G:-2,A:0,B:2}[n[0]]+(n[1]==='#'?1:0);return 440*2**((k+12*(+n.slice(n[1]==='#'?2:1)-4))/12)};
+function nz(){if(!noiseB){noiseB=AC.createBuffer(1,AC.sampleRate*.5,AC.sampleRate);const c=noiseB.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1}return noiseB}
+function mBus(){const out=musG;
+ // reverb: synthetic 2.4 s impulse
+ const len=AC.sampleRate*2.4,ir=AC.createBuffer(2,len,AC.sampleRate);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len)**3}
+ const cv=AC.createConvolver();cv.buffer=ir;const rg=AC.createGain();rg.gain.value=.55;cv.connect(rg);rg.connect(out);busV=cv;
+ // echo: dotted eighth, feedback
+ const dl=AC.createDelay(2),fb=AC.createGain(),eg=AC.createGain(),lp=AC.createBiquadFilter();dl.delayTime.value=BEAT*.75;fb.gain.value=.38;eg.gain.value=.45;lp.type='lowpass';lp.frequency.value=2200;
+ dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(eg);eg.connect(out);eg.connect(cv);busE=dl}
+function mOsc(type,f,t,d,v,{cut=0,att=.005,rel=.08,echo=0,verb=0,det=0}={}){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;o.detune.value=det;let src=o;
+ if(cut){const l=AC.createBiquadFilter();l.type='lowpass';l.frequency.value=cut;o.connect(l);src=l}src.connect(g);g.connect(musG);if(echo){const s=AC.createGain();s.gain.value=echo;g.connect(s);s.connect(busE)}if(verb){const s=AC.createGain();s.gain.value=verb;g.connect(s);s.connect(busV)}
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+att);g.gain.setValueAtTime(v,Math.max(t+att,t+d-rel));g.gain.linearRampToValueAtTime(0,t+d);o.start(t);o.stop(t+d+.02);musNodes.push(o)}
+function mKick(t,v=.7){const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(38,t+.18);
+ o.connect(g);g.connect(musG);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.start(t);o.stop(t+.32);musNodes.push(o)}
+function mSnare(t,v=.4,big=1){const n=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();n.buffer=nz();f.type='bandpass';f.frequency.value=1900;f.Q.value=.7;n.connect(f);f.connect(g);g.connect(musG);
+ const sv=AC.createGain();sv.gain.value=.9*big;g.connect(sv);sv.connect(busV);const se=AC.createGain();se.gain.value=.5*big;g.connect(se);se.connect(busE);
+ g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);n.start(t);n.stop(t+.25);musNodes.push(n);
+ const o=AC.createOscillator(),og=AC.createGain();o.type='triangle';o.frequency.setValueAtTime(220,t);o.frequency.exponentialRampToValueAtTime(140,t+.08);o.connect(og);og.connect(musG);og.gain.setValueAtTime(v*.8,t);og.gain.exponentialRampToValueAtTime(.001,t+.1);o.start(t);o.stop(t+.12);musNodes.push(o)}
+function mHat(t,v){const n=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();n.buffer=nz();f.type='highpass';f.frequency.value=8000;n.connect(f);f.connect(g);g.connect(musG);
+ g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.04);n.start(t);n.stop(t+.05);musNodes.push(n)}
+function mCrash(t){const n=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();n.buffer=nz();n.loop=true;f.type='highpass';f.frequency.value=5000;n.connect(f);f.connect(g);g.connect(musG);
+ const sv=AC.createGain();sv.gain.value=.6;g.connect(sv);sv.connect(busV);g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+1.8);n.start(t);n.stop(t+1.9);musNodes.push(n)}
+function mRiser(t,d){const n=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();n.buffer=nz();n.loop=true;f.type='bandpass';f.Q.value=2;n.connect(f);f.connect(g);g.connect(musG);
+ f.frequency.setValueAtTime(300,t);f.frequency.exponentialRampToValueAtTime(9000,t+d);g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.14,t+d*.97);g.gain.linearRampToValueAtTime(0,t+d);n.start(t);n.stop(t+d);musNodes.push(n)}
+function musLoop(t0){musNodes=[];const S16=BEAT/4;
+ CH.forEach((c,ci)=>{const tc=t0+ci*8*BEAT,tones=[hz(c[0]),hz(c[1]),hz(c[2]),hz(c[0])*2],pat=[0,1,2,3,2,1,2,3];
+  // pad (two detuned saws), pulsing bass, robotic arp
+  c.forEach(n=>{mOsc('sawtooth',hz(n),tc,8*BEAT,.025,{cut:900,att:1.2,rel:1.2,det:-7,verb:.5});mOsc('sawtooth',hz(n),tc,8*BEAT,.025,{cut:900,att:1.2,rel:1.2,det:7})});
+  for(let e=0;e<16;e++)mOsc('square',hz(c[0])/2*(e%2?2:1),tc+e*BEAT/2,BEAT/2*.9,.11,{cut:700,rel:.05});
+  for(let k=0;k<32;k++)mOsc('square',tones[pat[k%8]]*(ci>=4?2:1),tc+k*S16,S16*.8,ci>=4?.035:.045,{cut:2600,rel:.02,echo:.25})});
+ // heroic lead from bar 1, echoed and reverbed
+ let t=t0;for(let i=0;i<MEL.length;i+=2){const d=+MEL[i+1]*BEAT;mOsc('square',hz(MEL[i]),t,d,.075,{cut:3200,att:.01,rel:.12,echo:.55,verb:.35});mOsc('triangle',hz(MEL[i])/2,t,d,.06,{rel:.12});t+=d}
+ // drums: kick 1 & 3, big snare 2 & 4, offbeat hats, marching roll at the end of each 8 bars
+ for(let b=0;b<LOOPB;b++){const tb=t0+b*BEAT,inBar=b%4,end=b%32>=30;
+  if(!end){if(inBar===0||inBar===2)mKick(tb);if(inBar===1||inBar===3)mSnare(tb);mHat(tb+BEAT/2,.05)}
+  else for(let r=0;r<4;r++)mSnare(tb+r*S16,.12+.2*((b%32-30)*4+r)/8,.4)}
+ mCrash(t0);
+ // break: 8 bars, no drums — pad, held bass, arp whose filter opens, then a noise riser to relaunch
+ const tB=t0+LOOPB*BEAT;
+ for(let ci=0;ci<4;ci++){const c=CH[ci],tc=tB+ci*8*BEAT,tones=[hz(c[0]),hz(c[1]),hz(c[2]),hz(c[0])*2],pat=[0,1,2,3,2,1,2,3];
+  c.forEach(n=>{mOsc('sawtooth',hz(n),tc,8*BEAT,.03,{cut:1100,att:.8,rel:1,det:-7,verb:.6});mOsc('sawtooth',hz(n),tc,8*BEAT,.03,{cut:1100,att:.8,rel:1,det:7})});
+  mOsc('triangle',hz(c[0])/2,tc,8*BEAT,.22,{att:.05,rel:.6});
+  for(let k=0;k<32;k++){const q=(ci*32+k)/128;mOsc('square',tones[pat[k%8]]*2,tc+k*S16,S16*.8,.03+.02*q,{cut:500+3000*q*q,rel:.02,echo:.35})}}
+ mRiser(tB+28*BEAT,4*BEAT);
+ const len=(LOOPB+32)*BEAT;musT=setTimeout(()=>musLoop(t0+len),(t0+len-AC.currentTime-.8)*1000)}
+function musStart(){if(!musOn||!AC||musG)return;musG=AC.createGain();musG.gain.value=.4;musG.connect(AC.destination);mBus();musLoop(AC.currentTime+.15)}
 function musStop(){clearTimeout(musT);musT=null;if(musG){musNodes.forEach(n=>{try{n.stop()}catch(e){}});musNodes=[];musG.disconnect();musG=null}}
 addEventListener('pointerdown',()=>setTimeout(musStart,0),{passive:true});
 document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend();else AC.resume()});
 function sfx(k){if(!sndOn||!AC)return;try{
  if(k==='buy')tone(880,0,.07,'triangle',.06);
+ else if(k==='cash'){const n=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain(),t=AC.currentTime;n.buffer=nz();f.type='bandpass';f.frequency.value=3000;n.connect(f);f.connect(g);g.connect(AC.destination);
+  g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.06);n.start(t);n.stop(t+.07);
+  tone(1047,.05,.05,'square',.06);tone(1568,.1,.05,'square',.06);[2093,2637].forEach(f=>tone(f,.16,.45,'square',.045))}
  else if(k==='lvl')[523,659,784].forEach((f,i)=>tone(f,i*.07,.16,'triangle',.07));
  else if(k==='ach')[784,988,1175,1568].forEach((f,i)=>tone(f,i*.08,.22,'sine',.08));
  else if(k==='pres')[262,330,392,523,659,784,1047].forEach((f,i)=>tone(f,i*.06,.3,'triangle',.07))}catch(e){}}
@@ -979,7 +1014,7 @@ function pup(id){const u=PUPG.find(x=>x[0]===id);if(!u||hasP(id)||repA()<u[4])re
 // actions
 function buy(id){const l=ln(id);if(!avail(l))return;if(lockL(l)){toast('Recherche requise : Auto-amélioration récursive');return}
  const n=qty(l);const c=cost(l,n);if(S.money<c)return;
- const before=staff(S.lv[id]),was=S.lv[id];S.money-=c;S.lv[id]+=n;dayInc('l',n);const after=staff(S.lv[id]);sfx(after>before||lvSpd(S.lv[id])>lvSpd(was)?'lvl':'buy');if(lvSpd(S.lv[id])>lvSpd(was))confetti(30);
+ const before=staff(S.lv[id]),was=S.lv[id];S.money-=c;S.lv[id]+=n;dayInc('l',n);const after=staff(S.lv[id]);sfx(after>before||lvSpd(S.lv[id])>lvSpd(was)?'cash':'buy');if(lvSpd(S.lv[id])>lvSpd(was))confetti(30);
  if(!was)toast(`${l.n} : touchez sa carte pour lancer une tâche`);
  else if(lvSpd(S.lv[id])>lvSpd(was))toast(`Palier ${SMS.filter(m=>S.lv[id]>=m).pop()} : ${l.n} 2× plus rapide (×${lvSpd(S.lv[id])})`);
  else if(after>before)toast(`Palier ${MS[after-2]} : ${after} ${l.u}`);
