@@ -483,6 +483,7 @@ html[data-skin=pixel]{color-scheme:dark;--bg:#1b2b4b;--card:#22355a;--ink:#f3e6c
   <button class="opt skin" data-act="skin" data-id="neon"><span class="sw sw-neon"></span><span><b>Néon</b><small>Ambiance jeu : fond circuit, contours lumineux, boutons d'achat verts.</small></span></button>
   <button class="opt skin" data-act="skin" data-id="pixel"><span class="sw sw-pixel"></span><span><b>Pixel</b><small>8 bits rétro-futuriste : ciel étoilé, montagnes martiennes, gros pixels.</small></span></button>
   <button class="btn ghost" data-act="snd" id="sndBtn" style="width:100%;margin-top:6px">Sons : activés</button>
+  <button class="btn ghost" data-act="mus" id="musBtn" style="width:100%;margin-top:6px">Musique : activée</button>
   <button class="btn ghost" data-act="ts" id="tsBtn" style="width:100%;margin-top:6px">Mode test : vitesse ×1</button>
   <button class="btn ghost" data-act="tuto" style="width:100%;margin-top:6px">Revoir le tutoriel</button>
   <div class="acts"><button class="btn ghost" data-act="close">Fermer</button></div>
@@ -584,7 +585,7 @@ const DIL={
    ['Protéger vos utilisateurs',()=>{fxAdd('d4','Confiance des utilisateurs','mul',3,60,'#5f7d95');return 'Gains ×3 pendant 60 s'}]]]};
 function dilemma(id){const d=DIL[id];msg(d[0],d[1],d[2].map(([t,f],i)=>({t,cls:i?'':'ghost',fn:()=>{const r=f();sfx('lvl');toast(`${t} : ${r}`);update(true)}})))}
 const KEY='idle-ia-v1';
-const BUILD='2026-12-12.172706';
+const BUILD='2026-12-12.174243';
 const fresh=()=>({v:1,money:0,total:0,life:0,rep:0,pres:0,lv:{ann:1,dev:0,ds:0,spc:0,llm:0,ast:0,agt:0,mm:0,frt:0,dfk:0,srv:0,job:0,drn:0,asi:0},p:{},run:{},up:[],spec:null,dir:false,gardes:0,t0:Date.now(),last:Date.now(),qty:'1',tab:'soins',spent:0,pu:[],stab:'up',ach:[],r0:Date.now(),sing:0,day:null,best:0,dbl:'',mg:[],rd:[],rs:null,parts:0,fus:0,hist:[],runs:[]});
 let S=fresh();
 let FX=[],pend=null,nextEv=40,specAsked=false;
@@ -826,6 +827,28 @@ let AC=null,sndOn=localStorage.getItem('idle-ia-snd')!=='0';
 addEventListener('pointerdown',()=>{if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}else if(AC.state==='suspended')AC.resume()},{passive:true});
 function tone(f,t0,d,type='sine',v=.08){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;o.connect(g);g.connect(AC.destination);
  const t=AC.currentTime+t0;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d+.02)}
+// ---- theme song: 140 BPM, square lead, triangle bass, noise drums (8 bars, loops)
+const BPM=140,BEAT=60/BPM,
+ MEL='A4 .5 C5 .5 E5 1 A5 1 G5 1 F5 1 E5 .5 C5 .5 A4 2 C5 .5 E5 .5 G5 1 A5 1 G5 1 E5 1 D5 1 B4 2 A4 .5 C5 .5 E5 1 A5 1 C6 1 B5 1 A5 .5 G5 .5 F5 2 E5 1 G5 1 C6 1 B5 1 A5 4'.split(' '),
+ BAS='A2 A3 A2 A3 F2 F3 F2 F3 C3 C4 C3 C4 G2 G3 G2 G3 A2 A3 A2 A3 F2 F3 F2 F3 C3 C4 C3 C4 G2 G3 E3 G3'.split(' ');
+let musOn=localStorage.getItem('idle-ia-mus')!=='0',musG=null,musT=null,musNodes=[],noiseB=null;
+const hz=n=>440*2**(({C:-9,D:-7,E:-5,F:-4,G:-2,A:0,B:2}[n[0]]+12*(+n.slice(1)-4))/12);
+function mNote(type,f,t,d,v){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;o.connect(g);g.connect(musG);
+ g.gain.setValueAtTime(v,t);g.gain.setValueAtTime(v,t+d*.8);g.gain.linearRampToValueAtTime(0,t+d*.95);o.start(t);o.stop(t+d);musNodes.push(o)}
+function mNoise(t,d,v,hp){if(!noiseB){noiseB=AC.createBuffer(1,AC.sampleRate*.3,AC.sampleRate);const c=noiseB.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1}
+ const n=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();n.buffer=noiseB;f.type='highpass';f.frequency.value=hp;n.connect(f);f.connect(g);g.connect(musG);
+ g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);n.start(t);n.stop(t+d);musNodes.push(n)}
+function mKick(t){const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(40,t+.12);
+ o.connect(g);g.connect(musG);g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.14);o.start(t);o.stop(t+.15);musNodes.push(o)}
+function musLoop(t0){musNodes=musNodes.filter(n=>n._end>AC.currentTime);let t=t0;
+ for(let i=0;i<MEL.length;i+=2){const d=+MEL[i+1]*BEAT;mNote('square',hz(MEL[i]),t,d,.13);t+=d}
+ BAS.forEach((n,i)=>mNote('triangle',hz(n),t0+i*BEAT,BEAT,.32));
+ for(let b=0;b<32;b++){const tb=t0+b*BEAT;mKick(tb);if(b%2)mNoise(tb,.12,.22,1500);mNoise(tb+BEAT/2,.04,.07,7000);mNoise(tb,.04,.05,7000)}
+ const len=32*BEAT;musT=setTimeout(()=>musLoop(t0+len),(t0+len-AC.currentTime-.6)*1000)}
+function musStart(){if(!musOn||!AC||musG)return;musG=AC.createGain();musG.gain.value=.35;musG.connect(AC.destination);musLoop(AC.currentTime+.1)}
+function musStop(){clearTimeout(musT);musT=null;if(musG){musNodes.forEach(n=>{try{n.stop()}catch(e){}});musNodes=[];musG.disconnect();musG=null}}
+addEventListener('pointerdown',()=>setTimeout(musStart,0),{passive:true});
+document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend();else AC.resume()});
 function sfx(k){if(!sndOn||!AC)return;try{
  if(k==='buy')tone(880,0,.07,'triangle',.06);
  else if(k==='lvl')[523,659,784].forEach((f,i)=>tone(f,i*.07,.16,'triangle',.07));
@@ -926,7 +949,7 @@ const openSpec=()=>{specAsked=true;$('#mSpec').classList.add('on')};
 function markSkin(){const k=document.documentElement.dataset.skin||'clean';document.querySelectorAll('.skin').forEach(b=>b.classList.toggle('on',b.dataset.id===k))}
 function setSkin(k){k=['neon','pixel'].includes(k)?k:'clean';document.documentElement.dataset.skin=k;try{localStorage.setItem('idle-ia-skin',k)}catch(e){}
  document.querySelector('meta[name=theme-color]').content=k==='neon'?'#0b1426':k==='pixel'?'#142240':'#06222e';markSkin()}
-function sndLabel(){const t=$('#tsBtn');if(t)t.textContent=`Mode test : vitesse ×${TS}`;const b=$('#sndBtn');if(b)b.textContent=sndOn?'Sons : activés':'Sons : coupés'}
+function sndLabel(){const mb=$('#musBtn');if(mb)mb.textContent=musOn?'Musique : activée':'Musique : coupée';const t=$('#tsBtn');if(t)t.textContent=`Mode test : vitesse ×${TS}`;const b=$('#sndBtn');if(b)b.textContent=sndOn?'Sons : activés':'Sons : coupés'}
 function closeAll(){document.querySelectorAll('.mask').forEach(m=>m.classList.remove('on'))}
 
 // shop
@@ -991,6 +1014,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
  else if(a==='spec'){if(S.spec)return;S.spec=id;closeAll();renderList();renderShop();toast(`Nouvelle équipe : ${SPECS[id].pl}. Recrutez le premier !`);update(true)}
  else if(a==='close')closeAll();
  else if(a==='day')claimDay();
+ else if(a==='mus'){musOn=!musOn;localStorage.setItem('idle-ia-mus',musOn?'1':'0');musOn?musStart():musStop();sndLabel()}
  else if(a==='ts'){TS=TS===1?10:1;localStorage.setItem('idle-ia-ts',TS);sndLabel();toast(`Mode test : tout va ${TS}× plus vite`)}
  else if(a==='tuto'){closeAll();setTimeout(()=>tuto(0),50)}
  else if(a==='mgr')hireMgr(id);
