@@ -12,7 +12,7 @@
 <title>Idle IA</title>
 <meta name="claude:search" content="Jeu incrémental (idle clicker) sur le thème de l'intelligence artificielle : on lance les tâches d'annotateurs et de data scientists, on recrute, on passe des paliers d'équipe et on achète des améliorations. On ouvre une équipe spécialisée (chercheurs, ingénieurs ML ou MLOps), on lève une Série A pour déployer des modèles de langage, assistants, agents, modèles multimodaux et modèles de frontière. Événements aléatoires et prestige en revendant la startup. Interface mobile bleu encre et rose, dans l'esprit d'Adventure Capitalist.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@500;700;800&family=Exo+2:wght@700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@500;700;800&family=Exo+2:wght@700;800&family=Pixelify+Sans:wght@400;600;700&display=swap">
 <script>try{document.documentElement.dataset.skin=localStorage.getItem('idle-ia-skin')||'clean'}catch(e){}</script>
 <style>
 /* VOICE  game, crisp and techy but friendly: a startup's dashboard that prints money
@@ -304,6 +304,53 @@ body[data-tab=shop] #soins{display:block}
 .mask{place-items:center}
 .ev{left:calc(50% - 210px)}
 }
+
+/* ===== Pixel: 8-bit retro-futur ===== */
+html[data-skin=pixel]{color-scheme:dark;--bg:#1b2b4b;--card:#22355a;--ink:#f3e6c8;--mute:#a3b4d3;--line:#34507e;--soft:#2a4069;--head:#142240;--nav:#142240;--pink:#f08a2c;--cyan:#8cc4f0}
+[data-skin=pixel] *{font-family:"Pixelify Sans",ui-monospace,monospace !important;border-radius:0 !important}
+[data-skin=pixel] body{background:var(--nav)}
+[data-skin=pixel] .app{background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160' shape-rendering='crispEdges'><rect x='82' y='38' width='2' height='2' fill='%238cc4f0'/><rect x='12' y='18' width='2' height='2' fill='%23f3e6c8'/><rect x='92' y='148' width='2' height='2' fill='%23f3e6c8'/><rect x='128' y='54' width='2' height='2' fill='%23f3e6c8'/><rect x='22' y='110' width='2' height='2' fill='%238cc4f0'/><rect x='16' y='60' width='2' height='2' fill='%23f3e6c8'/><rect x='140' y='108' width='2' height='2' fill='%23f3e6c8'/><rect x='144' y='30' width='2' height='2' fill='%238cc4f0'/><rect x='148' y='14' width='2' height='2' fill='%238cc4f0'/><rect x='12' y='56' width='2' height='2' fill='%23f3e6c8'/><rect x='142' y='34' width='2' height='2' fill='%23f08a2c'/><rect x='106' y='36' width='2' height='2' fill='%23f3e6c8'/><rect x='146' y='78' width='2' height='2' fill='%238cc4f0'/><rect x='26' y='148' width='2' height='2' fill='%238cc4f0'/><rect x='94' y='24' width='2' height='2' fill='%23f3e6c8'/><rect x='144' y='14' width='2' height='2' fill='%238cc4f0'/><rect x='126' y='136' width='2' height='2' fill='%238cc4f0'/><rect x='80' y='118' width='2' height='2' fill='%238cc4f0'/><rect x='92' y='76' width='2' height='2' fill='%238cc4f0'/><rect x='46' y='62' width='2' height='2' fill='%23f3e6c8'/><rect x='146' y='76' width='2' height='2' fill='%238cc4f0'/><rect x='86' y='114' width='2' height='2' fill='%23f08a2c'/><rect x='154' y='18' width='2' height='2' fill='%23f3e6c8'/><rect x='130' y='106' width='2' height='2' fill='%238cc4f0'/><rect x='86' y='38' width='2' height='2' fill='%238cc4f0'/><rect x='106' y='10' width='2' height='2' fill='%23f3e6c8'/><path fill='%238cc4f0' d='M148 82h2v4h4v2h-4v4h-2v-4h-4v-2h4z'/><path fill='%23f3e6c8' d='M94 128h2v4h4v2h-4v4h-2v-4h-4v-2h4z'/><path fill='%23f08a2c' d='M122 18h2v4h4v2h-4v4h-2v-4h-4v-2h4z'/><path fill='%23f3e6c8' d='M74 122h2v4h4v2h-4v4h-2v-4h-4v-2h4z'/><path fill='%23f3e6c8' d='M22 16h2v4h4v2h-4v4h-2v-4h-4v-2h4z'/></svg>") 0 0/160px 160px,#1b2b4b}
+[data-skin=pixel] .body{background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='40' shape-rendering='crispEdges'><path fill='%23f08a2c' d='M0 40L0 10L4 10L8 6L12 6L16 6L20 6L24 6L28 10L32 6L36 6L40 10L44 6L48 10L52 14L56 10L60 14L64 18L68 18L72 22L76 26L80 22L84 18L88 14L92 18L96 10L100 14L104 10L108 6L112 6L116 6L120 10L124 6L128 6L132 6L136 6L140 6L144 10L148 6L152 10L156 14L160 18L164 22L168 26L172 30L176 32L180 32L184 28L188 24L192 10L196 14L200 14L204 14L208 18L212 22L216 18L220 14L224 14L228 10L232 6L236 6L240 10L240 40Z'/><path fill='%23c9472f' d='M0 40L0 14L4 14L8 10L12 10L16 10L20 10L24 10L28 14L32 10L36 10L40 14L44 10L48 14L52 18L56 14L60 18L64 22L68 22L72 26L76 30L80 26L84 22L88 18L92 22L96 14L100 18L104 14L108 10L112 10L116 10L120 14L124 10L128 10L132 10L136 10L140 10L144 14L148 10L152 14L156 18L160 22L164 26L168 30L172 34L176 36L180 36L184 32L188 28L192 14L196 18L200 18L204 18L208 22L212 26L216 22L220 18L224 18L228 14L232 10L236 10L240 14L240 40Z'/></svg>") 0 100%/240px 40px repeat-x}
+[data-skin=pixel] aside{background:rgb(20 34 64/.55)}
+[data-skin=pixel] .ic{stroke-linecap:square;stroke-linejoin:miter;shape-rendering:crispEdges}
+[data-skin=pixel] .top{background:#142240;border-bottom:4px solid #4b8fd8}
+[data-skin=pixel] .rank{background:#22355a;color:#f3e6c8;box-shadow:0 0 0 2px #4b8fd8}
+[data-skin=pixel] .rank.rep{background:#c9472f;box-shadow:0 0 0 2px #f08a2c}
+[data-skin=pixel] .mrow .money{font-weight:700;color:#f3e6c8;text-shadow:3px 3px 0 #c9472f}
+[data-skin=pixel] .qbtn{background:#22355a;color:#f3e6c8;border:0;box-shadow:inset -3px -3px 0 #142240,inset 3px 3px 0 #4b8fd8}
+[data-skin=pixel] .qbtn small,[data-skin=pixel] .rate{color:#8cc4f0}
+[data-skin=pixel] .sig .base{stroke:#34507e}[data-skin=pixel] .sig .beat{stroke:#f08a2c}
+[data-skin=pixel] h2{color:#f3e6c8;text-shadow:3px 3px 0 #c9472f;letter-spacing:.02em}
+[data-skin=pixel] .lead,[data-skin=pixel] .foot{color:#a3b4d3}
+[data-skin=pixel] .card.inv{background:#22355a;border:0;box-shadow:0 -3px 0 var(--c),0 3px 0 var(--c),-3px 0 0 var(--c),3px 0 0 var(--c);margin:3px}
+[data-skin=pixel] .card.inv.lock{--c:#4a5f86 !important}
+[data-skin=pixel] .card.inv.lock .av,[data-skin=pixel] .card.inv.lock .mid{opacity:.65}
+[data-skin=pixel] .inv .av{background:var(--c);color:#f3e6c8;box-shadow:inset -3px -3px 0 rgb(0 0 0/.3),inset 3px 3px 0 rgb(255 255 255/.25)}
+[data-skin=pixel] .inv .r1 b{text-transform:uppercase;font-weight:700;letter-spacing:.03em}
+[data-skin=pixel] .inv .lvl{color:color-mix(in srgb,var(--c) 45%,#f3e6c8)}
+[data-skin=pixel] .inv .fill{background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--c) 45%,transparent) 0 6px,transparent 6px 8px)}
+[data-skin=pixel] .card.inv .buy,[data-skin=pixel] .ub,[data-skin=pixel] .btn:not(.off):not(.ghost):not(.danger){background:#f08a2c;color:#142240;font-weight:700;text-shadow:none;box-shadow:inset -3px -3px 0 #b85f14,inset 3px 3px 0 #ffbf73}
+[data-skin=pixel] .card.inv .buy.off,[data-skin=pixel] .ub.off,[data-skin=pixel] .btn.off{background:#2c3f66;color:#7d8fb3;box-shadow:inset -3px -3px 0 #1f2f50,inset 3px 3px 0 #3b5280}
+[data-skin=pixel] .ub.got{background:transparent;color:#7fd36b;box-shadow:inset 0 0 0 2px #7fd36b}
+[data-skin=pixel] .btn.ghost{background:#22355a;color:#f3e6c8;box-shadow:inset 0 0 0 2px #4b8fd8}
+[data-skin=pixel] .up,[data-skin=pixel] .promo,[data-skin=pixel] .stat,[data-skin=pixel] .scroll,[data-skin=pixel] .card.slot,[data-skin=pixel] .ach,[data-skin=pixel] .rs,[data-skin=pixel] .dayq,[data-skin=pixel] .chart{background:#22355a;border:0;box-shadow:0 -3px 0 #34507e,0 3px 0 #34507e,-3px 0 0 #34507e,3px 0 0 #34507e;margin-left:3px;margin-right:3px}
+[data-skin=pixel] .ach.ok,[data-skin=pixel] .dayq.rdy,[data-skin=pixel] .rs.cur{box-shadow:0 -3px 0 #f08a2c,0 3px 0 #f08a2c,-3px 0 0 #f08a2c,3px 0 0 #f08a2c}
+[data-skin=pixel] .up .ui,[data-skin=pixel] .ach.ok .ai{box-shadow:inset -3px -3px 0 rgb(0 0 0/.3),inset 3px 3px 0 rgb(255 255 255/.25)}
+[data-skin=pixel] .wallet{background:#c9472f;box-shadow:inset -4px -4px 0 #8f2c1c,inset 4px 4px 0 #f08a2c}
+[data-skin=pixel] .seg{background:#142240;box-shadow:inset 0 0 0 2px #34507e}
+[data-skin=pixel] .seg button.on{background:#4b8fd8;color:#142240;box-shadow:inset -3px -3px 0 #2e6aad,inset 3px 3px 0 #8cc4f0}
+[data-skin=pixel] .sheet{background:#1b2b4b;box-shadow:0 -4px 0 #f3e6c8,0 4px 0 #f3e6c8,-4px 0 0 #f3e6c8,4px 0 0 #f3e6c8}
+[data-skin=pixel] .tabs{border-top:4px solid #4b8fd8}
+[data-skin=pixel] .tabs button{color:#a3b4d3}
+[data-skin=pixel] .tabs button.on{color:#f08a2c}
+[data-skin=pixel] .tabs button.on .ic{background:rgb(240 138 44/.22)}
+[data-skin=pixel] .tabs .boost{color:#ffd166}
+[data-skin=pixel] .dot{background:#c9472f;color:#f3e6c8}
+[data-skin=pixel] .toast{background:#f08a2c;color:#142240;box-shadow:inset -3px -3px 0 #b85f14,inset 3px 3px 0 #ffbf73}
+[data-skin=pixel] .pop{background:#142240;border-color:var(--c);color:#f3e6c8}
+[data-skin=pixel] .chart .ln{stroke:#f08a2c;shape-rendering:crispEdges}[data-skin=pixel] .chart .ar{fill:#f08a2c}[data-skin=pixel] .chart .pt{fill:#f08a2c}
+[data-skin=pixel] .bar i,[data-skin=pixel] .dayq .bar i,[data-skin=pixel] .rs .bar i{background:repeating-linear-gradient(90deg,#f08a2c 0 6px,transparent 6px 8px)}
+.sw-pixel{background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160' shape-rendering='crispEdges'><rect x='82' y='38' width='2' height='2' fill='%238cc4f0'/><rect x='12' y='18' width='2' height='2' fill='%23f3e6c8'/><rect x='92' y='148' width='2' height='2' fill='%23f3e6c8'/><rect x='128' y='54' width='2' height='2' fill='%23f3e6c8'/><rect x='22' y='110' width='2' height='2' fill='%238cc4f0'/><rect x='16' y='60' width='2' height='2' fill='%23f3e6c8'/><rect x='140' y='108' width='2' height='2' fill='%23f3e6c8'/><rect x='144' y='30' width='2' height='2' fill='%238cc4f0'/><rect x='148' y='14' width='2' height='2' fill='%238cc4f0'/><rect x='12' y='56' width='2' height='2' fill='%23f3e6c8'/><rect x='142' y='34' width='2' height='2' fill='%23f08a2c'/><rect x='106' y='36' width='2' height='2' fill='%23f3e6c8'/><rect x='146' y='78' width='2' height='2' fill='%238cc4f0'/><rect x='26' y='148' width='2' height='2' fill='%238cc4f0'/><rect x='94' y='24' width='2' height='2' fill='%23f3e6c8'/><rect x='144' y='14' width='2' height='2' fill='%238cc4f0'/><rect x='126' y='136' width='2' height='2' fill='%238cc4f0'/><rect x='80' y='118' width='2' height='2' fill='%238cc4f0'/><rect x='92' y='76' width='2' height='2' fill='%238cc4f0'/><rect x='46' y='62' width='2' height='2' fill='%23f3e6c8'/><rect x='146' y='76' width='2' height='2' fill='%238cc4f0'/><rect x='86' y='114' width='2' height='2' fill='%23f08a2c'/><rect x='154' y='18' width='2' height='2' fill='%23f3e6c8'/><rect x='130' y='106' width='2' height='2' fill='%238cc4f0'/><rect x='86' y='38' width='2' height='2' fill='%238cc4f0'/><rect x='106' y='10' width='2' height='2' fill='%23f3e6c8'/><path fill='%238cc4f0' d='M148 82h2v4h4v2h-4v4h-2v-4h-4v-2h4z'/><path fill='%23f3e6c8' d='M94 128h2v4h4v2h-4v4h-2v-4h-4v-2h4z'/><path fill='%23f08a2c' d='M122 18h2v4h4v2h-4v4h-2v-4h-4v-2h4z'/><path fill='%23f3e6c8' d='M74 122h2v4h4v2h-4v4h-2v-4h-4v-2h4z'/><path fill='%23f3e6c8' d='M22 16h2v4h4v2h-4v4h-2v-4h-4v-2h4z'/></svg>") 0 0/80px 80px,#1b2b4b;box-shadow:inset 0 -12px 0 #c9472f,inset 0 0 0 3px #f08a2c}
 </style>
 </head>
 <body data-tab="soins">
@@ -434,6 +481,7 @@ body[data-tab=shop] #soins{display:block}
   <p>Apparence de l'application. Le choix est gardé sur cet appareil.</p>
   <button class="opt skin" data-act="skin" data-id="clean"><span class="sw sw-clean"></span><span><b>Épuré</b><small>Sobre et lisible : bleu encre, glacier et rose.</small></span></button>
   <button class="opt skin" data-act="skin" data-id="neon"><span class="sw sw-neon"></span><span><b>Néon</b><small>Ambiance jeu : fond circuit, contours lumineux, boutons d'achat verts.</small></span></button>
+  <button class="opt skin" data-act="skin" data-id="pixel"><span class="sw sw-pixel"></span><span><b>Pixel</b><small>8 bits rétro-futuriste : ciel étoilé, montagnes martiennes, gros pixels.</small></span></button>
   <button class="btn ghost" data-act="snd" id="sndBtn" style="width:100%;margin-top:6px">Sons : activés</button>
   <button class="btn ghost" data-act="ts" id="tsBtn" style="width:100%;margin-top:6px">Mode test : vitesse ×1</button>
   <button class="btn ghost" data-act="tuto" style="width:100%;margin-top:6px">Revoir le tutoriel</button>
@@ -536,7 +584,7 @@ const DIL={
    ['Protéger vos utilisateurs',()=>{fxAdd('d4','Confiance des utilisateurs','mul',3,60,'#5f7d95');return 'Gains ×3 pendant 60 s'}]]]};
 function dilemma(id){const d=DIL[id];msg(d[0],d[1],d[2].map(([t,f],i)=>({t,cls:i?'':'ghost',fn:()=>{const r=f();sfx('lvl');toast(`${t} : ${r}`);update(true)}})))}
 const KEY='idle-ia-v1';
-const BUILD='2026-12-11.191304';
+const BUILD='2026-12-12.172706';
 const fresh=()=>({v:1,money:0,total:0,life:0,rep:0,pres:0,lv:{ann:1,dev:0,ds:0,spc:0,llm:0,ast:0,agt:0,mm:0,frt:0,dfk:0,srv:0,job:0,drn:0,asi:0},p:{},run:{},up:[],spec:null,dir:false,gardes:0,t0:Date.now(),last:Date.now(),qty:'1',tab:'soins',spent:0,pu:[],stab:'up',ach:[],r0:Date.now(),sing:0,day:null,best:0,dbl:'',mg:[],rd:[],rs:null,parts:0,fus:0,hist:[],runs:[]});
 let S=fresh();
 let FX=[],pend=null,nextEv=40,specAsked=false;
@@ -876,8 +924,8 @@ function msg(title,body,btns){$('#msgT').textContent=title;$('#msgB').textConten
  $('#msgA').innerHTML=btns.map((b,i)=>`<button class="btn ${b.cls||''}" data-act="mb" data-i="${i}">${esc(b.t)}</button>`).join('');$('#mMsg').classList.add('on')}
 const openSpec=()=>{specAsked=true;$('#mSpec').classList.add('on')};
 function markSkin(){const k=document.documentElement.dataset.skin||'clean';document.querySelectorAll('.skin').forEach(b=>b.classList.toggle('on',b.dataset.id===k))}
-function setSkin(k){k=k==='neon'?'neon':'clean';document.documentElement.dataset.skin=k;try{localStorage.setItem('idle-ia-skin',k)}catch(e){}
- document.querySelector('meta[name=theme-color]').content=k==='neon'?'#0b1426':'#06222e';markSkin()}
+function setSkin(k){k=['neon','pixel'].includes(k)?k:'clean';document.documentElement.dataset.skin=k;try{localStorage.setItem('idle-ia-skin',k)}catch(e){}
+ document.querySelector('meta[name=theme-color]').content=k==='neon'?'#0b1426':k==='pixel'?'#142240':'#06222e';markSkin()}
 function sndLabel(){const t=$('#tsBtn');if(t)t.textContent=`Mode test : vitesse ×${TS}`;const b=$('#sndBtn');if(b)b.textContent=sndOn?'Sons : activés':'Sons : coupés'}
 function closeAll(){document.querySelectorAll('.mask').forEach(m=>m.classList.remove('on'))}
 
