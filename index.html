@@ -325,7 +325,9 @@ html[data-skin=pixel]{color-scheme:dark;--bg:#1b2b4b;--card:#22355a;--ink:#f3e6c
 #sky .moon{position:absolute;top:14%;left:0;animation:moon 320s linear -110s infinite}
 @keyframes moon{from{transform:translate(-90px,0)}50%{transform:translate(50vw,-18px)}to{transform:translate(calc(100vw + 90px),0)}}
 @media (prefers-reduced-motion:reduce){#sky .moon{animation:none;transform:translate(70vw,0)}}
-#sleep{position:fixed;inset:0;z-index:95;display:grid;place-items:center;background:rgb(6 12 26/.97);color:#f3e6c8;text-align:center;animation:slIn .6s ease-out}
+#sleep{position:fixed;inset:0;z-index:95;display:grid;justify-items:center;align-content:start;padding-top:calc(9vh + env(safe-area-inset-top));background:transparent;color:#f3e6c8;text-align:center;text-shadow:0 2px 0 rgb(0 0 0/.45);animation:slIn .6s ease-out}
+html.sleeping .app>header,html.sleeping .app>nav,html.sleeping .body>*,html.sleeping .ev{visibility:hidden}
+html:not([data-skin=pixel]) #sleep{align-content:center;padding-top:0}
 #sleep[hidden]{display:none}
 #sleep .sl-in{display:grid;gap:4px;animation:slDrift 40s ease-in-out infinite alternate}
 #sleep small{font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:#a3b4d3}
@@ -335,8 +337,7 @@ html[data-skin=pixel]{color-scheme:dark;--bg:#1b2b4b;--card:#22355a;--ink:#f3e6c
 #sleep .slu[hidden]{display:none}
 #sleep .slh{opacity:.6;animation:slBl 2.4s steps(1) infinite}
 @keyframes slIn{from{opacity:0}}@keyframes slBl{50%{opacity:.25}}
-@keyframes slDrift{from{transform:translate(-14px,-30px)}to{transform:translate(14px,30px)}}
-[data-skin=pixel] #sleep{background:rgb(20 34 64/.97)}
+@keyframes slDrift{from{transform:translate(-12px,-8px)}to{transform:translate(12px,16px)}}
 @media (prefers-reduced-motion:reduce){#sleep,#sleep .sl-in,#sleep .slu,#sleep .slh{animation:none}}
 [data-skin=pixel] .body{background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='40' shape-rendering='crispEdges'><path fill='%23f08a2c' d='M0 40L0 10L4 10L8 6L12 6L16 6L20 6L24 6L28 10L32 6L36 6L40 10L44 6L48 10L52 14L56 10L60 14L64 18L68 18L72 22L76 26L80 22L84 18L88 14L92 18L96 10L100 14L104 10L108 6L112 6L116 6L120 10L124 6L128 6L132 6L136 6L140 6L144 10L148 6L152 10L156 14L160 18L164 22L168 26L172 30L176 32L180 32L184 28L188 24L192 10L196 14L200 14L204 14L208 18L212 22L216 18L220 14L224 14L228 10L232 6L236 6L240 10L240 40Z'/><path fill='%23c9472f' d='M0 40L0 14L4 14L8 10L12 10L16 10L20 10L24 10L28 14L32 10L36 10L40 14L44 10L48 14L52 18L56 14L60 18L64 22L68 22L72 26L76 30L80 26L84 22L88 18L92 22L96 14L100 18L104 14L108 10L112 10L116 10L120 14L124 10L128 10L132 10L136 10L140 10L144 14L148 10L152 14L156 18L160 22L164 26L168 30L172 34L176 36L180 36L184 32L188 28L192 14L196 18L200 18L204 18L208 22L212 26L216 22L220 18L224 18L228 14L232 10L236 10L240 14L240 40Z'/></svg>") 0 100%/240px 40px repeat-x}
 [data-skin=pixel] aside{background:rgb(20 34 64/.55)}
@@ -617,7 +618,7 @@ const DIL={
    ['Protéger vos utilisateurs',()=>{fxAdd('d4','Confiance des utilisateurs','mul',3,60,'#5f7d95');return 'Gains ×3 pendant 60 s'}]]]};
 function dilemma(id){const d=DIL[id];msg(d[0],d[1],d[2].map(([t,f],i)=>({t,cls:i?'':'ghost',fn:()=>{const r=f();sfx('lvl');toast(`${t} : ${r}`);update(true)}})))}
 const KEY='idle-ia-v1';
-const BUILD='2026-12-13.083229';
+const BUILD='2026-12-13.083429';
 const fresh=()=>({v:1,money:0,total:0,life:0,rep:0,pres:0,lv:{ann:1,dev:0,ds:0,spc:0,llm:0,ast:0,agt:0,mm:0,frt:0,dfk:0,srv:0,job:0,drn:0,asi:0},p:{},run:{},up:[],spec:null,dir:false,gardes:0,t0:Date.now(),last:Date.now(),qty:'1',tab:'soins',spent:0,pu:[],stab:'up',ach:[],r0:Date.now(),sing:0,day:null,best:0,dbl:'',mg:[],rd:[],rs:null,parts:0,fus:0,hist:[],runs:[]});
 let S=fresh();
 let FX=[],pend=null,nextEv=40,specAsked=false;
@@ -839,8 +840,8 @@ const SKY={
   for(let j=0;j<10;j++){const w=12+j*4;beam+=`<rect x="${(45-w)/2}" y="${21+j*6}" width="${w}" height="6" fill="#8cc4f0" opacity="${j%2?.35:.55}"/>`}
   return svgW(45,81,`<g class="beam" opacity="0">${beam}</g><g>${SM(['0 0','0 -3'],.5)}${spr(['......bbb......','.....bwbbb.....','...iiiiiiiii...','.iiiiiiiiiiiii.','','.iiiiiiiiiiiii.','....iiiiiii....'],p)}${FR([spr(['','','','','ioiyioiyioiyioi'],p),spr(['','','','','iyioiyioiyioiyi'],p)],.3)}</g>`,1.3)}};
 function skyInit(){const sk=$('#sky');if(!sk||sk.dataset.on)return;sk.dataset.on=1;sk.innerHTML=`<div class="moon">${SKY.moon()}</div>`;setTimeout(skyGo,4000)}
-function skyGo(){const sk=$('#sky');setTimeout(skyGo,6000+Math.random()*9000);
- if(!PXS||document.hidden||sk.childElementCount>4||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+function skyGo(){const sk=$('#sky');const zz=document.documentElement.classList.contains('sleeping');setTimeout(skyGo,zz?2500+Math.random()*3500:6000+Math.random()*9000);
+ if(!PXS||document.hidden||sk.childElementCount>(document.documentElement.classList.contains('sleeping')?6:4)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const W=innerWidth,H=innerHeight,ks=['r','r'];if(S.dir)ks.push('c','c','c');if(S.agi)ks.push('u','u','u');const t=ks[Math.floor(Math.random()*ks.length)],d=document.createElement('div');d.className='sp';
  let kf,dur,ease='linear';
  if(t==='r'){const x=Math.random()*(W-30);d.innerHTML=SKY.rocket();kf=[{transform:`translate(${x}px,${H}px)`},{transform:`translate(${x+Math.random()*60-30}px,-80px)`}];dur=8000;ease='cubic-bezier(.5,0,1,.7)'}
@@ -852,11 +853,11 @@ function skyGo(){const sk=$('#sky');setTimeout(skyGo,6000+Math.random()*9000);
 
 // ---- auto sleep screen after 30 s without input: total, income per minute, upgrade available
 let slpOn=localStorage.getItem('idle-ia-sleep')!=='0',lastIn=Date.now();
-const slpWake=()=>{lastIn=Date.now();const el=$('#sleep');if(el&&!el.hidden){el.hidden=true;return true}};
+const slpWake=()=>{lastIn=Date.now();const el=$('#sleep');if(el&&!el.hidden){el.hidden=true;document.documentElement.classList.remove('sleeping');return true}};
 ['pointerdown','keydown','wheel','touchstart'].forEach(ev=>addEventListener(ev,e=>{if(slpWake()&&ev!=='wheel'){e.preventDefault();e.stopPropagation()}},{capture:true,passive:false}));
 addEventListener('scroll',()=>lastIn=Date.now(),{capture:true,passive:true});
 setInterval(()=>{const el=$('#sleep');if(!el)return;
- if(el.hidden){if(slpOn&&!document.hidden&&Date.now()-lastIn>30000)el.hidden=false;else return}
+ if(el.hidden){if(slpOn&&!document.hidden&&Date.now()-lastIn>30000){el.hidden=false;document.documentElement.classList.add('sleeping')}else return}
  const rt=rate(true);$('#slM').textContent=fmt(S.money)+' €';$('#slR').textContent=rt>0?`+${fmt(rt*60)} €/min`:'—';$('#slU').hidden=!$('#dot').textContent},1000);
 let sceneKey='';
 function renderScene(){const px=document.documentElement.dataset.skin==='pixel',id=S.ms&&ln(S.ms)&&S.lv[S.ms]?S.ms:'base',W=Math.round($('.top').clientWidth),c=id==='base'?'':ln(id).col,key=`${id}|${W}|${c}|${px}`;
