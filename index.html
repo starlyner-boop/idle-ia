@@ -577,6 +577,7 @@ html:not([data-skin=pixel]) #sleep{align-content:center;padding-top:0}
   <button class="btn ghost" data-act="ts" id="tsBtn" style="width:100%;margin-top:6px">Mode test : vitesse ×1</button>
   <button class="btn ghost" data-act="rsall" style="width:100%;margin-top:6px">Mode test : débloquer toutes les recherches</button>
   <button class="btn ghost" data-act="mtest" style="width:100%;margin-top:6px">Mode test : avancer la mission Mars</button>
+  <button class="btn ghost" data-act="replay" style="width:100%;margin-top:6px">Mode test : revoir le lancement, le voyage et l'arrivée</button>
   <button class="btn ghost" data-act="tuto" style="width:100%;margin-top:6px">Revoir le tutoriel</button>
   <div class="acts"><button class="btn ghost" data-act="close">Fermer</button></div>
 </div></div>
@@ -677,7 +678,7 @@ const DIL={
    ['Protéger vos utilisateurs',()=>{fxAdd('d4','Confiance des utilisateurs','mul',3,60,'#5f7d95');return 'Gains ×3 pendant 60 s'}]]]};
 function dilemma(id){const d=DIL[id];msg(d[0],d[1],d[2].map(([t,f],i)=>({t,cls:i?'':'ghost',fn:()=>{const r=f();sfx('lvl');toast(`${t} : ${r}`);update(true)}})))}
 const KEY='idle-ia-v1';
-const BUILD='2026-12-13.163028';
+const BUILD='2026-12-13.163255';
 const fresh=()=>({v:1,money:0,total:0,life:0,rep:0,pres:0,lv:{ann:1,dev:0,ds:0,spc:0,llm:0,ast:0,agt:0,mm:0,frt:0,dfk:0,srv:0,job:0,drn:0,asi:0},p:{},run:{},up:[],spec:null,dir:false,gardes:0,t0:Date.now(),last:Date.now(),qty:'1',tab:'soins',spent:0,pu:[],stab:'up',ach:[],r0:Date.now(),sing:0,day:null,best:0,dbl:'',mg:[],rd:[],rs:null,parts:0,fus:0,hist:[],runs:[],M:null});
 let S=fresh();
 let FX=[],pend=null,nextEv=40,specAsked=false;
@@ -1412,17 +1413,17 @@ function cPlanet(c,cx,cy,R,base,shade,blobs,y0,y1){const sp=y=>{const dy=y+.5-cy
  if(shade){c.fillStyle=shade;for(let y=a0;y<=a1;y++){const q=sp(y);if(!q)continue;const a=Math.round(q[0]+(q[1]-q[0])*.74);if(q[1]>a)c.fillRect(a,y,q[1]-a,1)}}}
 const MARSB=[[-.3,.2,.25,'#7a2a10'],[.25,-.3,.18,'#7a2a10'],[.1,.5,.2,'#e0884a'],[-.5,-.4,.12,'#e0884a'],[-.15,.82,.14,'#7a2a10'],[.25,.78,.1,'#e0884a'],[.02,.97,.09,'#f3e6c8'],[0,-.95,.12,'#f3e6c8']],
  EARTHB=[[-.3,-.2,.3,'#4caf50'],[.3,.3,.25,'#4caf50'],[.35,-.45,.12,'#2e7d32'],[0,-.88,.2,'#ffffff'],[-.2,.6,.15,'#ffffff']];
-function cineOpen(launch){if(CN.on||!S.M)return;let d=$('#cine');if(d)d.remove();d=document.createElement('div');d.id='cine';
+function cineOpen(launch,rp){if(CN.on||(!S.M&&!rp))return;let d=$('#cine');if(d)d.remove();d=document.createElement('div');d.id='cine';
  d.innerHTML='<canvas></canvas><div class="cd" id="cnCd"></div><div class="cn-ui"><div id="cnT"></div><button class="btn" data-act="cnx">Retour sur Terre</button></div>';document.body.appendChild(d);
- document.documentElement.classList.add('cine');Object.assign(CN,{on:1,la:launch?performance.now():0,end:0,cd:-1,ig:0,lb:0,lt:0});
+ document.documentElement.classList.add('cine');Object.assign(CN,{on:1,la:launch?performance.now():0,end:0,cd:-1,ig:0,lb:0,lt:0,rp:!!rp,V:{ph:'trip',tp:0},p3:null});
  if(!CN.st.length)for(let i=0;i<110;i++)CN.st.push({x:Math.random(),y:Math.random(),z:1+Math.floor(Math.random()*3)});
  requestAnimationFrame(()=>d.classList.add('on'));CN.raf=requestAnimationFrame(cineFrame)}
 function cineClose(){const d=$('#cine');CN.on=0;cancelAnimationFrame(CN.raf);document.documentElement.classList.remove('cine');if(d){d.classList.remove('on');setTimeout(()=>d.remove(),700)}}
 function cStars(c,W,H,dy,trail){for(const s of CN.st){const y=((s.y*H*1.4+dy*s.z)%(H*1.4)+H*1.4)%(H*1.4)-H*.2,x=Math.round(s.x*W);c.fillStyle=s.z>2?'#f3e6c8':s.z>1?'#8cc4f0':'#5a6b8c';c.fillRect(x,Math.round(y),1,1+Math.min(6,Math.round(trail*s.z)))}}
-function cineFrame(now){if(!CN.on)return;CN.raf=requestAnimationFrame(cineFrame);lastIn=Date.now();const M=S.M;if(!M){cineClose();return}
+function cineFrame(now){if(!CN.on)return;CN.raf=requestAnimationFrame(cineFrame);lastIn=Date.now();const M=CN.rp?CN.V:S.M;if(!M){cineClose();return}
  const cv=$('#cine canvas');if(!cv)return;const W=Math.ceil(innerWidth/3),H=Math.ceil(innerHeight/3);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
  const c=cv.getContext('2d');c.imageSmoothingEnabled=false;const dt=CN.lt?Math.min(.1,(now-CN.lt)/1000):0;CN.lt=now;
- const ta=CN.la?(now-CN.la)/1000:1e9,rem=M.ph==='mars'?0:Math.max(0,TRIP-M.tp);c.setTransform(1,0,0,1,0,0);
+ const ta=CN.la?(now-CN.la)/1000:1e9;if(CN.rp&&M.ph==='trip'){M.tp=ta<21?ta:M.tp+dt*(TRIP-M.tp>130?12:3);if(M.tp>=TRIP)M.ph='mars'}CN.ph=M.ph;const rem=M.ph==='mars'?0:Math.max(0,TRIP-M.tp);c.setTransform(1,0,0,1,0,0);
  if(ta<21)cinePad(c,W,H,ta,now);else if(rem>120&&M.ph!=='mars')cineChase(c,W,H,rem,dt,now);else if(rem>25&&M.ph!=='mars')cineSpace(c,W,H,rem,dt,now);else cineLand(c,W,H,rem,now);
  c.setTransform(1,0,0,1,0,0);
  if(ta>=18.5&&ta<23.5){c.fillStyle=`rgba(11,21,48,${cl(1-Math.abs(ta-21)/2.5)})`;c.fillRect(0,0,W,H)}
@@ -1479,7 +1480,7 @@ function cineSpace(c,W,H,rem,dt,now){const v=rem>100?80:rem>40?lp(80,10,(100-rem
  cRocket(c,W/2+Math.sin(now/800)*1.5,H*.64,2,rot,fl,now);
  if(rem<=120&&rem>100&&Math.floor(now/120)%2){c.fillStyle='#ffffff';c.fillRect(Math.round(W/2)+(Math.floor(now/240)%2?7:-9),Math.round(H*.64)-18,2,2)}
  c.restore();if(rem<27){c.fillStyle=`rgba(7,13,31,${cl((27-rem)/2)})`;c.fillRect(0,0,W,H)}if(rem>117){c.fillStyle=`rgba(7,13,31,${cl((rem-117)/3)})`;c.fillRect(0,0,W,H)}}
-function cineLand(c,W,H,rem,now){const gy=Math.round(H*.7),x0=Math.round(W/2),done=S.M.ph==='mars'||rem<=2,q=done?1:cl((25-rem)/23),e=1-(1-q)**2,bot=lp(H*.1+46,gy,e),since=CN.end?(now-CN.end)/1000:0;
+function cineLand(c,W,H,rem,now){const gy=Math.round(H*.7),x0=Math.round(W/2),done=CN.ph==='mars'||rem<=2,q=done?1:cl((25-rem)/23),e=1-(1-q)**2,bot=lp(H*.1+46,gy,e),since=CN.end?(now-CN.end)/1000:0;
  c.fillStyle='#26121a';c.fillRect(0,0,W,H*.35);c.fillStyle='#3a1c26';c.fillRect(0,H*.35,W,H*.25);c.fillStyle='#5a2a2a';c.fillRect(0,H*.6,W,H*.4);
  for(let i=0;i<30;i++){const s=CN.st[i];c.fillStyle='#f3e6c8';c.fillRect(Math.round(s.x*W),Math.round(s.y*H*.4),1,1)}
  c.fillStyle='#3f7fd8';c.fillRect(Math.round(W*.2),Math.round(H*.12),2,2);
@@ -1645,6 +1646,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
  else if(a==='mpj')mpStart();
  else if(a==='mcol'){if(S.M){S.M.col=!S.M.col;renderList();update(true);save()}}
  else if(a==='mwatch')cineOpen(false);
+ else if(a==='replay'){closeAll();setTimeout(()=>cineOpen(true,true),300)}
  else if(a==='cnx')cineClose();
  else if(a==='mrk'){const M=S.M;if(!M||M.ph!=='rk'||M.ra||M.rk>=5)return;const c=M.base*RKT[M.rk][1];if(S.money<c)return;S.money-=c;M.ra={i:M.rk,p:0};sfx('buy');toast(`Assemblage lancé : ${RKT[M.rk][0].toLowerCase()}`);renderList();update(true);save()}
  else if(a==='mlaunch'){const M=S.M;if(!M||M.ph!=='rk'||M.rk<5)return;M.ph='trip';M.tp=0;M.ao=0;renderList();update(true);save();cineOpen(true)}
