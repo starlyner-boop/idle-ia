@@ -625,7 +625,7 @@ const DIL={
    ['Protéger vos utilisateurs',()=>{fxAdd('d4','Confiance des utilisateurs','mul',3,60,'#5f7d95');return 'Gains ×3 pendant 60 s'}]]]};
 function dilemma(id){const d=DIL[id];msg(d[0],d[1],d[2].map(([t,f],i)=>({t,cls:i?'':'ghost',fn:()=>{const r=f();sfx('lvl');toast(`${t} : ${r}`);update(true)}})))}
 const KEY='idle-ia-v1';
-const BUILD='2026-12-13.085547';
+const BUILD='2026-12-13.091342';
 const fresh=()=>({v:1,money:0,total:0,life:0,rep:0,pres:0,lv:{ann:1,dev:0,ds:0,spc:0,llm:0,ast:0,agt:0,mm:0,frt:0,dfk:0,srv:0,job:0,drn:0,asi:0},p:{},run:{},up:[],spec:null,dir:false,gardes:0,t0:Date.now(),last:Date.now(),qty:'1',tab:'soins',spent:0,pu:[],stab:'up',ach:[],r0:Date.now(),sing:0,day:null,best:0,dbl:'',mg:[],rd:[],rs:null,parts:0,fus:0,hist:[],runs:[]});
 let S=fresh();
 let FX=[],pend=null,nextEv=40,specAsked=false;
@@ -843,6 +843,9 @@ const SKY={
  car:()=>{const p={r:'#d8262f',d:'#9e1b22',b:'#8cc4f0',w:'#ffffff',o:'#f08a2c',K:'#2a2f3a'};
   const body=spr(['..........bbbb........','........rbbbbbrr......','...rrrrrrrrrrrrrrrrr..','.rrrrrrrrrrrrrrrrrrrrr','orrrrrrrrrrrrrrrrrrrrw','.ddKKKddddddddddKKKdd.','...KKK..........KKK...'],p,9,0);
   return svgW(75,30,`<g>${SM(['0 0','0 -3'],.7)}${body}<g transform="translate(9,0)">${FR([spr(['','','','','','','','...bwb..........bwb...','....b............b....'],p),spr(['','','','','','','','...bbb..........bbb...','...b.b..........b.b...','....w............w....'],p)],.14)}</g>${FR([spr(['','','','.bb','bbw'],p),spr(['','','','..b','.bb'],p)],.14)}</g>`,1.25)},
+ star:()=>{let o='';for(let i=0;i<20;i++)o+=`<rect x="${i*3}" y="3" width="3" height="3" fill="#f3e6c8" opacity="${((i+1)/20)**1.6}"/>`;return svgW(63,9,o+'<rect x="60" y="3" width="3" height="3" fill="#fff"/><rect x="57" y="0" width="3" height="9" fill="#fff" opacity=".45"/>')},
+ comet:()=>{let o='';for(let i=0;i<46;i++){const a=((i+1)/46)**1.4;o+=`<rect x="${i*3}" y="9" width="3" height="3" fill="#8cc4f0" opacity="${a}"/>`;if(i>14){o+=`<rect x="${i*3}" y="6" width="3" height="3" fill="#5d8fc4" opacity="${a*.7}"/><rect x="${i*3}" y="12" width="3" height="3" fill="#5d8fc4" opacity="${a*.7}"/>`}if(i>28){o+=`<rect x="${i*3}" y="3" width="3" height="3" fill="#34507e" opacity="${a*.6}"/><rect x="${i*3}" y="15" width="3" height="3" fill="#34507e" opacity="${a*.6}"/>`}if(i%5===2)o+=`<rect x="${i*3}" y="${[0,18,3,15][i%4]}" width="3" height="3" fill="#f3e6c8" opacity="${a*.8}">${DS('opacity',`${a*.8};0`,(.3+i%3*.2).toFixed(1))}</rect>`}
+  return svgW(150,21,o+spr(['..b..','.bwb.','bwwwb','.bwb.','..b..'],{b:'#8cc4f0',w:'#ffffff'},135,3),1)},
  ufo:()=>{const p={i:'#a3b4d3',b:'#8cc4f0',o:'#f08a2c',y:'#ffe066',w:'#ffffff'};let beam='';
   for(let j=0;j<10;j++){const w=12+j*4;beam+=`<rect x="${(45-w)/2}" y="${21+j*6}" width="${w}" height="6" fill="#8cc4f0" opacity="${j%2?.35:.55}"/>`}
   return svgW(45,81,`<g class="beam" opacity="0">${beam}</g><g>${SM(['0 0','0 -3'],.5)}${spr(['......bbb......','.....bwbbb.....','...iiiiiiiii...','.iiiiiiiiiiiii.','','.iiiiiiiiiiiii.','....iiiiiii....'],p)}${FR([spr(['','','','','ioiyioiyioiyioi'],p),spr(['','','','','iyioiyioiyioiyi'],p)],.3)}</g>`,1.3)}};
@@ -897,9 +900,11 @@ function renderCity(force){const sk=$('#sky');if(!sk||!PXS)return;const g=sk.que
 function skyInit(){const sk=$('#sky');if(!sk||sk.dataset.on)return;sk.dataset.on=1;sk.innerHTML=`<div class="moon">${SKY.moon()}</div><div class="ground"></div>`;renderCity(true);setInterval(()=>renderCity(),2000);addEventListener('resize',()=>renderCity());setTimeout(skyGo,4000)}
 function skyGo(){const sk=$('#sky');const zz=document.documentElement.classList.contains('sleeping');setTimeout(skyGo,zz?2500+Math.random()*3500:6000+Math.random()*9000);
  if(!PXS||document.hidden||sk.childElementCount>(document.documentElement.classList.contains('sleeping')?6:4)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- const W=innerWidth,H=innerHeight,ks=['r','r'];if(S.dir)ks.push('c','c','c');if(S.agi)ks.push('u','u','u');const t=ks[Math.floor(Math.random()*ks.length)],d=document.createElement('div');d.className='sp';
+ const W=innerWidth,H=innerHeight,ks=['r','r','s','s','s','k'];if(S.dir)ks.push('c','c','c');if(S.agi)ks.push('u','u','u');const t=ks[Math.floor(Math.random()*ks.length)],d=document.createElement('div');d.className='sp';
  let kf,dur,ease='linear';
  if(t==='r'){const x=Math.random()*(W-30);d.innerHTML=SKY.rocket();const gb=document.documentElement.classList.contains('sleeping')?0:($('.tabs')?.getBoundingClientRect().height||0);kf=[{transform:`translate(${x}px,${H-gb-40}px)`},{transform:`translate(${x+Math.random()*60-30}px,-80px)`}];dur=8000;ease='cubic-bezier(.5,0,1,.7)'}
+ else if(t==='s'||t==='k'){const sh=t==='s',rtl=Math.random()<.5,an=(sh?20+Math.random()*25:6+Math.random()*12)*Math.PI/180,a=rtl?Math.PI-an:an,L=sh?W*.6+200:W+400,x0=rtl?W*(.4+Math.random()*.7):W*(-.1+Math.random()*.6)-(sh?0:250),y0=H*(sh?.03+Math.random()*.35:.05+Math.random()*.25),deg=a*180/Math.PI;
+  d.innerHTML=sh?SKY.star():SKY.comet();d.style.transformOrigin='0 0';kf=[{transform:`translate(${x0}px,${y0}px) rotate(${deg}deg)`,opacity:sh?1:0},{opacity:1,offset:sh?.7:.12},{opacity:1,offset:sh?.7:.85},{transform:`translate(${x0+Math.cos(a)*L}px,${y0+Math.sin(a)*L}px) rotate(${deg}deg)`,opacity:0}];dur=sh?900+Math.random()*500:16000;ease=sh?'ease-in':'linear'}
  else if(t==='c'){const rtl=Math.random()<.5,y=H*(.12+Math.random()*.55);d.innerHTML=`<div style="transform:scaleX(${rtl?-1:1})">${SKY.car()}</div>`;kf=[{transform:`translate(${rtl?W+20:-110}px,${y}px)`},{transform:`translate(${rtl?-110:W+20}px,${y-50}px)`}];dur=9000+Math.random()*4000}
  else{const y=H*(.08+Math.random()*.35),mx=W*(.2+Math.random()*.5),fromL=Math.random()<.5;d.innerHTML=SKY.ufo();
   kf=[{transform:`translate(${fromL?-70:W+10}px,${y-60}px)`,offset:0},{transform:`translate(${mx}px,${y}px)`,offset:.3},{transform:`translate(${mx+14}px,${y+6}px)`,offset:.5},{transform:`translate(${mx-10}px,${y}px)`,offset:.72},{transform:`translate(${fromL?W+10:-70}px,${y-140}px)`,offset:1}];dur=11000;
