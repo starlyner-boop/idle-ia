@@ -679,7 +679,7 @@ const DIL={
    ['Protéger vos utilisateurs',()=>{fxAdd('d4','Confiance des utilisateurs','mul',3,60,'#5f7d95');return 'Gains ×3 pendant 60 s'}]]]};
 function dilemma(id){const d=DIL[id];msg(d[0],d[1],d[2].map(([t,f],i)=>({t,cls:i?'':'ghost',fn:()=>{const r=f();sfx('lvl');toast(`${t} : ${r}`);update(true)}})))}
 const KEY='idle-ia-v1';
-const BUILD='2026-12-13.163927';
+const BUILD='2026-12-13.164325';
 const fresh=()=>({v:1,money:0,total:0,life:0,rep:0,pres:0,lv:{ann:1,dev:0,ds:0,spc:0,llm:0,ast:0,agt:0,mm:0,frt:0,dfk:0,srv:0,job:0,drn:0,asi:0},p:{},run:{},up:[],spec:null,dir:false,gardes:0,t0:Date.now(),last:Date.now(),qty:'1',tab:'soins',spent:0,pu:[],stab:'up',ach:[],r0:Date.now(),sing:0,day:null,best:0,dbl:'',mg:[],rd:[],rs:null,parts:0,fus:0,hist:[],runs:[],M:null});
 let S=fresh();
 let FX=[],pend=null,nextEv=40,specAsked=false;
@@ -947,17 +947,26 @@ const SKY={
 
 // ---- pixel city: buildings rise as the run progresses (houses → shops → flats → offices → towers → skyscrapers), roads, traffic
 const cityLv=()=>{const own=LINES.filter(l=>S.lv[l.id]>0).length+(S.lv.spc>0?1:0);return Math.min(42,Math.floor(own*1.5+(S.dir?2:0)+(S.agi?3:0)+Math.max(0,(Math.log10((S.total||0)+1)-2)/3)))};
-let cityK='',cityB={e:-1,m:-1},gdSeen=null;
+let cityK='',cityB={e:-1,m:-1},gdSeen=null,gsSeen=null,gpSeen=null;
 // giant geodesic glass dome over the Martian colony (habitat dome level 10+): triangular panels between latitude rings
-function gDome(W,Hd,anim){const cx=W/2,rx=W*.62,ry=Hd-3,N=7,sn=v=>Math.round(v/3)*3,R=[];sd=77;
- for(let k=0;k<=N;k++){const a=k/N*Math.PI/2,y=sn(Hd-ry*Math.sin(a)),w=rx*Math.cos(a),n=k<N?2*(N-k)+2:0,pts=[];for(let i=0;i<=n;i++)pts.push([sn(cx-w+(n?2*w*i/n:0)),y,n?i/n:.5]);R.push(pts)}
- let o='';for(let k=0;k<N;k++){const A=R[k],B=R[k+1];let i=0,j=0;const tri=[];
-  while(i<A.length-1||j<B.length-1){const ua=i<A.length-1?A[i+1][2]:9,ub=j<B.length-1?B[j+1][2]:9;if(ua<=ub){tri.push([A[i],A[i+1],B[j]]);i++}else{tri.push([A[i],B[j],B[j+1]]);j++}}
-  for(const t of tri){const cxx=(t[0][0]+t[1][0]+t[2][0])/3,refl=cxx<cx-W*.1&&k>=2&&k<=5&&rnd()<.5,op=refl?.2:rnd()<.5?.06:.12;
-   const poly=`<polygon points="${t.map(p=>p.slice(0,2).join(',')).join(' ')}" fill="${refl?'#ffffff':'#8cc4f0'}" fill-opacity="${op}" stroke="#c9e6f5" stroke-opacity=".5" stroke-width="2" stroke-linejoin="bevel"/>`;
-   o+=anim?`<g opacity="0"><animate attributeName="opacity" from="0" to="1" dur=".25s" begin="${(k*.7+rnd()*.6).toFixed(2)}s" fill="freeze"/>${poly}</g>`:poly}}
- o+=`<rect x="0" y="${Hd-3}" width="${W}" height="3" fill="#c9e6f5" opacity=".8"/>`;
+function geo(Hd,cx,rx,ry,side,o2){const h=side*Math.sqrt(3)/2,id='gd'+(++cid);let tri='';sd=o2.seed||77;
+ const P=(j,i)=>[cx+((j%2)?side/2:0)+i*side,Hd-j*h],n=Math.ceil(rx/side)+2,rows=Math.ceil(ry/h)+1;
+ for(let j=0;j<rows;j++)for(let i=-n;i<=n;i++){const T=j%2?[[P(j,i),P(j,i+1),P(j+1,i+1)],[P(j+1,i),P(j+1,i+1),P(j,i)]]:[[P(j,i),P(j,i+1),P(j+1,i)],[P(j+1,i),P(j+1,i+1),P(j,i+1)]];
+  for(const t of T){const mx=(t[0][0]+t[1][0]+t[2][0])/3,my=(t[0][1]+t[1][1]+t[2][1])/3;if(((mx-cx)/rx)**2+((Hd-my)/ry)**2>1.15)continue;
+   const refl=mx<cx-rx*.15&&my<Hd-ry*.25&&rnd()<.45,op=refl?o2.r:rnd()<.5?o2.f1:o2.f2;
+   const poly=`<polygon points="${t.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="${refl?'#ffffff':o2.tint}" fill-opacity="${op}" stroke="${o2.st}" stroke-opacity="${o2.so}" stroke-width="2" stroke-linejoin="bevel"/>`;
+   tri+=o2.anim?`<g opacity="0"><animate attributeName="opacity" from="0" to="1" dur=".25s" begin="${(j*.5+rnd()*.5).toFixed(2)}s" fill="freeze"/>${poly}</g>`:poly}}
+ const arc=`M${cx-rx} ${Hd}A${rx} ${ry} 0 0 1 ${cx+rx} ${Hd}Z`;
+ return `<clipPath id="${id}"><path d="${arc}"/></clipPath><g clip-path="url(#${id})">${o2.inner||''}${tri}</g><path d="${arc}" fill="none" stroke="${o2.st}" stroke-opacity="${o2.so*1.4}" stroke-width="2"/>`}
+function gDome(W,Hd,anim){const o=geo(Hd,W/2,W*.62,Hd-3,Math.max(30,W/9),{tint:'#8cc4f0',st:'#c9e6f5',so:.32,f1:.025,f2:.05,r:.1,anim})+`<rect x="0" y="${Hd-3}" width="${W}" height="3" fill="#c9e6f5" opacity=".6"/>`;
  return `<svg class="gdome" width="${W}" height="${Hd}" viewBox="0 0 ${W} ${Hd}" shape-rendering="crispEdges" aria-hidden="true">${o}</svg>`}
+function gBack(W,Hd,ser,sol,aS,aP){let o='';const rx=W*.3,ry=Hd-3;
+ if(ser){let pl='';sd=31;for(let x=Math.round(W*.18-rx);x<W*.18+rx;x+=9){const t=rnd()<.35;pl+=t?`<rect x="${x+3}" y="${Hd-12}" width="3" height="9" fill="#7a5230"/><rect x="${x}" y="${Hd-24}" width="9" height="12" fill="#2e7d32"/><rect x="${x+3}" y="${Hd-27}" width="3" height="3" fill="#4caf50"/>`:`<rect x="${x}" y="${Hd-9}" width="6" height="6" fill="${rnd()<.5?'#4caf50':'#6fcf6a'}"/>`}
+  for(let y=Hd-36;y>Hd-ry*.8;y-=12)for(let x=Math.round(W*.18-rx*.6);x<W*.18+rx*.6;x+=12)if(rnd()<.5)pl+=`<rect x="${x}" y="${y}" width="3" height="3" fill="#ffe066" opacity=".7"/>`;
+  o+=geo(Hd,W*.18,rx,ry,Math.max(24,W/12),{tint:'#6fcf6a',st:'#b6f0b0',so:.35,f1:.08,f2:.14,r:.18,anim:aS,inner:pl,seed:41})}
+ if(sol){let pn='';for(let y=Hd-6,k=0;y>Hd-ry*.75;y-=12,k++)for(let x=Math.round(W*.82-rx)+(k%2)*9;x<W*.82+rx;x+=18)pn+=`<rect x="${x}" y="${y-6}" width="15" height="6" fill="#1b2b4b"/><rect x="${x}" y="${y-6}" width="15" height="2" fill="#4b8fd8"/><rect x="${x+6}" y="${y}" width="2" height="3" fill="#8f7f72"/>`;
+  o+=geo(Hd,W*.82,rx,ry,Math.max(24,W/12),{tint:'#f0b429',st:'#ffe6a0',so:.35,f1:.06,f2:.11,r:.16,anim:aP,inner:pn,seed:53})}
+ return o?`<svg class="gdome" width="${W}" height="${Hd}" viewBox="0 0 ${W} ${Hd}" shape-rendering="crispEdges" aria-hidden="true">${o}</svg>`:''}
 function marsBld(t,x,seed){sd=seed;const Y='#ffe066',D='#3a1f1a',P2={B:'#8cc4f0',b:'#5d8fc4',K:'#1b2b4b',g:'#a3b4d3',G:'#6fcf6a',L:'#2e7d32',Y,D,M:'#c9b8a8',m:'#8f7f72',r:'#ff4d3d',w:'#ffffff'};let o='',h=0;
  const win=(cols,rows,x0,y0,dx,dy,lit)=>{let w='';for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const on=rnd()<lit,bl=on&&rnd()<.12;w+=`<rect x="${x0+c*dx}" y="${y0+r*dy}" width="3" height="3" fill="${on?Y:D}">${bl?DS('opacity','1;1;.2;1',(3+rnd()*5).toFixed(1),`begin="-${(rnd()*4).toFixed(1)}s"`):''}</rect>`}return w};
  if(t===0){h=9;o=spr(['bKbKbKb','KbKbKbK','.m...m.'],P2,x,75)}
@@ -1009,13 +1018,14 @@ function renderCity(force){const sk=$('#sky');if(!sk||!PXS)return;const g=sk.que
  if(mars){road=`<rect y="84" width="${W}" height="12" fill="#6e2a12"/><rect y="84" width="${W}" height="3" fill="#a8461f"/>`;
   if(roadOn){road+=`<rect y="87" width="${W}" height="6" fill="#3a2422"/>`;for(let x=0;x<W;x+=18)road+=`<rect x="${x}" y="89" width="9" height="2" fill="#e0884a" opacity=".7"/>`}
   if(lv>=6)for(let x=12;x<W;x+=72)road+=`<rect x="${x}" y="69" width="3" height="15" fill="#8f7f72"/><rect x="${x}" y="66" width="3" height="3" fill="#8cc4f0">${DS('opacity','1;.3',2)}</rect>`;
-  if(lv>=10){const rv=(c,rtl)=>spr(rtl?['.w...','ccccc','K.K.K']:['...w.','ccccc','K.K.K'],{w:'#ffffff',c,K:'#0b1530'});for(let j=0;j<3;j++){const rtl=j%2,du=(9+j*2.3).toFixed(1);road+=`<g transform="translate(${rtl?W+15:-15},84)"><g>${scrl(rtl?-(Math.round(W/3)*3+30):Math.round(W/3)*3+30,du,`begin="-${(j*2.7).toFixed(1)}s"`)}${rv(['#e0a21a','#c9b8a8','#e0703a'][j],rtl)}</g></g>`}}}
+  if(lv>=10){const fc=(c,rtl)=>{const rows=['..bbb...','.cccccc.','cccccccw','.dK..Kd.'].map(r=>rtl?[...r].reverse().join(''):r);return spr(rows,{b:'#8cc4f0',c,w:'#ffffff',d:'#5a6b8c',K:'#0b1530'})+FR([spr(['','','','',rtl?'.b....b.':'.b....b.'],{b:'#5ee0ff'}),spr(['','','','',rtl?'.w....w.':'.w....w.','.b....b.'],{b:'#5ee0ff',w:'#ffffff'})],.16)};
+   for(let j=0;j<4;j++){const rtl=j%2,du=(7+j*2.1).toFixed(1),y=[45,57,39,63][j];road+=`<g transform="translate(${rtl?W+24:-24},${y})"><g>${scrl(rtl?-(Math.round(W/3)*3+48):Math.round(W/3)*3+48,du,`begin="-${(j*2.3).toFixed(1)}s"`)}<g>${SM(['0 0','0 -3'],(.6+j*.15).toFixed(2))}${fc(['#d8262f','#e0a21a','#8cc4f0','#c9b8a8'][j],rtl)}</g></g></g>`}}}
  else if(roadOn){road=`<rect y="84" width="${W}" height="12" fill="#20283a"/><rect y="84" width="${W}" height="3" fill="#5a6b8c"/>`;for(let x=0;x<W;x+=18)road+=`<rect x="${x}" y="90" width="9" height="3" fill="#ffe066" opacity=".7"/>`;
   if(lv>=6)for(let x=12;x<W;x+=72)road+=`<rect x="${x}" y="66" width="3" height="18" fill="${PK.m}"/><rect x="${x}" y="66" width="9" height="3" fill="${PK.m}"/><rect x="${x+6}" y="69" width="3" height="3" fill="#ffe066"/>`;
   if(lv>=10){const car=(c,rtl)=>spr(rtl?['.cc..','ccccc','.K.K.']:['..cc.','ccccc','.K.K.'],{...PK,c,K:'#0b1530'});for(let j=0;j<4;j++){const rtl=j%2,du=(6+j*1.7).toFixed(1);road+=`<g transform="translate(${rtl?W+15:-15},${rtl?84:87})"><g>${scrl(rtl?-(Math.round(W/3)*3+30):Math.round(W/3)*3+30,du,`begin="-${(j*1.9).toFixed(1)}s"`)}${car(['#d8262f','#8cc4f0','#f08a2c','#5fd068'][j],rtl)}</g></g>`}}}
  else road=`<rect y="84" width="${W}" height="12" fill="#6b4a33"/><rect y="84" width="${W}" height="3" fill="#8a6a52"/>`;
- const gdOn=mars&&S.M.lv.hab>=10,gdA=gdOn&&gdSeen===false;if(mars)gdSeen=gdOn;
- g.innerHTML=`<div class="mtn"></div><svg class="city" width="${W}" height="96" viewBox="0 0 ${W} 96" shape-rendering="crispEdges">${b}${road}</svg>${gdOn?gDome(W,Math.round(innerHeight*.31),gdA):''}`}
+ const gdOn=mars&&S.M.lv.hab>=10,gdA=gdOn&&gdSeen===false,gsOn=mars&&S.M.lv.ser>=10&&mAv(ML[1]),gpOn=mars&&S.M.lv.sol>=10&&mAv(ML[3]),gsA=gsOn&&gsSeen===false,gpA=gpOn&&gpSeen===false;if(mars){gdSeen=gdOn;gsSeen=gsOn;gpSeen=gpOn}
+ g.innerHTML=`<div class="mtn"></div>${gsOn||gpOn?gBack(W,Math.round(innerHeight*.17),gsOn,gpOn,gsA,gpA):''}<svg class="city" width="${W}" height="96" viewBox="0 0 ${W} 96" shape-rendering="crispEdges">${b}${road}</svg>${gdOn?gDome(W,Math.round(innerHeight*.31),gdA):''}`}
 function skyInit(){const sk=$('#sky');if(!sk||sk.dataset.on)return;sk.dataset.on=1;sk.innerHTML=`<div class="moon">${onM()?SKY.earth():SKY.moon()}</div><div class="ground"></div>`;renderCity(true);setInterval(()=>renderCity(),2000);addEventListener('resize',()=>renderCity());setTimeout(skyGo,4000)}
 function skyGo(){const sk=$('#sky');const zz=document.documentElement.classList.contains('sleeping');setTimeout(skyGo,zz?2500+Math.random()*3500:6000+Math.random()*9000);
  if(!PXS||document.hidden||sk.childElementCount>(document.documentElement.classList.contains('sleeping')?6:4)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -1365,7 +1375,7 @@ const earthX=()=>S.M?(S.agi&&!S.M.done?.05:1)*2**S.M.gr:1;
 const mLock=l=>!!MGATE[l.id]&&!!S.agi&&(!S.M||S.M.gr<MGATE[l.id]);
 const mAv=l=>ML.indexOf(l)<=S.M.gr,mHas=id=>S.M.up.includes(id);
 function mMul(id){let m=1.25**S.M.gr;for(const u of MUP)if(u[1]==='mul'&&u[2]===id&&mHas(u[0]))m*=u[3];for(const f of FX)if(f.k==='mul')m*=f.x;return m}
-function mSpd(id){let m=lvSpd(S.M.lv[id]||0);for(const u of MUP)if(u[1]==='spd'&&u[2]===id&&mHas(u[0]))m*=u[3];for(const f of FX)if(f.k==='spd')m*=f.x;return m}
+function mSpd(id){let m=boostM*lvSpd(S.M.lv[id]||0);for(const u of MUP)if(u[1]==='spd'&&u[2]===id&&mHas(u[0]))m*=u[3];for(const f of FX)if(f.k==='spd')m*=f.x;return m}
 const mAuto=id=>mHas('M'+id+'-a')||FX.some(f=>f.k==='auto');
 const mRev=l=>l.r*S.M.lv[l.id]*staff(S.M.lv[l.id])*mMul(l.id),mDur=l=>l.t/mSpd(l.id);
 const mRate=a=>S.M&&S.M.ph==='mars'?ML.reduce((s,l)=>s+(S.M.lv[l.id]&&mAv(l)&&(a?mHas('M'+l.id+'-a'):true)?mRev(l)/mDur(l):0),0):0;
