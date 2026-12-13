@@ -336,6 +336,22 @@ html[data-skin=pixel][data-loc=mars]{--bg:#3a1c26;--card:#4a2430;--line:#7a3a34;
 .promo .mrk{grid-column:1/-1}.promo .mrk .rs{margin-bottom:6px}
 .mpj{margin:0 0 10px}.mpj.cur{border-color:#c1440e}
 .mnext{color:var(--mute);font-size:13px;text-align:center;margin:6px 0 14px}
+.promo.mars{position:relative}
+.promo .mhd{grid-column:1/-1;display:grid;grid-template-columns:72px minmax(0,1fr) 22px;gap:12px;align-items:center;background:none;border:0;padding:0;text-align:left;color:inherit;font:inherit;cursor:pointer}
+.promo .mhd .hero{display:grid;place-items:center}.promo .mhd h3{display:flex;align-items:center;gap:8px}
+.promo .mhd .chev{font-size:18px;color:var(--mute);transition:transform .2s}.promo.col .mhd .chev{transform:rotate(-90deg)}
+.mdot{display:inline-block;background:#c9472f;color:#fff;font-size:12px;font-weight:800;min-width:20px;line-height:20px;text-align:center;padding:0 5px;border-radius:99px}
+.mdot[hidden]{display:none}
+.promo .msum{display:none;color:var(--mute);font-size:13px;font-weight:700}
+.promo.col .msum{display:block}.promo.col .mhd p,.promo.col .mrk,.promo.col>.btn{display:none}
+.promo.col .mhd .hero svg{width:30px;height:auto}
+#cine{position:fixed;inset:0;z-index:97;background:#0b1530;opacity:0;transition:opacity .7s;touch-action:none}
+#cine.on{opacity:1}
+#cine canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+#cine .cd{position:absolute;left:0;right:0;top:calc(14% + env(safe-area-inset-top));text-align:center;font:700 72px/1 "Pixelify Sans","Space Grotesk",sans-serif;color:#ffe066;text-shadow:4px 4px 0 #c9472f;pointer-events:none}
+#cine .cn-ui{position:absolute;left:0;right:0;bottom:calc(26px + env(safe-area-inset-bottom));display:grid;gap:12px;justify-items:center;text-align:center;color:#f3e6c8;font:700 17px "Pixelify Sans","Space Grotesk",sans-serif;text-shadow:2px 2px 0 #0b1530;padding:0 16px}
+#cine .cn-ui .btn{width:auto;min-width:200px}
+html.cine .app>header,html.cine .app>nav,html.cine .body>*,html.cine .ev,html.cine #sleep{visibility:hidden}
 .launch{position:fixed;left:50%;bottom:12vh;z-index:96;pointer-events:none;transform:translateX(-50%)}
 #sky{display:none}
 [data-skin=pixel] #sky{display:block;position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
@@ -661,7 +677,7 @@ const DIL={
    ['Protéger vos utilisateurs',()=>{fxAdd('d4','Confiance des utilisateurs','mul',3,60,'#5f7d95');return 'Gains ×3 pendant 60 s'}]]]};
 function dilemma(id){const d=DIL[id];msg(d[0],d[1],d[2].map(([t,f],i)=>({t,cls:i?'':'ghost',fn:()=>{const r=f();sfx('lvl');toast(`${t} : ${r}`);update(true)}})))}
 const KEY='idle-ia-v1';
-const BUILD='2026-12-13.155551';
+const BUILD='2026-12-13.161930';
 const fresh=()=>({v:1,money:0,total:0,life:0,rep:0,pres:0,lv:{ann:1,dev:0,ds:0,spc:0,llm:0,ast:0,agt:0,mm:0,frt:0,dfk:0,srv:0,job:0,drn:0,asi:0},p:{},run:{},up:[],spec:null,dir:false,gardes:0,t0:Date.now(),last:Date.now(),qty:'1',tab:'soins',spent:0,pu:[],stab:'up',ach:[],r0:Date.now(),sing:0,day:null,best:0,dbl:'',mg:[],rd:[],rs:null,parts:0,fus:0,hist:[],runs:[],M:null});
 let S=fresh();
 let FX=[],pend=null,nextEv=40,specAsked=false;
@@ -1240,6 +1256,8 @@ function sfx(k){if(!sndOn||!AC)return;try{
   l.connect(lg);lg.connect(o.frequency);o.frequency.setValueAtTime(260,t);o.frequency.exponentialRampToValueAtTime(1300,t+2.2);o.connect(g);g.connect(AC.destination);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.035,t+.15);g.gain.setValueAtTime(.035,t+1.9);g.gain.exponentialRampToValueAtTime(.001,t+2.4);o.start(t);l.start(t);o.stop(t+2.45);l.stop(t+2.45);
   tone(1568,2.3,.08,'square',.04);tone(2093,2.38,.18,'square',.04)}
+ else if(k==='cd')tone(880,0,.09,'square',.05);
+ else if(k==='go')[1320,1760].forEach((f,i)=>tone(f,i*.08,.2,'square',.05));
  else if(k==='launch'){const n=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain(),t=AC.currentTime;n.buffer=nz();n.loop=true;f.type='lowpass';f.frequency.setValueAtTime(180,t);f.frequency.linearRampToValueAtTime(900,t+1.6);f.frequency.linearRampToValueAtTime(260,t+3.6);
   n.connect(f);f.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35,t+.4);g.gain.setValueAtTime(.35,t+1.8);g.gain.exponentialRampToValueAtTime(.001,t+3.7);n.start(t);n.stop(t+3.8);
   [262,330,392,523].forEach((fq,i)=>tone(fq,.2+i*.12,.3,'square',.04))}
@@ -1344,7 +1362,7 @@ function mQty(l){const lv=S.M.lv[l.id];
  if(S.qty==='next'){if(!lv)return 1;const nx=MS.find(m=>m>lv)||Math.ceil((lv+1)/100)*100;return nx-lv}return +S.qty}
 const mEarn=g=>{S.M.mc+=g;S.M.tot+=g};
 const mFx=u=>{const l=ml(u[2]);return u[1]==='mul'?`Gains des ${l.pl} ×${u[3]}`:u[1]==='spd'?`Tâches des ${l.pl} 2× plus rapides`:`Les ${l.pl} tournent tout seuls`};
-function whenFree(fn){if(document.querySelector('.mask.on'))return setTimeout(()=>whenFree(fn),1500);fn()}
+function whenFree(fn){if(document.querySelector('.mask.on')||CN.on)return setTimeout(()=>whenFree(fn),1500);fn()}
 function mStart(){if(S.M||!S.agi)return;const base=Math.max(1e12,rate(false));
  S.M={ph:'rk',base,rk:0,ra:null,tp:0,lv:Object.fromEntries(ML.map(l=>[l.id,0])),p:{},run:{},up:[],mc:0,tot:0,gr:0,pj:null,loc:'earth',ms:null,done:false};
  renderList();update(true);save();sfx('ach');
@@ -1358,7 +1376,7 @@ function mGrade(){const M=S.M;M.pj=null;M.gr++;const g=M.gr;sfx('pres');confetti
   :`Chantier « ${MPJ[g-1][0]} » terminé. Nouvelle activité sur Mars : ${ML[g].n}. Sur Terre, vos gains sont maintenant multipliés par ${2**g} (avant embargo).${ul.length?` Vous pouvez de nouveau investir dans : ${ul.join(', ')}.`:''}`,[{t:g>=10?'Retour sur Terre':'Continuer',fn:g>=10?()=>setLoc('earth'):null}]))}
 function mTick(dt){const M=S.M;if(!M)return;
  if(M.ph==='rk'&&M.ra){M.ra.p+=dt;if(M.ra.p>=RKT[M.ra.i][2]*60){M.rk=M.ra.i+1;M.ra=null;sfx('ach');toast(M.rk<5?`Fusée : ${RKT[M.rk-1][0].toLowerCase()} terminés`:'Fusée prête au décollage !');if(!onM())renderList()}}
- else if(M.ph==='trip'){M.tp+=dt;if(M.tp>=TRIP)mArrive()}
+ else if(M.ph==='trip'){M.tp+=dt;if(!M.ao&&TRIP-M.tp<=180&&TRIP-M.tp>30&&!document.hidden){M.ao=1;whenFree(()=>{if(S.M.ph==='trip'&&!CN.on)cineOpen(false)})}if(M.tp>=TRIP)mArrive()}
  else if(M.ph==='mars'){if(M.pj){M.pj.p+=dt;if(M.pj.p>=MPJ[M.gr][1]*60)mGrade()}
   for(const l of ML){const id=l.id;if(!M.lv[id]||!mAv(l))continue;const A=mAuto(id);if(A)M.run[id]=true;if(!M.run[id])continue;
    M.p[id]=(M.p[id]||0)+dt;const d=mDur(l);if(M.p[id]>=d){const cyc=A?Math.floor(M.p[id]/d):1,g=mRev(l)*cyc;mEarn(g);M.p[id]=A?M.p[id]-cyc*d:0;if(!A)M.run[id]=false;if(d>=.5&&onM())pop(id,g,'cr')}}}}
@@ -1379,14 +1397,90 @@ function setLoc(k){if(!S.M||S.M.ph!=='mars')k='earth';const was=onM();S.M&&(S.M.
  renderList();renderShop();renderScene();if(typeof renderCity==='function')renderCity(true);update(true)}
 function launchFX(){sfx('launch');const d=document.createElement('div');d.className='launch';d.innerHTML=SKY.rocket(4);document.body.appendChild(d);
  const a=d.animate([{transform:'translate(-50%,0)'},{transform:'translate(-50%,-6px)',offset:.15},{transform:'translate(-50%,-125vh)'}],{duration:3600,easing:'ease-in'});a.onfinish=()=>d.remove();setTimeout(()=>confetti(80),500)}
+// ===== launch / trip / landing cinematic: canvas at 1/3 resolution, upscaled pixelated
+const CN={on:0,la:0,raf:0,end:0,off:0,lt:0,cd:-1,ig:0,lb:0,st:[]};
+const RKR=['.....r.....','....rrr....','....rrr....','...rrrrr...','...iiiid...','...ibbid...','...ibbid...','...iiiid...','...iiiid...','...rrrrd...','...iiiid...','...iiiid...','...iiiid...','...iiiid...','...iiiid...','...rrrrd...','...iiiid...','..riiiidr..','.rriiiidrr.','rrriiiidrrr','rr.mmmmm.rr','r...mmm...r','....m.m....'],
+ RKP={r:'#c9472f',i:'#f3e6c8',d:'#cbbf9f',b:'#8cc4f0',m:'#5a6b8c'},ASTR=[['.w.','wbw','www','w.w'],['.w.','wbw','www','.w.']],ASP={w:'#ffffff',b:'#8cc4f0'};
+const cl=v=>Math.max(0,Math.min(1,v)),ez=v=>v*v*(3-2*v),lp=(a,b,t)=>a+(b-a)*t;
+function cspr(c,rows,p,x,y,s=1){for(let j=0;j<rows.length;j++){const r=rows[j];for(let i=0;i<r.length;i++){const k=p[r[i]];if(!k)continue;c.fillStyle=k;c.fillRect(x+i*s,y+j*s,s,s)}}}
+function cRocket(c,x,y,s,rot,fl,now){c.save();c.translate(Math.round(x),Math.round(y));if(rot)c.rotate(rot);const ox=-Math.floor(11*s/2),oy=-Math.floor(23*s/2);cspr(c,RKR,RKP,ox,oy,s);
+ if(fl>0){const f=Math.floor(now/70)%2,L=Math.round(fl);for(let k=0;k<L;k++){const w=(k<L*.55?3:1)+(f&&k%2&&k<L*.8?2:0);c.fillStyle=k<L*.25?'#fff7b0':k<L*.55?'#ffe066':k<L*.85?'#f08a2c':'#c9472f';c.fillRect(-w*s/2,oy+23*s+k*s,w*s,s)}}
+ c.restore()}
+function cPlanet(c,cx,cy,R,base,shade,blobs,y0,y1){const sp=y=>{const dy=y+.5-cy;if(Math.abs(dy)>R)return null;const h=Math.sqrt(R*R-dy*dy);return [Math.round(cx-h),Math.round(cx+h)]};
+ const a0=Math.max(y0,Math.floor(cy-R)),a1=Math.min(y1,Math.ceil(cy+R));c.fillStyle=base;for(let y=a0;y<=a1;y++){const q=sp(y);if(q&&q[1]>q[0])c.fillRect(q[0],y,q[1]-q[0],1)}
+ for(const [bx,by,br,col] of blobs){const X=cx+bx*R,Y=cy+by*R,r=br*R;c.fillStyle=col;for(let y=Math.max(a0,Math.floor(Y-r));y<=Math.min(a1,Y+r);y++){const q=sp(y);if(!q)continue;const dy=y+.5-Y;if(Math.abs(dy)>r)continue;const h=Math.sqrt(r*r-dy*dy),a=Math.max(q[0],Math.round(X-h)),b=Math.min(q[1],Math.round(X+h));if(b>a)c.fillRect(a,y,b-a,1)}}
+ if(shade){c.fillStyle=shade;for(let y=a0;y<=a1;y++){const q=sp(y);if(!q)continue;const a=Math.round(q[0]+(q[1]-q[0])*.74);if(q[1]>a)c.fillRect(a,y,q[1]-a,1)}}}
+const MARSB=[[-.3,.2,.25,'#7a2a10'],[.25,-.3,.18,'#7a2a10'],[.1,.5,.2,'#e0884a'],[-.5,-.4,.12,'#e0884a'],[-.15,.82,.14,'#7a2a10'],[.25,.78,.1,'#e0884a'],[.02,.97,.09,'#f3e6c8'],[0,-.95,.12,'#f3e6c8']],
+ EARTHB=[[-.3,-.2,.3,'#4caf50'],[.3,.3,.25,'#4caf50'],[.35,-.45,.12,'#2e7d32'],[0,-.88,.2,'#ffffff'],[-.2,.6,.15,'#ffffff']];
+function cineOpen(launch){if(CN.on||!S.M)return;let d=$('#cine');if(d)d.remove();d=document.createElement('div');d.id='cine';
+ d.innerHTML='<canvas></canvas><div class="cd" id="cnCd"></div><div class="cn-ui"><div id="cnT"></div><button class="btn" data-act="cnx">Retour sur Terre</button></div>';document.body.appendChild(d);
+ document.documentElement.classList.add('cine');Object.assign(CN,{on:1,la:launch?performance.now():0,end:0,cd:-1,ig:0,lb:0,lt:0});
+ if(!CN.st.length)for(let i=0;i<110;i++)CN.st.push({x:Math.random(),y:Math.random(),z:1+Math.floor(Math.random()*3)});
+ requestAnimationFrame(()=>d.classList.add('on'));CN.raf=requestAnimationFrame(cineFrame)}
+function cineClose(){const d=$('#cine');CN.on=0;cancelAnimationFrame(CN.raf);document.documentElement.classList.remove('cine');if(d){d.classList.remove('on');setTimeout(()=>d.remove(),700)}}
+function cStars(c,W,H,dy,trail){for(const s of CN.st){const y=((s.y*H*1.4+dy*s.z)%(H*1.4)+H*1.4)%(H*1.4)-H*.2,x=Math.round(s.x*W);c.fillStyle=s.z>2?'#f3e6c8':s.z>1?'#8cc4f0':'#5a6b8c';c.fillRect(x,Math.round(y),1,1+Math.min(6,Math.round(trail*s.z)))}}
+function cineFrame(now){if(!CN.on)return;CN.raf=requestAnimationFrame(cineFrame);lastIn=Date.now();const M=S.M;if(!M){cineClose();return}
+ const cv=$('#cine canvas');if(!cv)return;const W=Math.ceil(innerWidth/3),H=Math.ceil(innerHeight/3);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+ const c=cv.getContext('2d');c.imageSmoothingEnabled=false;const dt=CN.lt?Math.min(.1,(now-CN.lt)/1000):0;CN.lt=now;
+ const ta=CN.la?(now-CN.la)/1000:1e9,rem=M.ph==='mars'?0:Math.max(0,TRIP-M.tp);c.setTransform(1,0,0,1,0,0);
+ if(ta<21)cinePad(c,W,H,ta,now);else if(rem>25&&M.ph!=='mars')cineSpace(c,W,H,rem,dt,now);else cineLand(c,W,H,rem,now);
+ c.setTransform(1,0,0,1,0,0);
+ if(ta>=18.5&&ta<23.5){c.fillStyle=`rgba(11,21,48,${cl(1-Math.abs(ta-21)/2.5)})`;c.fillRect(0,0,W,H)}
+ const cdEl=$('#cnCd'),n=ta>=4&&ta<14?10-Math.floor(ta-4):-1;if(n!==CN.cd){CN.cd=n;if(n>=0){cdEl.textContent=n;sfx(n?'cd':'go')}}
+ if(ta>=14&&ta<16)cdEl.textContent='Décollage !';else if(n<0)cdEl.textContent='';
+ if(ta>=13&&!CN.ig){CN.ig=1;sfx('launch')}
+ $('#cnT').textContent=M.ph==='mars'?'Atterrissage réussi : bienvenue sur Mars !':ta<17?'Embarquement de l\'équipage':rem<=25?`Atterrissage dans ${ft(rem)}`:`Arrivée sur Mars dans ${ft(rem)}`;
+ if(M.ph==='mars'){if(!CN.end)CN.end=now;if(now-CN.end>6000)cineClose()}}
+function cinePad(c,W,H,ta,now){const gy=Math.round(H*.78),x0=Math.round(W/2),top=gy-4-46,rise=ta>14?10*(ta-14)**2:0,ry=top+23-rise;
+ const zt=ez(cl((ta-.3)/2.5)),z=lp(1,1.7,zt),fx=x0,fy=lp(H/2,gy-30,zt)-Math.max(0,rise-15)*.85,sh=ta>12&&ta<17.5?(Math.random()-.5)*2:0;
+ c.fillStyle='#0b1530';c.fillRect(0,0,W,H);cStars(c,W,H,(gy-30-fy)*.25,0);
+ c.setTransform(z,0,0,z,Math.round(W/2-fx*z+sh),Math.round(H*.55-fy*z));
+ // hills, ground, pad, tower
+ for(let x=-W;x<2*W;x+=3){const h=8+5*Math.sin(x*.05)+3*Math.sin(x*.13+2);c.fillStyle='#16233f';c.fillRect(x,gy-h,3,h)}
+ c.fillStyle='#1f3a2a';c.fillRect(-W,gy,3*W,H*3);c.fillStyle='#2e5a3a';c.fillRect(-W,gy,3*W,2);
+ c.fillStyle='#5a6b8c';c.fillRect(x0-16,gy-4,32,4);c.fillStyle='#a3b4d3';c.fillRect(x0-16,gy-4,32,1);
+ c.fillStyle='#8f7f72';c.fillRect(x0+13,gy-56,2,52);c.fillRect(x0+19,gy-56,2,52);for(let y=gy-56;y<gy-4;y+=5)c.fillRect(x0+13,y,8,1);
+ c.fillStyle='#c9472f';c.fillRect(x0+16,gy-59,2,3);if(Math.floor(now/500)%2){c.fillStyle='#ff4d3d';c.fillRect(x0+16,gy-60,2,1)}
+ if(ta<11){c.fillStyle='#a3b4d3';c.fillRect(x0+5,gy-40,8,2)}
+ // crew: walk to tower, ride the lift, cross the arm, board
+ let lift=gy-4;for(let k=0;k<3;k++){const t=ta-2-k*.7;let x,y,vis=true;
+  if(t<0){x=x0-60-k*6;y=gy}else if(t<3){x=lp(x0-60-k*6,x0+15,t/3);y=gy}else if(t<5){x=x0+15;y=lp(gy-4,gy-40,ez((t-3)/2));lift=Math.min(lift,y)}else if(t<6.5){x=lp(x0+15,x0+5,(t-5)/1.5);y=gy-40}else vis=false;
+  if(vis)cspr(c,ASTR[(t>0&&t<3)||(t>5&&t<6.5)?Math.floor(now/160)%2:0],ASP,Math.round(x)-1,Math.round(y)-4,1)}
+ c.fillStyle='#ffe066';c.fillRect(x0+14,Math.round(lift),6,1);
+ // smoke
+ if(ta>12){const e=ta-12;for(let i=0;i<26;i++){const sd2=i%2?1:-1,dx=(4+e*(5+i%5*2.2))*sd2,r=Math.round(2+e*(.7+(i%3)*.35));c.fillStyle=i%3?'#a3b4d3':'#5a6b8c';c.fillRect(Math.round(x0+dx-r/2),Math.round(gy-3-(i%4)*3-r/2-e*(i%4)*.6),r,r)}}
+ const fl=ta<12?0:ta<14?3+(ta-12)*4+Math.random()*2:14+Math.random()*4;cRocket(c,x0,ry,2,0,fl,now)}
+function cineSpace(c,W,H,rem,dt,now){const v=rem>100?80:rem>40?lp(80,10,(100-rem)/60):10;CN.off+=v*dt;
+ c.fillStyle='#070d1f';c.fillRect(0,0,W,H);const wr=Math.PI*ez(cl((40-rem)/13));c.save();c.translate(W/2,H/2);c.rotate(wr);c.translate(-W/2,-H/2);
+ c.save();c.translate(-W*.3,-H*.2);cStars(c,W*1.6,H*1.4,CN.off,v/40);c.restore();
+ const tp=TRIP-rem;if(tp<300){const R=W*.9;cPlanet(c,W/2,H+R*.45+tp*.5,R,'#3f7fd8','#24528f',EARTHB,-H,2*H)}
+ if(rem<=180){const p=cl((180-rem)/140),R=4+W*4*p**3,yb=H*(.12+.33*p**1.5);cPlanet(c,W/2,yb-R,R,'#c1440e',R<W*1.2?'#7a2a10':'',MARSB,-H,2*H)}
+ if(tp<300&&Math.floor(tp/37)%3===1){const u=(tp%37)/37;c.fillStyle='#8f7f72';c.fillRect(Math.round(lp(-6,W+6,u)),Math.round(lp(H*.1,H*.5,u)+((CN.off*.8)%1)),3,3)}
+ const rot=rem>120?0:rem>100?Math.PI*ez((120-rem)/20):Math.PI,fl=rem>120?5+Math.random()*3:rem>100?0:10+Math.random()*4;
+ cRocket(c,W/2+Math.sin(now/800)*1.5,H*.64,2,rot,fl,now);
+ if(rem<=120&&rem>100&&Math.floor(now/120)%2){c.fillStyle='#ffffff';c.fillRect(Math.round(W/2)+(Math.floor(now/240)%2?7:-9),Math.round(H*.64)-18,2,2)}
+ c.restore();if(rem<27){c.fillStyle=`rgba(7,13,31,${cl((27-rem)/2)})`;c.fillRect(0,0,W,H)}}
+function cineLand(c,W,H,rem,now){const gy=Math.round(H*.8),x0=Math.round(W/2),done=S.M.ph==='mars'||rem<=2,q=done?1:cl((25-rem)/23),e=1-(1-q)**2,bot=lp(H*.1+46,gy,e),since=CN.end?(now-CN.end)/1000:0;
+ c.fillStyle='#26121a';c.fillRect(0,0,W,H*.35);c.fillStyle='#3a1c26';c.fillRect(0,H*.35,W,H*.25);c.fillStyle='#5a2a2a';c.fillRect(0,H*.6,W,H*.4);
+ for(let i=0;i<30;i++){const s=CN.st[i];c.fillStyle='#f3e6c8';c.fillRect(Math.round(s.x*W),Math.round(s.y*H*.4),1,1)}
+ c.fillStyle='#3f7fd8';c.fillRect(Math.round(W*.2),Math.round(H*.12),2,2);
+ for(let x=0;x<W;x+=2){const h=10+6*Math.sin(x*.07)+4*Math.sin(x*.023+1);c.fillStyle='#7a2a10';c.fillRect(x,Math.round(gy-h),2,Math.ceil(h))}
+ c.fillStyle='#9a3a17';c.fillRect(0,gy,W,H-gy);c.fillStyle='#c1440e';c.fillRect(0,gy,W,2);c.fillStyle='#7a2a10';for(let i=0;i<14;i++)c.fillRect(Math.round(CN.st[i+30].x*W),gy+4+Math.round(CN.st[i+30].y*(H-gy-6)),2,1);
+ const alt=gy-bot;if(alt<34&&(!done||since<2.5)){const k=done?cl(1-since/2.5):cl(1-alt/34),t=now/1000;for(let i=0;i<20;i++){const sd2=i%2?1:-1,dx=sd2*(6+((t*30+i*7)%30)*k*1.2),r=1+i%3;c.fillStyle=i%3?'#e0884a':'#c9a27c';c.fillRect(Math.round(x0+dx),gy-1-r-(i%4),r,r)}}
+ cRocket(c,x0,bot-23,2,0,done?0:4+10*(1-q)+Math.random()*3,now);
+ if(done){c.fillStyle='#5a6b8c';c.fillRect(x0-13,gy-4,3,4);c.fillRect(x0+10,gy-4,3,4);
+  if(since>1.2){const x=Math.min(x0+26,x0+8+(since-1.2)*12);cspr(c,ASTR[x<x0+26?Math.floor(now/160)%2:0],ASP,Math.round(x),gy-4,1);
+   if(since>2.8){c.fillStyle='#a3b4d3';c.fillRect(x0+31,gy-12,1,12);c.fillStyle='#f08a2c';c.fillRect(x0+32,gy-12,5,3);c.fillStyle='#8cc4f0';c.fillRect(x0+32,gy-10,5,1)}}}
+ if(rem>23&&!done){c.fillStyle=`rgba(7,13,31,${cl((rem-23)/2)})`;c.fillRect(0,0,W,H)}
+ if(!done&&rem<24&&!CN.lb){CN.lb=1;sfx('launch')}}
 const mCityLv=()=>Math.min(42,Math.floor(S.M.gr*3.2+ML.filter(l=>S.M.lv[l.id]>0).length+Math.max(0,Math.log10(S.M.tot+1)/2)));
 const locHTML=()=>`<div class="loc"><button data-act="loc" data-id="earth" class="${onM()?'':'on'}">Terre</button><button data-act="loc" data-id="mars" class="${onM()?'on':''}">Mars</button></div>`;
-function mMissionHTML(){const M=S.M,hero=`<div class="hero">${SKY.rocket(2.2)}</div>`;
- if(M.ph==='trip')return `<div class="promo mars">${hero}<div><h3>En route vers Mars</h3><p>L'équipage est en vol. Arrivée dans <b id="mTrip"></b>.</p></div><div class="mrk"><div class="rs cur"><div><b>Voyage Terre → Mars</b><small>L'embargo continue sur Terre</small><div class="bar"><i id="mTripBar" style="width:0%"></i></div></div></div></div></div>`;
+function mMissionHTML(){const M=S.M,hero=`<div class="hero">${SKY.rocket(1.8)}</div>`,col=M.col?' col':'',chev='<span class="chev">▾</span>';
+ if(M.ph==='trip')return `<div class="promo mars${col}"><button class="mhd" data-act="mcol">${hero}<div><h3>En route vers Mars</h3><p>L'équipage est en vol. Arrivée dans <b id="mTrip"></b>.</p><small class="msum" id="mSum"></small></div>${chev}</button><div class="mrk"><div class="rs cur"><div><b>Voyage Terre → Mars</b><small>L'embargo continue sur Terre</small><div class="bar"><i id="mTripBar" style="width:0%"></i></div></div></div></div><button class="btn" data-act="mwatch">Regarder le voyage</button></div>`;
  const rows=RKT.map((st,i)=>{const done=i<M.rk,cur=M.ra&&M.ra.i===i,nx=!M.ra&&i===M.rk,c=M.base*st[1];
   const right=done?'<span class="rk">✓</span>':cur?'<span class="rt" id="mRaT"></span>':nx?`<button class="ub off" data-act="mrk" id="mrkBtn" data-cost="${c}">${fmt(c)} €</button>`:`<span class="rt">${fmt(c)} €</span>`;
   return `<div class="rs${done?' ok':''}${cur?' cur':''}${!done&&!cur&&!nx?' lk':''}"><div><b>${i+1}. ${st[0]}</b><small>Assemblage : ${st[2]} min</small><div class="bar"><i${cur?' id="mRaBar"':''} style="width:${done?100:0}%"></i></div></div>${right}</div>`}).join('');
- return `<div class="promo mars">${hero}<div><h3>Mission Mars</h3><p>Embargo mondial : vos gains terrestres sont divisés par 20. Financez la fusée étape par étape, puis lancez-la vers Mars.</p></div><div class="mrk">${rows}</div>${M.rk>=5?'<button class="btn" data-act="mlaunch">Lancer la fusée vers Mars</button>':''}</div>`}
+ return `<div class="promo mars${col}"><button class="mhd" data-act="mcol">${hero}<div><h3>Mission Mars <span class="mdot" id="mDot" hidden>!</span></h3><p>Embargo mondial : vos gains terrestres sont divisés par 20. Financez la fusée étape par étape, puis lancez-la vers Mars.</p><small class="msum" id="mSum"></small></div>${chev}</button><div class="mrk">${rows}</div>${M.rk>=5?'<button class="btn" data-act="mlaunch">Lancer la fusée vers Mars</button>':''}</div>`}
 function mListHTML(){const M=S.M,g=M.gr;let pj='';
  if(g<10){const c=mpCost(g),nx=g<9?`Débloque : ${ML[g+1].n}`:'Maîtrise de Mars : fin de l\'embargo';
   pj=`<div class="rs mpj${M.pj?' cur':''}"><div><b>Grand chantier : ${MPJ[g][0]}</b><small>${nx} · grade « ${MGR_[g+1]} » · gains sur Terre ×${2**(g+1)} · ${fh(MPJ[g][1]*60)}</small><div class="bar"><i id="mpBar" style="width:0%"></i></div></div>${M.pj?'<span class="rt" id="mpT"></span>':`<button class="ub off" data-act="mpj" id="mpBtn">${fmt(c)} cr</button>`}</div>`}
@@ -1401,6 +1495,8 @@ function updM(){const M=S.M;if(!M)return;
   const pb=$('#mpBtn');if(pb)pb.classList.toggle('off',M.mc<mpCost(M.gr));
   if(M.pj&&$('#mpT')){const T=MPJ[M.gr][1]*60;$('#mpT').textContent=fh(Math.max(60,T-M.pj.p));$('#mpBar').style.width=Math.min(100,M.pj.p*100/T)+'%'}}
  else if(M.ph!=='mars'){const b=$('#mrkBtn');if(b)b.classList.toggle('off',S.money<+b.dataset.cost);
+  const ok=M.ph==='rk'&&(M.rk>=5||(!M.ra&&S.money>=M.base*RKT[M.rk][1])),dt=$('#mDot');if(dt)dt.hidden=!ok;
+  const sm=$('#mSum');if(sm)sm.textContent=M.ph==='trip'?`Arrivée dans ${ft(Math.max(0,TRIP-M.tp))}`:M.rk>=5?'Fusée prête au décollage':M.ra?`Étape ${M.ra.i+1}/5 · assemblage ${ft(Math.max(0,RKT[M.ra.i][2]*60-M.ra.p))}`:`Étape ${M.rk+1}/5 · ${ok?'financement possible':'à financer'}`;
   if(M.ra&&$('#mRaT')){const T=RKT[M.ra.i][2]*60;$('#mRaT').textContent=ft(Math.max(0,T-M.ra.p));$('#mRaBar').style.width=Math.min(100,M.ra.p*100/T)+'%'}
   if(M.ph==='trip'&&$('#mTrip')){$('#mTrip').textContent=ft(Math.max(0,TRIP-M.tp));$('#mTripBar').style.width=Math.min(100,M.tp*100/TRIP)+'%'}}}
 
@@ -1526,10 +1622,13 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
  else if(a==='mus'){musOn=!musOn;localStorage.setItem('idle-ia-mus',musOn?'1':'0');musOn?musStart():musStop();sndLabel()}
  else if(a==='loc')setLoc(id);
  else if(a==='mpj')mpStart();
+ else if(a==='mcol'){if(S.M){S.M.col=!S.M.col;renderList();update(true);save()}}
+ else if(a==='mwatch')cineOpen(false);
+ else if(a==='cnx')cineClose();
  else if(a==='mrk'){const M=S.M;if(!M||M.ph!=='rk'||M.ra||M.rk>=5)return;const c=M.base*RKT[M.rk][1];if(S.money<c)return;S.money-=c;M.ra={i:M.rk,p:0};sfx('buy');toast(`Assemblage lancé : ${RKT[M.rk][0].toLowerCase()}`);renderList();update(true);save()}
- else if(a==='mlaunch'){const M=S.M;if(!M||M.ph!=='rk'||M.rk<5)return;M.ph='trip';M.tp=0;launchFX();toast('Décollage ! Arrivée sur Mars dans 15 min');renderList();update(true);save()}
+ else if(a==='mlaunch'){const M=S.M;if(!M||M.ph!=='rk'||M.rk<5)return;M.ph='trip';M.tp=0;M.ao=0;renderList();update(true);save();cineOpen(true)}
  else if(a==='mtest'){const M=S.M;closeAll();if(!S.agi){toast('Franchissez d\'abord le point de non-retour');return}if(!M){mStart();return}
-  if(M.ph==='rk'){if(M.ra)M.ra.p=1e9;else{M.rk=5;renderList()}}else if(M.ph==='trip')M.tp=TRIP;else if(M.pj)M.pj.p=1e9;else if(M.gr<10){M.mc+=mpCost(M.gr)*2;toast('Crédits martiens ajoutés')}update(true)}
+  if(M.ph==='rk'){if(M.ra)M.ra.p=1e9;else{M.rk=5;renderList()}}else if(M.ph==='trip')M.tp=TRIP-M.tp>190?TRIP-185:TRIP;else if(M.pj)M.pj.p=1e9;else if(M.gr<10){M.mc+=mpCost(M.gr)*2;toast('Crédits martiens ajoutés')}update(true)}
  else if(a==='rsall'){S.rd=RSH.map(r=>r[0]);S.rs=null;renderRsh();renderList();save();toast('Toutes les recherches sont débloquées')}
  else if(a==='slp'){slpOn=!slpOn;localStorage.setItem('idle-ia-sleep',slpOn?'1':'0');sndLabel()}
  else if(a==='ts'){TS=TS===1?10:1;localStorage.setItem('idle-ia-ts',TS);sndLabel();toast(`Mode test : tout va ${TS}× plus vite`)}
