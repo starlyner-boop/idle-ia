@@ -678,7 +678,7 @@ const DIL={
    ['Protéger vos utilisateurs',()=>{fxAdd('d4','Confiance des utilisateurs','mul',3,60,'#5f7d95');return 'Gains ×3 pendant 60 s'}]]]};
 function dilemma(id){const d=DIL[id];msg(d[0],d[1],d[2].map(([t,f],i)=>({t,cls:i?'':'ghost',fn:()=>{const r=f();sfx('lvl');toast(`${t} : ${r}`);update(true)}})))}
 const KEY='idle-ia-v1';
-const BUILD='2026-12-13.163255';
+const BUILD='2026-12-13.163442';
 const fresh=()=>({v:1,money:0,total:0,life:0,rep:0,pres:0,lv:{ann:1,dev:0,ds:0,spc:0,llm:0,ast:0,agt:0,mm:0,frt:0,dfk:0,srv:0,job:0,drn:0,asi:0},p:{},run:{},up:[],spec:null,dir:false,gardes:0,t0:Date.now(),last:Date.now(),qty:'1',tab:'soins',spent:0,pu:[],stab:'up',ach:[],r0:Date.now(),sing:0,day:null,best:0,dbl:'',mg:[],rd:[],rs:null,parts:0,fus:0,hist:[],runs:[],M:null});
 let S=fresh();
 let FX=[],pend=null,nextEv=40,specAsked=false;
@@ -1423,7 +1423,7 @@ function cStars(c,W,H,dy,trail){for(const s of CN.st){const y=((s.y*H*1.4+dy*s.z
 function cineFrame(now){if(!CN.on)return;CN.raf=requestAnimationFrame(cineFrame);lastIn=Date.now();const M=CN.rp?CN.V:S.M;if(!M){cineClose();return}
  const cv=$('#cine canvas');if(!cv)return;const W=Math.ceil(innerWidth/3),H=Math.ceil(innerHeight/3);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
  const c=cv.getContext('2d');c.imageSmoothingEnabled=false;const dt=CN.lt?Math.min(.1,(now-CN.lt)/1000):0;CN.lt=now;
- const ta=CN.la?(now-CN.la)/1000:1e9;if(CN.rp&&M.ph==='trip'){M.tp=ta<21?ta:M.tp+dt*(TRIP-M.tp>130?12:3);if(M.tp>=TRIP)M.ph='mars'}CN.ph=M.ph;const rem=M.ph==='mars'?0:Math.max(0,TRIP-M.tp);c.setTransform(1,0,0,1,0,0);
+ const ta=CN.la?(now-CN.la)/1000:1e9;if(CN.rp&&M.ph==='trip'){{const u=ta-21,k=(TRIP-151)/12;M.tp=ta<21?ta:u<k?21+u*12:TRIP-130+(u-k)*3}if(M.tp>=TRIP)M.ph='mars'}CN.ph=M.ph;const rem=M.ph==='mars'?0:Math.max(0,TRIP-M.tp);c.setTransform(1,0,0,1,0,0);
  if(ta<21)cinePad(c,W,H,ta,now);else if(rem>120&&M.ph!=='mars')cineChase(c,W,H,rem,dt,now);else if(rem>25&&M.ph!=='mars')cineSpace(c,W,H,rem,dt,now);else cineLand(c,W,H,rem,now);
  c.setTransform(1,0,0,1,0,0);
  if(ta>=18.5&&ta<23.5){c.fillStyle=`rgba(11,21,48,${cl(1-Math.abs(ta-21)/2.5)})`;c.fillRect(0,0,W,H)}
