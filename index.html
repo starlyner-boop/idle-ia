@@ -677,7 +677,7 @@ const DIL={
    ['Protéger vos utilisateurs',()=>{fxAdd('d4','Confiance des utilisateurs','mul',3,60,'#5f7d95');return 'Gains ×3 pendant 60 s'}]]]};
 function dilemma(id){const d=DIL[id];msg(d[0],d[1],d[2].map(([t,f],i)=>({t,cls:i?'':'ghost',fn:()=>{const r=f();sfx('lvl');toast(`${t} : ${r}`);update(true)}})))}
 const KEY='idle-ia-v1';
-const BUILD='2026-12-13.161930';
+const BUILD='2026-12-13.162142';
 const fresh=()=>({v:1,money:0,total:0,life:0,rep:0,pres:0,lv:{ann:1,dev:0,ds:0,spc:0,llm:0,ast:0,agt:0,mm:0,frt:0,dfk:0,srv:0,job:0,drn:0,asi:0},p:{},run:{},up:[],spec:null,dir:false,gardes:0,t0:Date.now(),last:Date.now(),qty:'1',tab:'soins',spent:0,pu:[],stab:'up',ach:[],r0:Date.now(),sing:0,day:null,best:0,dbl:'',mg:[],rd:[],rs:null,parts:0,fus:0,hist:[],runs:[],M:null});
 let S=fresh();
 let FX=[],pend=null,nextEv=40,specAsked=false;
@@ -1402,8 +1402,8 @@ const CN={on:0,la:0,raf:0,end:0,off:0,lt:0,cd:-1,ig:0,lb:0,st:[]};
 const RKR=['.....r.....','....rrr....','....rrr....','...rrrrr...','...iiiid...','...ibbid...','...ibbid...','...iiiid...','...iiiid...','...rrrrd...','...iiiid...','...iiiid...','...iiiid...','...iiiid...','...iiiid...','...rrrrd...','...iiiid...','..riiiidr..','.rriiiidrr.','rrriiiidrrr','rr.mmmmm.rr','r...mmm...r','....m.m....'],
  RKP={r:'#c9472f',i:'#f3e6c8',d:'#cbbf9f',b:'#8cc4f0',m:'#5a6b8c'},ASTR=[['.w.','wbw','www','w.w'],['.w.','wbw','www','.w.']],ASP={w:'#ffffff',b:'#8cc4f0'};
 const cl=v=>Math.max(0,Math.min(1,v)),ez=v=>v*v*(3-2*v),lp=(a,b,t)=>a+(b-a)*t;
-function cspr(c,rows,p,x,y,s=1){for(let j=0;j<rows.length;j++){const r=rows[j];for(let i=0;i<r.length;i++){const k=p[r[i]];if(!k)continue;c.fillStyle=k;c.fillRect(x+i*s,y+j*s,s,s)}}}
-function cRocket(c,x,y,s,rot,fl,now){c.save();c.translate(Math.round(x),Math.round(y));if(rot)c.rotate(rot);const ox=-Math.floor(11*s/2),oy=-Math.floor(23*s/2);cspr(c,RKR,RKP,ox,oy,s);
+function cspr(c,rows,p,x,y,s=1,ov=0){for(let j=0;j<rows.length;j++){const r=rows[j];for(let i=0;i<r.length;){const k=p[r[i]];if(!k){i++;continue}let e=i;while(r[e]===r[i])e++;c.fillStyle=k;c.fillRect(x+i*s,y+j*s,(e-i)*s+ov,s+ov);i=e}}}
+function cRocket(c,x,y,s,rot,fl,now,ov=0){c.save();c.translate(Math.round(x),Math.round(y));if(rot)c.rotate(rot);const ox=-Math.floor(11*s/2),oy=-Math.floor(23*s/2);cspr(c,RKR,RKP,ox,oy,s,ov);
  if(fl>0){const f=Math.floor(now/70)%2,L=Math.round(fl);for(let k=0;k<L;k++){const w=(k<L*.55?3:1)+(f&&k%2&&k<L*.8?2:0);c.fillStyle=k<L*.25?'#fff7b0':k<L*.55?'#ffe066':k<L*.85?'#f08a2c':'#c9472f';c.fillRect(-w*s/2,oy+23*s+k*s,w*s,s)}}
  c.restore()}
 function cPlanet(c,cx,cy,R,base,shade,blobs,y0,y1){const sp=y=>{const dy=y+.5-cy;if(Math.abs(dy)>R)return null;const h=Math.sqrt(R*R-dy*dy);return [Math.round(cx-h),Math.round(cx+h)]};
@@ -1445,11 +1445,11 @@ function cinePad(c,W,H,ta,now){const gy=Math.round(H*.78),x0=Math.round(W/2),top
  // crew: walk to tower, ride the lift, cross the arm, board
  let lift=gy-4;for(let k=0;k<3;k++){const t=ta-2-k*.7;let x,y,vis=true;
   if(t<0){x=x0-60-k*6;y=gy}else if(t<3){x=lp(x0-60-k*6,x0+15,t/3);y=gy}else if(t<5){x=x0+15;y=lp(gy-4,gy-40,ez((t-3)/2));lift=Math.min(lift,y)}else if(t<6.5){x=lp(x0+15,x0+5,(t-5)/1.5);y=gy-40}else vis=false;
-  if(vis)cspr(c,ASTR[(t>0&&t<3)||(t>5&&t<6.5)?Math.floor(now/160)%2:0],ASP,Math.round(x)-1,Math.round(y)-4,1)}
+  if(vis)cspr(c,ASTR[(t>0&&t<3)||(t>5&&t<6.5)?Math.floor(now/160)%2:0],ASP,Math.round(x)-1,Math.round(y)-4,1,.5)}
  c.fillStyle='#ffe066';c.fillRect(x0+14,Math.round(lift),6,1);
  // smoke
  if(ta>12){const e=ta-12;for(let i=0;i<26;i++){const sd2=i%2?1:-1,dx=(4+e*(5+i%5*2.2))*sd2,r=Math.round(2+e*(.7+(i%3)*.35));c.fillStyle=i%3?'#a3b4d3':'#5a6b8c';c.fillRect(Math.round(x0+dx-r/2),Math.round(gy-3-(i%4)*3-r/2-e*(i%4)*.6),r,r)}}
- const fl=ta<12?0:ta<14?3+(ta-12)*4+Math.random()*2:14+Math.random()*4;cRocket(c,x0,ry,2,0,fl,now)}
+ const fl=ta<12?0:ta<14?3+(ta-12)*4+Math.random()*2:14+Math.random()*4;cRocket(c,x0,ry,2,0,fl,now,.5)}
 function cineSpace(c,W,H,rem,dt,now){const v=rem>100?80:rem>40?lp(80,10,(100-rem)/60):10;CN.off+=v*dt;
  c.fillStyle='#070d1f';c.fillRect(0,0,W,H);const wr=Math.PI*ez(cl((40-rem)/13));c.save();c.translate(W/2,H/2);c.rotate(wr);c.translate(-W/2,-H/2);
  c.save();c.translate(-W*.3,-H*.2);cStars(c,W*1.6,H*1.4,CN.off,v/40);c.restore();
@@ -1460,7 +1460,7 @@ function cineSpace(c,W,H,rem,dt,now){const v=rem>100?80:rem>40?lp(80,10,(100-rem
  cRocket(c,W/2+Math.sin(now/800)*1.5,H*.64,2,rot,fl,now);
  if(rem<=120&&rem>100&&Math.floor(now/120)%2){c.fillStyle='#ffffff';c.fillRect(Math.round(W/2)+(Math.floor(now/240)%2?7:-9),Math.round(H*.64)-18,2,2)}
  c.restore();if(rem<27){c.fillStyle=`rgba(7,13,31,${cl((27-rem)/2)})`;c.fillRect(0,0,W,H)}}
-function cineLand(c,W,H,rem,now){const gy=Math.round(H*.8),x0=Math.round(W/2),done=S.M.ph==='mars'||rem<=2,q=done?1:cl((25-rem)/23),e=1-(1-q)**2,bot=lp(H*.1+46,gy,e),since=CN.end?(now-CN.end)/1000:0;
+function cineLand(c,W,H,rem,now){const gy=Math.round(H*.7),x0=Math.round(W/2),done=S.M.ph==='mars'||rem<=2,q=done?1:cl((25-rem)/23),e=1-(1-q)**2,bot=lp(H*.1+46,gy,e),since=CN.end?(now-CN.end)/1000:0;
  c.fillStyle='#26121a';c.fillRect(0,0,W,H*.35);c.fillStyle='#3a1c26';c.fillRect(0,H*.35,W,H*.25);c.fillStyle='#5a2a2a';c.fillRect(0,H*.6,W,H*.4);
  for(let i=0;i<30;i++){const s=CN.st[i];c.fillStyle='#f3e6c8';c.fillRect(Math.round(s.x*W),Math.round(s.y*H*.4),1,1)}
  c.fillStyle='#3f7fd8';c.fillRect(Math.round(W*.2),Math.round(H*.12),2,2);
