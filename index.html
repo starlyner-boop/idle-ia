@@ -677,7 +677,7 @@ const DIL={
    ['Protéger vos utilisateurs',()=>{fxAdd('d4','Confiance des utilisateurs','mul',3,60,'#5f7d95');return 'Gains ×3 pendant 60 s'}]]]};
 function dilemma(id){const d=DIL[id];msg(d[0],d[1],d[2].map(([t,f],i)=>({t,cls:i?'':'ghost',fn:()=>{const r=f();sfx('lvl');toast(`${t} : ${r}`);update(true)}})))}
 const KEY='idle-ia-v1';
-const BUILD='2026-12-13.162142';
+const BUILD='2026-12-13.163028';
 const fresh=()=>({v:1,money:0,total:0,life:0,rep:0,pres:0,lv:{ann:1,dev:0,ds:0,spc:0,llm:0,ast:0,agt:0,mm:0,frt:0,dfk:0,srv:0,job:0,drn:0,asi:0},p:{},run:{},up:[],spec:null,dir:false,gardes:0,t0:Date.now(),last:Date.now(),qty:'1',tab:'soins',spent:0,pu:[],stab:'up',ach:[],r0:Date.now(),sing:0,day:null,best:0,dbl:'',mg:[],rd:[],rs:null,parts:0,fus:0,hist:[],runs:[],M:null});
 let S=fresh();
 let FX=[],pend=null,nextEv=40,specAsked=false;
@@ -987,12 +987,12 @@ function site(x,h,inner,rise){const id='cs'+(++cid),fl0=0,fl=Math.max(1,Math.rou
  return o}
 function renderCity(force){const sk=$('#sky');if(!sk||!PXS)return;const g=sk.querySelector('.ground');if(!g)return;
  const tb=$('.tabs');if(tb)sk.style.setProperty('--navh',tb.getBoundingClientRect().height+'px');
- const W=innerWidth,mars=onM(),lv=mars?mCityLv():cityLv(),n=Math.max(8,Math.floor(W/24)),k=`${W}|${lv}|${mars}`,BLD=mars?marsBld:cityBld,pk=mars?'m':'e';if(k===cityK&&!force)return;cityK=k;
+ const W=innerWidth,mars=onM(),MW=mars?mWant():null,lv=mars?mCityLv():cityLv(),n=Math.max(8,Math.floor(W/24)),k=`${W}|${lv}|${mars}|${MW?MW.join(''):''}`,BLD=mars?marsBld:cityBld,pk=mars?'m':'e';if(k===cityK&&!force)return;cityK=k;
  sd=99;const ord=[...Array(n).keys()].map(i=>[rnd(),i]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]),rank=[];ord.forEach((s2,r)=>rank[s2]=r);
- const built=Math.round(lv/42*n),prev=cityB[pk]<0?built:cityB[pk];cityB[pk]=built;let b='';
- for(let i=0;i<n;i++){const r=rank[i];if(r>=built)continue;const t=Math.min(5,Math.floor(r/n*6)),x=Math.round((i*(W/n))/3)*3,{o,h}=BLD(t,x,1000+i*7);
+ const built=MW?Math.min(n,MW.length):Math.round(lv/42*n),prev=cityB[pk]<0?built:cityB[pk];cityB[pk]=built;let b='';
+ for(let i=0;i<n;i++){const r=rank[i];if(r>=built)continue;const t=MW?MW[r]:Math.min(5,Math.floor(r/n*6)),x=Math.round((i*(W/n))/3)*3,{o,h}=BLD(t,x,1000+i*7);
   b+=r>=prev?site(x,h,o,true):o}
- if(built<n){const i=ord[built],x=Math.round((i*(W/n))/3)*3;const {h}=BLD(Math.min(5,Math.floor(built/n*6)),x,1);b+=site(x,Math.max(h,24),'',false)}
+ if(built<n){const i=ord[built],x=Math.round((i*(W/n))/3)*3;const {h}=BLD(MW?(MW[built]??1):Math.min(5,Math.floor(built/n*6)),x,1);b+=site(x,Math.max(h,24),'',false)}
  let road='';const roadOn=lv>=3;
  if(mars){road=`<rect y="84" width="${W}" height="12" fill="#6e2a12"/><rect y="84" width="${W}" height="3" fill="#a8461f"/>`;
   if(roadOn){road+=`<rect y="87" width="${W}" height="6" fill="#3a2422"/>`;for(let x=0;x<W;x+=18)road+=`<rect x="${x}" y="89" width="9" height="2" fill="#e0884a" opacity=".7"/>`}
@@ -1423,7 +1423,7 @@ function cineFrame(now){if(!CN.on)return;CN.raf=requestAnimationFrame(cineFrame)
  const cv=$('#cine canvas');if(!cv)return;const W=Math.ceil(innerWidth/3),H=Math.ceil(innerHeight/3);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
  const c=cv.getContext('2d');c.imageSmoothingEnabled=false;const dt=CN.lt?Math.min(.1,(now-CN.lt)/1000):0;CN.lt=now;
  const ta=CN.la?(now-CN.la)/1000:1e9,rem=M.ph==='mars'?0:Math.max(0,TRIP-M.tp);c.setTransform(1,0,0,1,0,0);
- if(ta<21)cinePad(c,W,H,ta,now);else if(rem>25&&M.ph!=='mars')cineSpace(c,W,H,rem,dt,now);else cineLand(c,W,H,rem,now);
+ if(ta<21)cinePad(c,W,H,ta,now);else if(rem>120&&M.ph!=='mars')cineChase(c,W,H,rem,dt,now);else if(rem>25&&M.ph!=='mars')cineSpace(c,W,H,rem,dt,now);else cineLand(c,W,H,rem,now);
  c.setTransform(1,0,0,1,0,0);
  if(ta>=18.5&&ta<23.5){c.fillStyle=`rgba(11,21,48,${cl(1-Math.abs(ta-21)/2.5)})`;c.fillRect(0,0,W,H)}
  const cdEl=$('#cnCd'),n=ta>=4&&ta<14?10-Math.floor(ta-4):-1;if(n!==CN.cd){CN.cd=n;if(n>=0){cdEl.textContent=n;sfx(n?'cd':'go')}}
@@ -1450,6 +1450,25 @@ function cinePad(c,W,H,ta,now){const gy=Math.round(H*.78),x0=Math.round(W/2),top
  // smoke
  if(ta>12){const e=ta-12;for(let i=0;i<26;i++){const sd2=i%2?1:-1,dx=(4+e*(5+i%5*2.2))*sd2,r=Math.round(2+e*(.7+(i%3)*.35));c.fillStyle=i%3?'#a3b4d3':'#5a6b8c';c.fillRect(Math.round(x0+dx-r/2),Math.round(gy-3-(i%4)*3-r/2-e*(i%4)*.6),r,r)}}
  const fl=ta<12?0:ta<14?3+(ta-12)*4+Math.random()*2:14+Math.random()*4;cRocket(c,x0,ry,2,0,fl,now,.5)}
+const RKB=['.......r.......','......rrr......','......rrr......','.....rrrrr.....','.....iiidd.....','.....iiidd.....','....iiiiddd....','....iibiddd....','....iiiiddd....','....rrrrrrr....','...iiiiidddd...','...iiiiidddd...','r..iiiiidddd..r','rr.iiiiidddd.rr','rrriiiiiddddrrr','.rrrrrrrrrrrrr.','..mmm.mmm.mmm..','..mcm.mcm.mcm..','..mmm.mmm.mmm..'],
+ ROCK=[['.gGg.','gGGgd','gGgdd','.gdd.'],['.gg..','gGGgd','gGGdd','.gdd.','..d..']],RCP={g:'#a3b4d3',G:'#cfe3f0',d:'#5a6b8c'};
+let NEB=null;
+function nebula(W,H){if(NEB&&NEB.width===W&&NEB.height===H)return NEB;NEB=document.createElement('canvas');NEB.width=W;NEB.height=H;const c=NEB.getContext('2d');c.fillStyle='#04101c';c.fillRect(0,0,W,H);
+ const blob=(cx,cy,R,cols)=>cols.forEach((col,k)=>{const r=R*(1-k/cols.length);for(let y=Math.floor(cy-r);y<cy+r;y++)for(let x=Math.floor(cx-r);x<cx+r;x++){const d=((x-cx)**2+(y-cy)**2)/(r*r);if(d<1&&((x+y)%2===0||d<.55)){c.fillStyle=col;c.fillRect(x,y,1,1)}}});
+ blob(W*.85,H*.15,W*.6,['#0a2a33','#0f3d3a','#1d5a3a','#3f7a2a']);blob(W*.1,H*.45,W*.45,['#0a1f33','#10304d','#1a4a6a']);blob(W*.8,H*.18,W*.12,['#5a7a1a','#c8e05a','#fff7b0']);return NEB}
+function cineChase(c,W,H,rem,dt,now){const v=1,vx=W/2+Math.sin(now/1900)*4,vy=H*.36+Math.cos(now/2300)*2,F=W*.32;
+ if(!CN.p3){CN.p3=[];for(let i=0;i<150;i++)CN.p3.push({x:Math.random()*2-1,y:Math.random()*2-1,z:Math.random(),k:Math.random()<.06})}
+ c.drawImage(nebula(W,H),0,0);
+ // Mars ahead, at the vanishing point, grows during the last minutes
+ if(rem<=330){const p=cl((330-rem)/210),R=1+30*p*p;cPlanet(c,vx,vy-6,R,'#c1440e',R>3?'#7a2a10':'',R>6?MARSB:[],0,H)}
+ const sp=dt*.32*v;for(const o of CN.p3){const z0=o.z;o.z-=sp*(o.k?.8:1);if(o.z<=.03){o.z=1;o.x=Math.random()*2-1;o.y=Math.random()*2-1;o.k=Math.random()<.06;if(o.k&&Math.abs(o.x)<.35)o.x+=o.x<0?-.4:.4;continue}
+  const X=vx+o.x/o.z*F,Y=vy+o.y/o.z*F;if(X<-30||X>W+30||Y<-30||Y>H+30){o.z=0;continue}
+  if(o.k){const sc=Math.max(1,Math.round(1.2/o.z));const fr=ROCK[Math.floor(now/400+o.x*9)&1];cspr(c,fr,RCP,Math.round(X-sc*2.5),Math.round(Y-sc*2),sc)}
+  else{const X0=vx+o.x/z0*F,Y0=vy+o.y/z0*F,n=Math.max(1,Math.round(Math.hypot(X-X0,Y-Y0)*2)),sz=o.z<.25?2:1;c.fillStyle=o.z<.4?'#ffffff':o.z<.7?'#8cc4f0':'#3f6aa0';for(let k=0;k<=n;k++)c.fillRect(Math.round(lp(X0,X,k/n)),Math.round(lp(Y0,Y,k/n)),sz,sz)}}
+ // the ship, seen from behind and slightly above, with blue thrusters towards the camera
+ const s=3,rx=Math.round(W/2-15*s/2+Math.sin(now/1900)*-3),ry=Math.round(H*.58+Math.sin(now/700)*1.5);cspr(c,RKB,{...RKP,c:'#8cf0ff'},rx,ry,s);
+ const fl=Math.floor(now/60)%3;for(const cx of [3,7,11]){const x=rx+cx*s+s/2,y=ry+18*s;for(let k=0;k<11+fl*2;k++){const w=Math.max(1,7-Math.floor(k/2)+(k%2&&fl?1:0));c.fillStyle=k<3?'#ffffff':k<6?'#8cf0ff':k<9?'#5ee0ff':'#2a7de1';c.fillRect(Math.round(x-w/2),y+k,w,1)}}
+ if(rem<123){c.fillStyle=`rgba(7,13,31,${cl((123-rem)/3)})`;c.fillRect(0,0,W,H)}}
 function cineSpace(c,W,H,rem,dt,now){const v=rem>100?80:rem>40?lp(80,10,(100-rem)/60):10;CN.off+=v*dt;
  c.fillStyle='#070d1f';c.fillRect(0,0,W,H);const wr=Math.PI*ez(cl((40-rem)/13));c.save();c.translate(W/2,H/2);c.rotate(wr);c.translate(-W/2,-H/2);
  c.save();c.translate(-W*.3,-H*.2);cStars(c,W*1.6,H*1.4,CN.off,v/40);c.restore();
@@ -1459,7 +1478,7 @@ function cineSpace(c,W,H,rem,dt,now){const v=rem>100?80:rem>40?lp(80,10,(100-rem
  const rot=rem>120?0:rem>100?Math.PI*ez((120-rem)/20):Math.PI,fl=rem>120?5+Math.random()*3:rem>100?0:10+Math.random()*4;
  cRocket(c,W/2+Math.sin(now/800)*1.5,H*.64,2,rot,fl,now);
  if(rem<=120&&rem>100&&Math.floor(now/120)%2){c.fillStyle='#ffffff';c.fillRect(Math.round(W/2)+(Math.floor(now/240)%2?7:-9),Math.round(H*.64)-18,2,2)}
- c.restore();if(rem<27){c.fillStyle=`rgba(7,13,31,${cl((27-rem)/2)})`;c.fillRect(0,0,W,H)}}
+ c.restore();if(rem<27){c.fillStyle=`rgba(7,13,31,${cl((27-rem)/2)})`;c.fillRect(0,0,W,H)}if(rem>117){c.fillStyle=`rgba(7,13,31,${cl((rem-117)/3)})`;c.fillRect(0,0,W,H)}}
 function cineLand(c,W,H,rem,now){const gy=Math.round(H*.7),x0=Math.round(W/2),done=S.M.ph==='mars'||rem<=2,q=done?1:cl((25-rem)/23),e=1-(1-q)**2,bot=lp(H*.1+46,gy,e),since=CN.end?(now-CN.end)/1000:0;
  c.fillStyle='#26121a';c.fillRect(0,0,W,H*.35);c.fillStyle='#3a1c26';c.fillRect(0,H*.35,W,H*.25);c.fillStyle='#5a2a2a';c.fillRect(0,H*.6,W,H*.4);
  for(let i=0;i<30;i++){const s=CN.st[i];c.fillStyle='#f3e6c8';c.fillRect(Math.round(s.x*W),Math.round(s.y*H*.4),1,1)}
@@ -1473,6 +1492,8 @@ function cineLand(c,W,H,rem,now){const gy=Math.round(H*.7),x0=Math.round(W/2),do
    if(since>2.8){c.fillStyle='#a3b4d3';c.fillRect(x0+31,gy-12,1,12);c.fillStyle='#f08a2c';c.fillRect(x0+32,gy-12,5,3);c.fillStyle='#8cc4f0';c.fillRect(x0+32,gy-10,5,1)}}}
  if(rem>23&&!done){c.fillStyle=`rgba(7,13,31,${cl((rem-23)/2)})`;c.fillRect(0,0,W,H)}
  if(!done&&rem<24&&!CN.lb){CN.lb=1;sfx('launch')}}
+const MTY={hab:1,ser:2,ice:3,sol:0,rov:3,oxy:4,fue:3,imp:4,dcm:5,ter:5};
+function mWant(){const w=[],M=S.M;for(const l of ML){const lv=M.lv[l.id]||0,k=Math.min(l.id==='hab'?6:4,MS.filter(m=>lv>=m).length);for(let j=0;j<k;j++)w.push(l.id==='hab'&&j>=3?4:MTY[l.id])}return w}
 const mCityLv=()=>Math.min(42,Math.floor(S.M.gr*3.2+ML.filter(l=>S.M.lv[l.id]>0).length+Math.max(0,Math.log10(S.M.tot+1)/2)));
 const locHTML=()=>`<div class="loc"><button data-act="loc" data-id="earth" class="${onM()?'':'on'}">Terre</button><button data-act="loc" data-id="mars" class="${onM()?'on':''}">Mars</button></div>`;
 function mMissionHTML(){const M=S.M,hero=`<div class="hero">${SKY.rocket(1.8)}</div>`,col=M.col?' col':'',chev='<span class="chev">▾</span>';
