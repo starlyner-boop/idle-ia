@@ -585,7 +585,7 @@ const DIL={
    ['Protéger vos utilisateurs',()=>{fxAdd('d4','Confiance des utilisateurs','mul',3,60,'#5f7d95');return 'Gains ×3 pendant 60 s'}]]]};
 function dilemma(id){const d=DIL[id];msg(d[0],d[1],d[2].map(([t,f],i)=>({t,cls:i?'':'ghost',fn:()=>{const r=f();sfx('lvl');toast(`${t} : ${r}`);update(true)}})))}
 const KEY='idle-ia-v1';
-const BUILD='2026-12-12.174954';
+const BUILD='2026-12-13.081123';
 const fresh=()=>({v:1,money:0,total:0,life:0,rep:0,pres:0,lv:{ann:1,dev:0,ds:0,spc:0,llm:0,ast:0,agt:0,mm:0,frt:0,dfk:0,srv:0,job:0,drn:0,asi:0},p:{},run:{},up:[],spec:null,dir:false,gardes:0,t0:Date.now(),last:Date.now(),qty:'1',tab:'soins',spent:0,pu:[],stab:'up',ach:[],r0:Date.now(),sing:0,day:null,best:0,dbl:'',mg:[],rd:[],rs:null,parts:0,fus:0,hist:[],runs:[]});
 let S=fresh();
 let FX=[],pend=null,nextEv=40,specAsked=false;
@@ -688,11 +688,113 @@ function scn(id,W,c){sd=7;const w='rgb(255 255 255/.88)',f='rgb(255 255 255/.16)
   <g><animateTransform attributeName="transform" type="rotate" values="360;0" dur="5s" repeatCount="indefinite"/><circle cx="24" r="2.6" fill="#fff"/><circle cx="-24" r="2.6" fill="${c}"/><circle cy="24" r="2" fill="#fff"/></g>
   <circle r="15" fill="#fff"/><circle r="8" fill="${c}">${AN('r','8;10;8',2)}</circle><circle r="3.5" fill="#0a1120"/></g>`}
  return o}
+
+// default header scene (no milestone yet): data flowing into an AI chip
+function bscn(W){const cx=Math.round(W/2),f='rgb(255 255 255/.16)',w='rgb(255 255 255/.88)',c1='#5ee0ff',c2='#ff2e7e';let tr='',pl='';
+ const pins=[13,21,31,39],st=[4,12,40,48],bd=[14,30,30,14];
+ [-1,1].forEach(sg=>pins.forEach((py,k)=>{const ex=cx+sg*26,bx=cx+sg*(26+bd[k]),sx=sg<0?0:W,d=`M${sx} ${st[k]}H${bx}V${py}H${ex}`;
+  tr+=`<path d="${d}" fill="none" stroke="${f}" stroke-width="2" stroke-linejoin="round"/>`;
+  for(let j=0;j<2;j++){const du=(2.2+rnd()*1.6).toFixed(2);pl+=`<circle r="2.4" fill="${(k+j)%2?c2:c1}"><animateMotion path="${d}" dur="${du}s" begin="-${(rnd()*du).toFixed(2)}s" repeatCount="indefinite"/></circle>`}}));
+ return `${tr}${pl}<g transform="translate(${cx},26)"><rect x="-34" y="-25" width="68" height="50" rx="12" fill="${c2}" opacity=".18">${AN('opacity','.3;.05;.3',2.4)}</rect>
+ <rect x="-26" y="-20" width="52" height="40" rx="7" style="fill:var(--head)" stroke="${w}" stroke-width="1.6"/>
+ ${[-14,-5,4,13].map(x=>`<line x1="${x}" y1="-24" x2="${x}" y2="-20" stroke="${w}" stroke-width="2"/><line x1="${x}" y1="20" x2="${x}" y2="24" stroke="${w}" stroke-width="2"/>`).join('')}
+ <text y="5" text-anchor="middle" font-size="17" font-weight="800" font-family="Space Grotesk,Inter,sans-serif" fill="#fff">IA</text>
+ <rect x="-16" y="10" width="32" height="3" rx="1.5" fill="${f}"/><rect x="-16" y="10" height="3" rx="1.5" fill="${c1}" width="0">${AN('width','0;32;32;0',3,'keyTimes="0;.8;.95;1"')}</rect></g>`}
+
+// ---- pixel-art header scenes (pixel skin): 3px grid, stepped (discrete) animation
+const PX=3,PK={i:'#f3e6c8',b:'#8cc4f0',o:'#f08a2c',r:'#c9472f',m:'#34507e',K:'#0b1530',g:'#5fd068',w:'#ffffff'},q=v=>Math.round(v/PX)*PX;
+const spr=(rows,p,x=0,y=0)=>{let o='';rows.forEach((r,j)=>{for(let i=0;i<r.length;){const ch=r[i];if(!p[ch]){i++;continue}let k=i;while(r[k]===ch)k++;o+=`<rect x="${i*PX}" y="${j*PX}" width="${(k-i)*PX}" height="${PX}" fill="${p[ch]}"/>`;i=k}});return `<g transform="translate(${x},${y})">${o}</g>`};
+const DS=(at,vals,dur,ex='')=>`<animate attributeName="${at}" values="${vals}" dur="${dur}s" calcMode="discrete" repeatCount="indefinite" ${ex}/>`;
+const SM=(pts,dur,ex='')=>`<animateTransform attributeName="transform" type="translate" values="${pts.join(';')}" dur="${dur}s" calcMode="discrete" repeatCount="indefinite" ${ex}/>`;
+const FR=(list,dur,ex='')=>list.map((sp,i)=>`<g opacity="${i?0:1}">${DS('opacity',list.map((_,k)=>k===i?1:0).join(';'),dur,ex)}${sp}</g>`).join('');
+const BLK=(a,b,dur,kt,ex='')=>`<g>${DS('opacity','1;0;1',dur,`keyTimes="0;${kt[0]};${kt[1]}" ${ex}`)}${a}</g><g opacity="0">${DS('opacity','0;1;0',dur,`keyTimes="0;${kt[0]};${kt[1]}" ${ex}`)}${b}</g>`;
+const scrl=(dx,dur,ex='')=>{const n=Math.abs(dx)/PX,v=[];for(let i=0;i<n;i++)v.push(`${Math.sign(dx)*i*PX} 0`);return SM(v,dur,ex)};
+const pstars=(W,n)=>{let s='';for(let i=0;i<n;i++){const x=q(rnd()*W),y=q(rnd()*45),d=(1.5+rnd()*2.5).toFixed(2);s+=`<rect x="${x}" y="${y}" width="${PX}" height="${PX}" fill="${i%4?PK.i:PK.b}">${DS('opacity','.7;.15;.7;0',d,`begin="-${(rnd()*3).toFixed(2)}s"`)}</rect>`}return s};
+const ptyper=(segs,hold,dur,lh,h)=>{let f=0;const st=segs.map(sg=>{const a=f;f+=sg[2];return a}),N=f+hold+4;let o='';const cv=[];
+ segs.forEach((sg,i)=>{const v=[];for(let t=0;t<N;t++)v.push(t>=N-4?0:Math.max(0,Math.min(sg[2],t-st[i]))*PX);o+=`<rect x="${sg[1]*PX}" y="${sg[0]*lh}" height="${h}" width="0" fill="${sg[3]}">${DS('width',v.join(';'),dur)}</rect>`});
+ for(let t=0;t<N;t++){let i=segs.findIndex((sg,k)=>t<st[k]+sg[2]);if(i<0)i=segs.length-1;let w2=Math.max(0,Math.min(segs[i][2],t-st[i]));if(t>=N-4){i=0;w2=0}cv.push(`${(segs[i][1]+w2)*PX} ${segs[i][0]*lh}`)}
+ return o+`<rect width="${PX}" height="${h}" fill="${PK.i}">${SM(cv,dur)}</rect>`};
+function pscn(id,W,c){sd=11;const P={...PK,c},cx=q(W/2),Wq=q(W)+PX*2;let o=pstars(W,Math.ceil(W/34));
+ if(id==='base'){P.c=PK.o;const L=(a,b)=>['...i.i.i.i.i...','..ccccccccccc..','iccccccccccccci','.ccKKKKKKKKKcc.','iccKLLLKKLKKcci','.ccKKLKKLKLKcc.','iccKKLKKLLLKcci','.ccKKLKKLKLKcc.','iccKLLLKLKLKcci','.ccKKKKKKKKKcc.','..ccccccccccc..','...i.i.i.i.i...'];
+  const x0=cx-21,y0=9,pins=[2,4,6,8],sy=[3,12,36,45],bd=[9,21,21,9];let tr='',bt='';
+  for(const sg of [-1,1])pins.forEach((r,k)=>{const py=y0+r*PX,mx=x=>sg<0?x:2*cx-x,pts=[[mx(-PX),sy[k]],[mx(x0-bd[k]),sy[k]],[mx(x0-bd[k]),py],[mx(x0),py]],v=[];
+   for(let a=0;a<3;a++){const [xa,ya]=pts[a],[xb,yb]=pts[a+1];tr+=`<rect x="${Math.min(xa,xb)}" y="${Math.min(ya,yb)}" width="${Math.abs(xb-xa)+PX}" height="${Math.abs(yb-ya)+PX}" fill="${PK.m}"/>`;
+    const n=Math.max(1,Math.round(Math.max(Math.abs(xb-xa),Math.abs(yb-ya))/(2*PX)));for(let t=0;t<n;t++)v.push(`${q(xa+(xb-xa)*t/n)} ${q(ya+(yb-ya)*t/n)}`)}
+   for(let j=0;j<2;j++){const du=(v.length*.06).toFixed(2);bt+=`<rect width="${PX}" height="${PX}" fill="${(k+j)%2?PK.o:PK.b}">${SM(v,du,`begin="-${(j*du/2+rnd()).toFixed(2)}s"`)}</rect>`}});
+  const ch=L();o+=tr+bt+`<rect x="${x0-6}" y="${y0-6}" width="57" height="48" fill="${PK.o}" opacity="0">${DS('opacity','.25;0;0;0',1.2)}</rect>`+FR([spr(ch,{...P,L:PK.i},x0,y0),spr(ch,{...P,L:PK.b},x0,y0)],1.2)}
+ else if(id==='spc'){const sp=111,n=Math.ceil(W/sp)+1;let r='';
+  for(let i=0;i<n;i++){const x=i*sp+21;r+=`<rect x="${x}" y="3" width="39" height="39" fill="${PK.m}"/><rect x="${x+18}" y="42" width="3" height="6" fill="${PK.m}"/>`;
+   for(let k=0;k<3;k++){const y=6+k*12;r+=`<rect x="${x+3}" y="${y}" width="33" height="9" fill="${PK.K}"/><rect x="${x+6}" y="${y+3}" width="15" height="3" fill="${PK.m}"/>`;
+    for(let j=0;j<2;j++)r+=`<rect x="${x+24+j*6}" y="${y+3}" width="3" height="3" fill="${j?c:PK.g}">${DS('opacity','1;.2;1;1',(.6+rnd()*1.4).toFixed(2),`begin="-${(rnd()*2).toFixed(2)}s"`)}</rect>`}}
+  let pk='';for(let k=0;k<6;k++)pk+=`<rect x="-9" y="48" width="6" height="3" fill="${k%2?PK.i:c}">${scrl(Wq+18,4,`begin="-${(k*4/6).toFixed(2)}s"`)}</rect>`;
+  o+=`<rect y="48" width="${W}" height="3" fill="${PK.m}"/>${r}${pk}`}
+ else if(id==='ann'){const sp=72,off=q(((cx-12)%sp)-sp),n=Math.ceil(W/sp)+3,box=['iiiiiiii','i......i','i.o....i','i....b.i','i...bbbi','ibbbbbbi','iiiiiiii'],tag=['ccccc.','ciiccc','ccccc.'];let bx='',tg='',belt='';
+  for(let i=0;i<n;i++){const x=off+i*sp;bx+=spr(box,P,x,21);tg+=spr(tag,P,x+12,12)}for(let x=off;x<off+n*sp;x+=12)belt+=`<rect x="${x}" y="42" width="6" height="3" fill="${PK.m}"/>`;
+  const mv=scrl(-sp,2.4),stp=[];for(let t=0;t<24;t++)stp.push(t<2||t>22?'0 3':'0 -6');
+  o+=`<rect y="45" width="${W}" height="3" fill="${PK.m}"/><g>${mv}${belt}${bx}</g><clipPath id="scL"><rect width="${cx}" height="52"/></clipPath><g clip-path="url(#scL)"><g>${mv}${tg}</g></g>
+  <g transform="translate(${cx-9},3)"><g>${SM(stp,2.4)}${spr(['..ii..','..ii..','..ii..','cccccc','cccccc'],P)}</g></g>`}
+ else if(id==='dev'){const gl=[['.mm','.m.','m..','.m.','.mm'],['mm.','.m.','..m','.m.','mm.'],['..m','.m.','m..','.m.','..m'],['m..','.m.','..m','.m.','m..'],['..m','..m','.m.','m..','m..']];let t='';
+  for(let x=0;x<W+240;x+=30+q(rnd()*21))t+=spr(gl[Math.floor(rnd()*5)],P,x,q(rnd()*33));
+  const ex=cx-42;o+=`<g>${scrl(-240,10)}${t}</g><rect x="${ex}" y="3" width="84" height="36" fill="${PK.m}"/><rect x="${ex+3}" y="6" width="78" height="30" fill="${PK.K}"/><rect x="${cx-9}" y="39" width="18" height="3" fill="${PK.m}"/><rect x="${cx-18}" y="42" width="36" height="3" fill="${PK.m}"/>
+  <g transform="translate(${ex+9},12)">${ptyper([[0,0,5,c],[0,6,9,PK.i],[1,2,7,PK.g],[1,10,6,PK.i],[2,2,11,PK.i],[2,14,5,PK.o],[3,0,3,c]],12,6.4,6,3)}</g>`}
+ else if(id==='ds'){const n=Math.ceil(W/12);let b='',g='';const cols=[c,PK.b,c,PK.o];
+  for(let i=0;i<n;i++){const hs=[0,0,0,0].map(()=>q(6+rnd()*27)),d=(2.4+(i%5)*.4).toFixed(1);b+=`<rect x="${i*12}" width="9" fill="${cols[i%4]}" opacity=".55" y="${45-hs[0]}" height="${hs[0]}">${DS('height',hs.join(';'),d)}${DS('y',hs.map(h=>45-h).join(';'),d)}</rect>`}
+  const m=Math.ceil(W/15);for(let k=0;k<m;k++){const a=(k/m*.7).toFixed(3);g+=`<rect x="${k*15}" y="${q(36-k/m*30+(k%3?0:6))}" width="6" height="6" fill="${PK.i}" opacity="0">${DS('opacity','0;1;0',5,`keyTimes="0;${a};.92"`)}</rect>`}
+  o+=`<rect y="45" width="${W}" height="3" fill="${PK.m}"/>${b}${g}`}
+ else if(id==='llm'){let t='';for(let x=0;x<W+210;){const wd=q(12+rnd()*36);t+=`<rect x="${x}" y="45" width="${wd}" height="3" fill="${PK.m}"/>`;x+=wd+9}
+  const ux=cx-150,mx2=cx-60;o+=`<g>${scrl(-210,8)}${t}</g><rect x="${ux}" y="6" width="72" height="24" fill="${PK.i}"/><rect x="${ux+3}" y="9" width="66" height="18" fill="${PK.K}"/><rect x="${ux+9}" y="15" width="39" height="6" fill="${PK.i}"/><rect x="${ux+9}" y="30" width="6" height="3" fill="${PK.i}"/><rect x="${ux+6}" y="33" width="3" height="3" fill="${PK.i}"/>
+  <rect x="${mx2}" y="3" width="192" height="30" fill="${c}"/><rect x="${mx2+168}" y="33" width="9" height="3" fill="${c}"/><rect x="${mx2+174}" y="36" width="3" height="3" fill="${c}"/><g transform="translate(${mx2+12},15)">${ptyper([[0,0,11,PK.i],[0,12,7,PK.i],[0,20,13,PK.i],[0,34,6,PK.i],[0,41,9,PK.i]],10,4.8,0,6)}</g>`}
+ else if(id==='ast'){const face=['......cc......','......ii......','..iiiiiiiiii..','.iKKKKKKKKKKi.','oiKKKKKKKKKKio','oiKKKKKKKKKKio','.iKKKKKKKKKKi.','.iKKKKKKKKKKi.','.iKKKKKKKKKKi.','..iiiiiiiiii..'],fx=cx-21,fy=9,e=(r)=>spr(r,P,fx,fy);
+  const eo=['','','','','...bb....bb...','...bb....bb...'],ec=['','','','','','...bb....bb...'],mA=['','','','','','','','.....bbbb.....'],mB=['','','','','','','','....bbbbbb....','.....bbbb.....'];
+  const bl=cx-123,br=cx+42;let dots='';for(let k=0;k<3;k++)dots+=`<rect x="${bl+12+k*12}" y="18" width="6" height="6" fill="${PK.K}">${DS('opacity','.25;.25;.25;.25',1.2)}${DS('fill',[0,1,2].map(j=>j===k?PK.o:PK.K).join(';'),1.2)}</rect>`;
+  let ln2='';[[0,24],[1,15],[2,21]].forEach(([r,wd],k)=>{ln2+=`<rect x="${br+9}" y="${12+r*6}" width="${wd*PX}" height="3" fill="${PK.K}" opacity="0">${DS('opacity','0;1;0',3,`keyTimes="0;${(.15+k*.2).toFixed(2)};.92"`)}</rect>`});
+  o+=`<rect x="${bl}" y="9" width="60" height="24" fill="${PK.i}"/><rect x="${bl+57}" y="33" width="3" height="3" fill="${PK.i}"/>${dots}<rect x="${br}" y="6" width="84" height="30" fill="${c}"/><rect x="${br}" y="36" width="3" height="3" fill="${c}"/>${ln2}${e(face)}${BLK(e(eo),e(ec),3.2,['.9','.96'])}${FR([e(mA),e(mB),e(mA),e(mB),e(mA),e(mA)],1.8)}`}
+ else if(id==='agt'){const sp=150,off=q(((cx-60)%sp)-sp),n=Math.ceil(W/sp)+3;let ok='',todo='';
+  for(let i=0;i<n;i++){const x=off+i*sp;ok+=spr(['......g','.....g.','g...g..','.g.g...','..g....'],P,x,30);todo+=spr(['mmmmm','m...m','m...m','m...m','mmmmm'],P,x+3,30)}
+  let dash='';for(let x=0;x<W+24;x+=12)dash+=`<rect x="${x}" y="48" width="6" height="3" fill="${PK.m}"/>`;
+  const hd=['....c....','....i....','.iiiiiii.','.ibbibbi.','.iiiiiii.','.iKKKKKi.','.iiiiiii.','..ccccc..','.ccccccc.','.cciiicc.','.ccccccc.'],lA=['..i...i..','..i...i..','.ii...ii.'],lB=['...i.i...','...i.i...','..ii.ii..'],rx=cx-12;
+  const mv=scrl(-sp,4.8);o+=`<g>${scrl(-12,.5)}${dash}</g><clipPath id="scL"><rect width="${cx-6}" height="52"/></clipPath><clipPath id="scR"><rect x="${cx-6}" width="${W}" height="52"/></clipPath><g clip-path="url(#scL)"><g>${mv}${ok}</g></g><g clip-path="url(#scR)"><g>${mv}${todo}</g></g>
+  <g transform="translate(${rx},6)"><g>${SM(['0 0','0 -3'],.5)}${spr(hd,P)}</g>${FR([spr(lA,P,0,33),spr(lB,P,0,33)],.5)}</g>`}
+ else if(id==='mm'){let t='',x=0,k=0;const ic=[['mmmmmmmm','m......m','m.m....m','m...m..m','m..mmm.m','mmmmmmmm'],['..m.....','..m..m..','m.m..m.m','m.mm.m.m','m.mm.m.m','..m..m..'],['mmmmmmmm','........','mmmmmm..','........','mmmmmmm.','........']];
+  while(x<W+240){t+=spr(ic[k%3],P,x,15);x+=81;k++}
+  const al=['.......iiiiiiii.......','....iiiiiiiiiiiiii....','..iiiiiiiiiiiiiiiiii..','.iiiiiiiiiiiiiiiiiiii.','iiiiiiiiiiiiiiiiiiiiii','.iiiiiiiiiiiiiiiiiiii.','..iiiiiiiiiiiiiiiiii..','....iiiiiiiiiiiiii....','.......iiiiiiii.......'],ex=cx-33,ey=12;
+  const iris=`<g>${SM(['-9 0','-9 0','0 0','9 0','9 0','0 0'],4)}${spr(['.cccc.','ccKKwc','cKKKKc','ccKKcc','.cccc.'],P,ex+24,ey+6)}</g>`;
+  const sv=[];for(let xx=0;xx<W;xx+=PX*2)sv.push(`${xx} 0`);
+  o+=`<g>${scrl(-243,9)}${t}</g><rect y="3" width="3" height="45" fill="${c}" opacity=".7">${SM(sv,4.5)}</rect>${BLK(spr(al,P,ex,ey)+iris,spr(['','','','','iiiiiiiiiiiiiiiiiiiiii'],P,ex,ey),4,['.9','.95'])}`}
+ else if(id==='frt'){const sp=57,ys=[9,24,39],n=Math.ceil(W/sp)+1;let e='',pk='',nd='';
+  for(let i=0;i<n;i++){const x=i*sp+15;
+   if(i<n-1)for(const a of ys)for(const b of ys)e+=`<line x1="${x}" y1="${a}" x2="${x+sp}" y2="${b}" stroke="${PK.m}" stroke-width="2"/>`;
+   if(i<n-1)for(let k=0;k<2;k++){const a=ys[Math.floor(rnd()*3)],b=ys[Math.floor(rnd()*3)],v=[];for(let t=0;t<8;t++)v.push(`${q(x+sp*t/8)-1} ${q(a+(b-a)*t/8)-1}`);
+    pk+=`<rect width="${PX}" height="${PX}" fill="${k?PK.i:PK.o}">${SM(v,(0.8+rnd()*.8).toFixed(2),`begin="-${(rnd()*2).toFixed(2)}s"`)}</rect>`}
+   for(const y of ys)nd+=`<rect x="${x-4}" y="${y-4}" width="9" height="9" fill="${c}">${DS('fill',`${c};${c};${PK.i};${c}`,(1.2+rnd()*2).toFixed(2),`begin="-${(rnd()*2).toFixed(2)}s"`)}</rect>`}
+  o+=e+pk+nd}
+ else if(id==='dfk'){const fc=['....iiiii....','..ii.....ii..','.i.........i.','.i.........i.','i...i...i...i','i...i...i...i','i...........i','i..i.....i..i','.i..iiiii..i.','.i.........i.','..ii.....ii..','....iiiii....'];
+  const gfc=fc.map((r,j)=>j%4===1?r.slice(2)+'..':j%4===3?'.'+r.slice(0,-1):r),mk=['.mmm.','m.m.m','m...m','.mmm.'];let t='';for(let x=0;x<W+201;x+=39)t+=spr(mk,P,x,q(6+rnd()*30));
+  const fx=cx-19,fy=8;let gl='';for(let k=0;k<5;k++){const y=q(6+k*8),wd=q(30+rnd()*24),v=[0,q(rnd()*12)-6,-9,6].map(d=>`${d} 0`);gl+=`<rect x="${cx-wd/2}" y="${y}" width="${wd}" height="3" fill="${k%2?c:PK.b}">${SM(v,(.3+rnd()*.4).toFixed(2))}${DS('opacity','.9;0;0;0;.9;0',2.4,`begin="-${(rnd()*2).toFixed(2)}s"`)}</rect>`}
+  o+=`<g>${scrl(-201,12)}${t}</g><rect x="${fx}" y="${fy}" width="39" height="36" fill="${PK.K}"/>${BLK(spr(fc,P,fx,fy),spr(gfc,{...P,i:c},fx,fy)+spr(gfc,{...P,i:PK.b},fx+3,fy),4,['.45','.52'])}${gl}`}
+ else if(id==='srv'){let cams='',ppl='';const m=Math.ceil(W/111)+1,pA=['.ii.','.ii.','iiii','.ii.','.ii.','i..i'],pB=['.ii.','.ii.','iiii','.ii.','.ii.','.ii.'];
+  for(let i=0;i<m;i++){const x=i*111+30,d=(3.5+rnd()*2).toFixed(2);cams+=`<g transform="translate(${x},6)"><g><animateTransform attributeName="transform" type="rotate" values="-24;-24;-6;14;14;-6" dur="${d}s" calcMode="discrete" begin="-${(rnd()*3).toFixed(2)}s" repeatCount="indefinite"/>
+   <polygon points="12,3 45,42 3,45" fill="${c}" opacity=".3"/><rect x="-6" y="-3" width="21" height="9" fill="${PK.i}"/><rect x="12" y="0" width="3" height="3" fill="${PK.r}">${DS('opacity','1;0',1)}</rect></g><rect x="-3" y="-6" width="6" height="3" fill="${PK.m}"/></g>`}
+  for(let k=0;k<6;k++){const d=(9+rnd()*7).toFixed(2);ppl+=`<g>${scrl(Wq+48,d,`begin="-${(rnd()*d).toFixed(2)}s"`)}${FR([spr(pA,P,-24,30),spr(pB,P,-24,30)],.5)}</g>`}
+  o+=`<rect y="48" width="${W}" height="3" fill="${PK.m}"/>${ppl}${cams}`}
+ else if(id==='job'){const sp=63,off=q(((cx-9)%sp)-sp),n=Math.ceil(W/sp)+3,hu=['..ii..','.iiii.','.iiii.','..ii..','.iiii.','iiiiii','i.ii.i','i.ii.i','..ii..','.i..i.','.i..i.','.i..i.'],rb=['..c...','..c...','cccccc','cbccbc','cccccc','.iiii.','cccccc','c.cc.c','c.cc.c','..cc..','.c..c.','.c..c.'];let h='',r='';
+  for(let i=0;i<n;i++){const x=off+i*sp;h+=spr(hu,P,x,9);r+=spr(rb,P,x,9)}const mv=scrl(-sp,2.7);
+  o+=`<rect y="45" width="${W}" height="3" fill="${PK.m}"/><clipPath id="scL"><rect width="${cx}" height="52"/></clipPath><clipPath id="scR"><rect x="${cx}" width="${W}" height="52"/></clipPath><g clip-path="url(#scR)"><g>${mv}${h}</g></g><g clip-path="url(#scL)"><g>${mv}${r}</g></g>
+  <rect x="${cx-9}" y="3" width="18" height="42" fill="${c}" opacity=".18"/><rect x="${cx-1}" y="3" width="3" height="42" fill="${c}">${DS('opacity','1;.3',.6)}</rect>`}
+ else if(id==='drn'){const dA=['iii.....iii','.i..ccc..i.','.iccccccci.','...ccrcc...','...c...c...'],dB=['.i.......i.','.i..ccc..i.','.iccccccci.','...ccrcc...','...c...c...'];let d='';const n=Math.max(6,Math.ceil(W/70));
+  for(let i=0;i<n;i++){const y=q(3+rnd()*30),du=(5+rnd()*5).toFixed(2);d+=`<g transform="translate(-36,${y})"><g>${scrl(Wq+72,du,`begin="-${(rnd()*du).toFixed(2)}s"`)}<g>${SM(['0 0','0 -3'],(.5+rnd()*.4).toFixed(2))}${FR([spr(dA,P),spr(dB,P)],.16)}</g></g></g>`}
+  let dash='';for(let x=0;x<W;x+=15)dash+=`<rect x="${x}" y="48" width="3" height="3" fill="${PK.m}"/>`;o+=dash+d}
+ else if(id==='asi'){const core=['.....c.....','....cic....','...ciiic...','..ciiKiic..','.ciiKKKiic.','ciiKKKKKiic','.ciiKKKiic.','..ciiKiic..','...ciiic...','....cic....','.....c.....'],ox=cx-15,oy=9;let rg='';
+  for(let k=0;k<4;k++){const sz=[],hs=[],xs=[],ys=[],op=[];for(let t=0;t<16;t++){const s=q(36+t*(W/16)),hh=Math.min(s,48);sz.push(s);hs.push(hh);xs.push(cx+1-s/2);ys.push(q(27-hh/2));op.push(t<10?1:t<14?.5:0)}
+   rg+=`<rect fill="none" stroke="${c}" stroke-width="3" x="${xs[0]}" y="${ys[0]}" width="${sz[0]}" height="${hs[0]}">${['x','y','width','height'].map((a,j)=>DS(a,[xs,ys,sz,hs][j].join(';'),4,`begin="-${k}s"`)).join('')}${DS('opacity',op.join(';'),4,`begin="-${k}s"`)}</rect>`}
+  const orb=[];for(let t=0;t<12;t++){const a=t/12*Math.PI*2;orb.push(`${q(cx+Math.cos(a)*30)} ${q(27+Math.sin(a)*21)}`)}
+  o+=`${rg}<rect x="${ox-6}" y="${oy-6}" width="45" height="45" fill="${PK.K}"/>${FR([spr(core,P,ox,oy),spr(core,{...P,K:PK.o},ox,oy)],1)}<rect width="${PX*2}" height="${PX*2}" fill="${PK.i}">${SM(orb,2.4)}</rect><rect width="${PX*2}" height="${PX*2}" fill="${c}">${SM(orb,2.4,'begin="-1.2s"')}</rect>`}
+ return o}
 let sceneKey='';
-function renderScene(){const id=S.ms&&ln(S.ms)&&S.lv[S.ms]?S.ms:null,W=Math.round($('.top').clientWidth),c=id?ln(id).col:'',key=`${id}|${W}|${c}`;
- if(key===sceneKey)return;sceneKey=key;const el=$('#scene');$('#sigSvg').style.display=id?'none':'';el.hidden=!id;
- el.innerHTML=id?`<svg width="${W}" height="${SH}" viewBox="0 0 ${W} ${SH}" aria-hidden="true">${scn(id,W,c)}</svg>`:'';
- if(id&&matchMedia('(prefers-reduced-motion: reduce)').matches)el.firstChild.pauseAnimations()}
+function renderScene(){const px=document.documentElement.dataset.skin==='pixel',id=S.ms&&ln(S.ms)&&S.lv[S.ms]?S.ms:'base',W=Math.round($('.top').clientWidth),c=id==='base'?'':ln(id).col,key=`${id}|${W}|${c}|${px}`;
+ if(key===sceneKey)return;sceneKey=key;const el=$('#scene');$('#sigSvg').style.display='none';el.hidden=false;sd=7;
+ el.innerHTML=`<svg width="${W}" height="${SH}" viewBox="0 0 ${W} ${SH}" aria-hidden="true"${px?' shape-rendering="crispEdges"':''}>${px?pscn(id,W,c):id==='base'?bscn(W):scn(id,W,c)}</svg>`;
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)el.firstChild.pauseAnimations()}
 let rsT;addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(renderScene,150)});
 
 
@@ -983,7 +1085,7 @@ function msg(title,body,btns){$('#msgT').textContent=title;$('#msgB').textConten
 const openSpec=()=>{specAsked=true;$('#mSpec').classList.add('on')};
 function markSkin(){const k=document.documentElement.dataset.skin||'clean';document.querySelectorAll('.skin').forEach(b=>b.classList.toggle('on',b.dataset.id===k))}
 function setSkin(k){k=['neon','pixel'].includes(k)?k:'clean';document.documentElement.dataset.skin=k;try{localStorage.setItem('idle-ia-skin',k)}catch(e){}
- document.querySelector('meta[name=theme-color]').content=k==='neon'?'#0b1426':k==='pixel'?'#142240':'#06222e';markSkin()}
+ document.querySelector('meta[name=theme-color]').content=k==='neon'?'#0b1426':k==='pixel'?'#142240':'#06222e';markSkin();if(typeof renderScene==='function'&&$('.top'))renderScene()}
 function sndLabel(){const mb=$('#musBtn');if(mb)mb.textContent=musOn?'Musique : activée':'Musique : coupée';const t=$('#tsBtn');if(t)t.textContent=`Mode test : vitesse ×${TS}`;const b=$('#sndBtn');if(b)b.textContent=sndOn?'Sons : activés':'Sons : coupés'}
 function closeAll(){document.querySelectorAll('.mask').forEach(m=>m.classList.remove('on'))}
 
