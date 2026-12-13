@@ -625,7 +625,7 @@ const DIL={
    ['Protéger vos utilisateurs',()=>{fxAdd('d4','Confiance des utilisateurs','mul',3,60,'#5f7d95');return 'Gains ×3 pendant 60 s'}]]]};
 function dilemma(id){const d=DIL[id];msg(d[0],d[1],d[2].map(([t,f],i)=>({t,cls:i?'':'ghost',fn:()=>{const r=f();sfx('lvl');toast(`${t} : ${r}`);update(true)}})))}
 const KEY='idle-ia-v1';
-const BUILD='2026-12-13.091342';
+const BUILD='2026-12-13.092006';
 const fresh=()=>({v:1,money:0,total:0,life:0,rep:0,pres:0,lv:{ann:1,dev:0,ds:0,spc:0,llm:0,ast:0,agt:0,mm:0,frt:0,dfk:0,srv:0,job:0,drn:0,asi:0},p:{},run:{},up:[],spec:null,dir:false,gardes:0,t0:Date.now(),last:Date.now(),qty:'1',tab:'soins',spent:0,pu:[],stab:'up',ach:[],r0:Date.now(),sing:0,day:null,best:0,dbl:'',mg:[],rd:[],rs:null,parts:0,fus:0,hist:[],runs:[]});
 let S=fresh();
 let FX=[],pend=null,nextEv=40,specAsked=false;
@@ -900,15 +900,20 @@ function renderCity(force){const sk=$('#sky');if(!sk||!PXS)return;const g=sk.que
 function skyInit(){const sk=$('#sky');if(!sk||sk.dataset.on)return;sk.dataset.on=1;sk.innerHTML=`<div class="moon">${SKY.moon()}</div><div class="ground"></div>`;renderCity(true);setInterval(()=>renderCity(),2000);addEventListener('resize',()=>renderCity());setTimeout(skyGo,4000)}
 function skyGo(){const sk=$('#sky');const zz=document.documentElement.classList.contains('sleeping');setTimeout(skyGo,zz?2500+Math.random()*3500:6000+Math.random()*9000);
  if(!PXS||document.hidden||sk.childElementCount>(document.documentElement.classList.contains('sleeping')?6:4)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- const W=innerWidth,H=innerHeight,ks=['r','r','s','s','s','k'];if(S.dir)ks.push('c','c','c');if(S.agi)ks.push('u','u','u');const t=ks[Math.floor(Math.random()*ks.length)],d=document.createElement('div');d.className='sp';
+ const W=innerWidth,H=innerHeight,ks=['r','r','s','s','s','k'];if(S.dir)ks.push('c');if(S.agi)ks.push('u','u','u');const t=ks[Math.floor(Math.random()*ks.length)],d=document.createElement('div');d.className='sp';
  let kf,dur,ease='linear';
  if(t==='r'){const x=Math.random()*(W-30);d.innerHTML=SKY.rocket();const gb=document.documentElement.classList.contains('sleeping')?0:($('.tabs')?.getBoundingClientRect().height||0);kf=[{transform:`translate(${x}px,${H-gb-40}px)`},{transform:`translate(${x+Math.random()*60-30}px,-80px)`}];dur=8000;ease='cubic-bezier(.5,0,1,.7)'}
  else if(t==='s'||t==='k'){const sh=t==='s',rtl=Math.random()<.5,an=(sh?20+Math.random()*25:6+Math.random()*12)*Math.PI/180,a=rtl?Math.PI-an:an,L=sh?W*.6+200:W+400,x0=rtl?W*(.4+Math.random()*.7):W*(-.1+Math.random()*.6)-(sh?0:250),y0=H*(sh?.03+Math.random()*.35:.05+Math.random()*.25),deg=a*180/Math.PI;
   d.innerHTML=sh?SKY.star():SKY.comet();d.style.transformOrigin='0 0';kf=[{transform:`translate(${x0}px,${y0}px) rotate(${deg}deg)`,opacity:sh?1:0},{opacity:1,offset:sh?.7:.12},{opacity:1,offset:sh?.7:.85},{transform:`translate(${x0+Math.cos(a)*L}px,${y0+Math.sin(a)*L}px) rotate(${deg}deg)`,opacity:0}];dur=sh?900+Math.random()*500:16000;ease=sh?'ease-in':'linear'}
  else if(t==='c'){const rtl=Math.random()<.5,y=H*(.12+Math.random()*.55);d.innerHTML=`<div style="transform:scaleX(${rtl?-1:1})">${SKY.car()}</div>`;kf=[{transform:`translate(${rtl?W+20:-110}px,${y}px)`},{transform:`translate(${rtl?-110:W+20}px,${y-50}px)`}];dur=9000+Math.random()*4000}
- else{const y=H*(.08+Math.random()*.35),mx=W*(.2+Math.random()*.5),fromL=Math.random()<.5;d.innerHTML=SKY.ufo();
-  kf=[{transform:`translate(${fromL?-70:W+10}px,${y-60}px)`,offset:0},{transform:`translate(${mx}px,${y}px)`,offset:.3},{transform:`translate(${mx+14}px,${y+6}px)`,offset:.5},{transform:`translate(${mx-10}px,${y}px)`,offset:.72},{transform:`translate(${fromL?W+10:-70}px,${y-140}px)`,offset:1}];dur=11000;
-  setTimeout(()=>{const b=d.querySelector('.beam');if(b)b.animate([{opacity:0,offset:0},{opacity:0,offset:.32},{opacity:1,offset:.36},{opacity:.6,offset:.5},{opacity:1,offset:.6},{opacity:0,offset:.7},{opacity:0,offset:1}],{duration:dur})})}
+ else{// abduction: hover above the road, beam down, lift a cow / car / person, leave
+  const gb=document.documentElement.classList.contains('sleeping')?0:($('.tabs')?.getBoundingClientRect().height||0),gy=H-gb-12,y=gy-102,mx=W*(.15+Math.random()*.6),fromL=Math.random()<.5;d.innerHTML=SKY.ufo();
+  kf=[{transform:`translate(${fromL?-70:W+10}px,${y-160}px)`,offset:0},{transform:`translate(${mx}px,${y}px)`,offset:.25},{transform:`translate(${mx+4}px,${y+3}px)`,offset:.5},{transform:`translate(${mx}px,${y}px)`,offset:.74},{transform:`translate(${fromL?W+10:-70}px,${y-220}px)`,offset:1}];dur=12000;
+  const vic=[['........k.','.wwkkwwwww','kwwwwkkwwp','.wkkwwwww.','.w.w..w.w.'],['.ii.','.ii.','iiii','.ii.','.ii.','i..i'],['..bb..','rrrrrr','.K..K.']][Math.floor(Math.random()*3)],
+   vp={w:'#f3e6c8',k:'#2a2f3a',p:'#f2a0b4',i:'#f3e6c8',b:'#8cc4f0',r:'#d8262f',K:'#0b1530'},vw=vic[0].length*3*1.3,vh=vic.length*3*1.3,v=document.createElement('div');v.className='sp';
+  v.innerHTML=svgW(vic[0].length*3,vic.length*3,spr(vic,vp),1.3);const vx=mx+29-vw/2;sk.appendChild(v);
+  v.animate([{transform:`translate(${vx}px,${gy-vh}px)`,opacity:1,offset:0},{transform:`translate(${vx}px,${gy-vh}px)`,offset:.38},{transform:`translate(${vx+2}px,${gy-vh-8}px) rotate(-8deg)`,offset:.45},{transform:`translate(${vx+4}px,${y+45}px) rotate(10deg) scale(.6)`,opacity:1,offset:.64},{transform:`translate(${vx+4}px,${y+30}px) scale(.3)`,opacity:0,offset:.68},{opacity:0,offset:1}],{duration:dur}).onfinish=()=>v.remove();
+  setTimeout(()=>{const b=d.querySelector('.beam');if(b)b.animate([{opacity:0,offset:0},{opacity:0,offset:.3},{opacity:1,offset:.34},{opacity:.6,offset:.5},{opacity:1,offset:.6},{opacity:0,offset:.72},{opacity:0,offset:1}],{duration:dur})})}
  (t==='r'?sk.insertBefore(d,sk.querySelector('.ground')):sk.appendChild(d));d.animate(kf,{duration:dur,easing:ease}).onfinish=()=>d.remove()}
 
 // ---- auto sleep screen after 30 s without input: total, income per minute, upgrade available
