@@ -39,7 +39,7 @@ button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
 .top{background:var(--head);color:#fff;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));position:relative;overflow:hidden}
 .top-in{max-width:1240px;margin:0 auto}
 .thd{display:flex;align-items:flex-start;gap:8px}
-.thd:has(#repChip[hidden]){display:none}
+.thd:not(:has(.rank:not([hidden]))){display:none}
 .t1{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:1;min-width:0;padding-top:4px}
 .tb{display:flex;gap:6px;flex:none}
 .tb .rf{margin-left:0}
@@ -86,7 +86,9 @@ button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
 .setrow .spin .ic,.rf.spin .ic{animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .money{font:700 clamp(26px,7.5vw,52px)/1.05 "Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;margin-top:8px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rate{font-size:15px;color:#9fd3e6;margin-top:2px}
+.rate{font-size:15px;color:#9fd3e6;margin-top:2px;min-width:0}
+.rrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.repc{font-size:15px;font-weight:700;color:#f08a2c;white-space:nowrap;margin-top:2px}.repc[hidden]{display:none}
 .fx{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .fx:empty{display:none}
 .fx span{font-size:13px;font-weight:800;background:#fff;color:var(--c);padding:3px 10px;border-radius:999px;white-space:nowrap}
@@ -428,9 +430,9 @@ html:not([data-skin=pixel]) #sleep{align-content:center;padding-top:0}
   <header class="top">
     <div class="top-in">
       <div class="brand">Idle IA</div>
-      <div class="thd"><div class="t1"><span class="rank" id="rank" hidden>Équipe data</span><span class="rank" id="estab" hidden></span><span class="rank rep" id="repChip" hidden></span></div></div>
+      <div class="thd"><div class="t1"><span class="rank" id="rank" hidden>Équipe data</span><span class="rank" id="estab" hidden></span></div></div>
       <div class="mrow"><div class="money" id="money">0 €</div><button class="qbtn" data-act="qty" id="qbtn" aria-label="Changer la quantité d'achat"><small>Achat</small><b id="qlab">×1</b></button><button class="qbtn alt" data-act="view" id="vbtn" aria-label="Afficher les gains par tâche ou par minute"><small>Gains</small><b id="vlab">/tâche</b></button></div>
-      <div class="rate" id="rate">Touchez l'annotateur pour lancer sa tâche</div>
+      <div class="rrow"><div class="rate" id="rate">Touchez l'annotateur pour lancer sa tâche</div><span class="repc" id="repChip" hidden></span></div>
       <div class="fx" id="fx"></div>
     </div>
     <div class="scene" id="scene" hidden></div>
@@ -623,7 +625,7 @@ const DIL={
    ['Protéger vos utilisateurs',()=>{fxAdd('d4','Confiance des utilisateurs','mul',3,60,'#5f7d95');return 'Gains ×3 pendant 60 s'}]]]};
 function dilemma(id){const d=DIL[id];msg(d[0],d[1],d[2].map(([t,f],i)=>({t,cls:i?'':'ghost',fn:()=>{const r=f();sfx('lvl');toast(`${t} : ${r}`);update(true)}})))}
 const KEY='idle-ia-v1';
-const BUILD='2026-12-13.085014';
+const BUILD='2026-12-13.085547';
 const fresh=()=>({v:1,money:0,total:0,life:0,rep:0,pres:0,lv:{ann:1,dev:0,ds:0,spc:0,llm:0,ast:0,agt:0,mm:0,frt:0,dfk:0,srv:0,job:0,drn:0,asi:0},p:{},run:{},up:[],spec:null,dir:false,gardes:0,t0:Date.now(),last:Date.now(),qty:'1',tab:'soins',spent:0,pu:[],stab:'up',ach:[],r0:Date.now(),sing:0,day:null,best:0,dbl:'',mg:[],rd:[],rs:null,parts:0,fus:0,hist:[],runs:[]});
 let S=fresh();
 let FX=[],pend=null,nextEv=40,specAsked=false;
