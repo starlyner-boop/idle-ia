@@ -679,7 +679,7 @@ const DIL={
    ['Protéger vos utilisateurs',()=>{fxAdd('d4','Confiance des utilisateurs','mul',3,60,'#5f7d95');return 'Gains ×3 pendant 60 s'}]]]};
 function dilemma(id){const d=DIL[id];msg(d[0],d[1],d[2].map(([t,f],i)=>({t,cls:i?'':'ghost',fn:()=>{const r=f();sfx('lvl');toast(`${t} : ${r}`);update(true)}})))}
 const KEY='idle-ia-v1';
-const BUILD='2026-12-13.163824';
+const BUILD='2026-12-13.163927';
 const fresh=()=>({v:1,money:0,total:0,life:0,rep:0,pres:0,lv:{ann:1,dev:0,ds:0,spc:0,llm:0,ast:0,agt:0,mm:0,frt:0,dfk:0,srv:0,job:0,drn:0,asi:0},p:{},run:{},up:[],spec:null,dir:false,gardes:0,t0:Date.now(),last:Date.now(),qty:'1',tab:'soins',spent:0,pu:[],stab:'up',ach:[],r0:Date.now(),sing:0,day:null,best:0,dbl:'',mg:[],rd:[],rs:null,parts:0,fus:0,hist:[],runs:[],M:null});
 let S=fresh();
 let FX=[],pend=null,nextEv=40,specAsked=false;
@@ -954,7 +954,7 @@ function gDome(W,Hd,anim){const cx=W/2,rx=W*.62,ry=Hd-3,N=7,sn=v=>Math.round(v/3
  let o='';for(let k=0;k<N;k++){const A=R[k],B=R[k+1];let i=0,j=0;const tri=[];
   while(i<A.length-1||j<B.length-1){const ua=i<A.length-1?A[i+1][2]:9,ub=j<B.length-1?B[j+1][2]:9;if(ua<=ub){tri.push([A[i],A[i+1],B[j]]);i++}else{tri.push([A[i],B[j],B[j+1]]);j++}}
   for(const t of tri){const cxx=(t[0][0]+t[1][0]+t[2][0])/3,refl=cxx<cx-W*.1&&k>=2&&k<=5&&rnd()<.5,op=refl?.2:rnd()<.5?.06:.12;
-   const poly=`<polygon points="${t.map(p=>p.slice(0,2).join(',')).join(' ')}" fill="${refl?'#ffffff':'#8cc4f0'}" fill-opacity="${op}" stroke="#c9e6f5" stroke-opacity=".75" stroke-width="2" stroke-linejoin="bevel"/>`;
+   const poly=`<polygon points="${t.map(p=>p.slice(0,2).join(',')).join(' ')}" fill="${refl?'#ffffff':'#8cc4f0'}" fill-opacity="${op}" stroke="#c9e6f5" stroke-opacity=".5" stroke-width="2" stroke-linejoin="bevel"/>`;
    o+=anim?`<g opacity="0"><animate attributeName="opacity" from="0" to="1" dur=".25s" begin="${(k*.7+rnd()*.6).toFixed(2)}s" fill="freeze"/>${poly}</g>`:poly}}
  o+=`<rect x="0" y="${Hd-3}" width="${W}" height="3" fill="#c9e6f5" opacity=".8"/>`;
  return `<svg class="gdome" width="${W}" height="${Hd}" viewBox="0 0 ${W} ${Hd}" shape-rendering="crispEdges" aria-hidden="true">${o}</svg>`}
