@@ -706,7 +706,7 @@ const DIL={
    ['Protéger vos utilisateurs',()=>{fxAdd('d4','Confiance des utilisateurs','mul',3,60,'#5f7d95');return 'Gains ×3 pendant 60 s'}]]]};
 function dilemma(id){const d=DIL[id];msg(d[0],d[1],d[2].map(([t,f],i)=>({t,cls:i?'':'ghost',fn:()=>{const r=f();sfx('lvl');toast(`${t} : ${r}`);update(true)}})))}
 const KEY='idle-ia-v1';
-const BUILD='2026-12-14.101722';
+const BUILD='2026-12-14.102508';
 const fresh=()=>({v:1,money:0,total:0,life:0,rep:0,pres:0,lv:{ann:1,dev:0,ds:0,spc:0,llm:0,ast:0,agt:0,mm:0,frt:0,dfk:0,srv:0,job:0,drn:0,asi:0},p:{},run:{},up:[],spec:null,dir:false,gardes:0,t0:Date.now(),last:Date.now(),qty:'1',tab:'soins',spent:0,pu:[],stab:'up',ach:[],r0:Date.now(),sing:0,day:null,best:0,dbl:'',mg:[],rd:[],rs:null,parts:0,fus:0,hist:[],runs:[],M:null,G:null});
 let S=fresh();
 let FX=[],pend=null,nextEv=40,specAsked=false;
@@ -1379,7 +1379,28 @@ function musLoopM(t0){musNodes=[];const B=BM,S16=B/4;
   else for(let r=0;r<4;r++)mTom(tb+r*S16,[220,196,165,147,131,117,98,87][(b%32-30)*4+r])}
  mCrash(t0);mWind(t0,16*B);mWind(t0+32*B,16*B);
  const len=64*B;musT=setTimeout(()=>musLoopM(t0+len),(t0+len-AC.currentTime-.8)*1000)}
-function musStart(){if(!musOn||!AC||musG)return;musG=AC.createGain();musG.gain.value=.4;musG.connect(AC.destination);const m=typeof onM==='function'&&(onM()||onG());mBus(m?BM:BEAT);(m?musLoopM:musLoop)(AC.currentTime+.15)}
+// ---- Ganymede theme "Glace": E minor / lydian shimmer, 84 BPM — glassy pad, Jupiter drone, crystal bells & celesta, soft pulse, ice cracks, polar wind
+const BG=60/84,
+ CHG=[['E3','G3','B3','F#4'],['C3','G3','B3','E4'],['B2','G3','D4','F#4'],['F#2','A3','D4','E4'],['A2','C4','E4','B4'],['C3','E3','B3','F#4'],['B2','E3','F#3','A3'],['B2','D#3','F#3','A3']],
+ MELG='R 4 B4 2 E5 2 F#5 3 G5 1 F#5 2 D5 2 E5 8 R 2 G5 2 A5 2 B5 2 C6 3 B5 1 A5 2 G5 2 F#5 4 D5 4 E5 2 F#5 2 G5 2 A5 2 F#5 6 D#5 2'.split(' ');
+function gBell(f,t,v){mOsc('sine',f,t,1.6,v,{att:.002,rel:1.4,echo:.6,verb:.7});mOsc('sine',f*3.01,t,.5,v*.25,{att:.002,rel:.45,verb:.6});mOsc('sine',f*5.4,t,.18,v*.08,{att:.001,rel:.15})}
+function gCrack(t){const n=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();n.buffer=nz();f.type='highpass';f.frequency.value=3000;n.connect(f);f.connect(g);g.connect(musG);const sv=AC.createGain();sv.gain.value=.8;g.connect(sv);sv.connect(busV);
+ g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.09);n.start(t);n.stop(t+.1);musNodes.push(n)}
+function musLoopG(t0){musNodes=[];const B=BG,S16=B/4;
+ CHG.forEach((c,ci)=>{const tc=t0+ci*8*B,tn=c.map(hz),pat=[0,2,3,1,2,3,0,3],sk=[1,0,1,1,0,1,1,0];
+  c.forEach((n,j)=>{mOsc('triangle',hz(n)*2,tc,8*B,.016,{att:2.5,rel:2.5,det:j%2?7:-7,verb:.8});mOsc('sawtooth',hz(n),tc,8*B,.008,{cut:900,att:3,rel:2.5,det:-11,verb:.8})});
+  mOsc('sine',tn[0]/2,tc,8*B,.11,{att:1.5,rel:1.5});mOsc('sine',tn[0]/4,tc,8*B,.06,{att:2,rel:2,det:4});
+  for(let k=0;k<16;k++)if(sk[k%8]||ci%2)gBell(tn[pat[k%8]]*4,tc+k*B/2,.03);
+  for(let b=0;b<8;b+=2)mOsc('sine',tn[0],tc+b*B,B*.9,.07,{att:.01,rel:.4,cut:0})});
+ let t=t0;for(let i=0;i<MELG.length;i+=2){const d=+MELG[i+1]*B;if(MELG[i]!=='R'){gBell(hz(MELG[i]),t,.055);mOsc('triangle',hz(MELG[i]),t,d,.035,{att:.05,rel:.4,echo:.5,verb:.5})}t+=d}
+ for(let b=0;b<64;b++){const tb=t0+b*B,half=b>=32;
+  if(b%4===0)mKick(tb,.4);if(half&&b%4===2)mKick(tb+B/2,.25);
+  if(half&&b%4===2)mSnare(tb,.12,1.6);
+  mHat(tb+B/2,.018);if(half)mHat(tb+3*S16,.012);
+  if(b%8===7&&Math.random()<.6)gCrack(tb+S16*(1+Math.floor(Math.random()*3)))}
+ mCrash(t0);mWind(t0,24*B);mWind(t0+40*B,20*B);
+ const len=64*B;musT=setTimeout(()=>musLoopG(t0+len),(t0+len-AC.currentTime-.8)*1000)}
+function musStart(){if(!musOn||!AC||musG)return;musG=AC.createGain();musG.gain.value=.4;musG.connect(AC.destination);const g=typeof onG==='function'&&onG(),m=!g&&typeof onM==='function'&&onM();mBus(g?BG:m?BM:BEAT);(g?musLoopG:m?musLoopM:musLoop)(AC.currentTime+.15)}
 function musStop(){clearTimeout(musT);musT=null;if(musG){musNodes.forEach(n=>{try{n.stop()}catch(e){}});musNodes=[];musG.disconnect();musG=null}}
 addEventListener('pointerdown',()=>setTimeout(musStart,0),{passive:true});
 document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend();else AC.resume()});
