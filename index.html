@@ -603,6 +603,7 @@ html:not([data-skin=pixel]) #sleep{align-content:center;padding-top:0}
   <button class="btn ghost" data-act="rsall" style="width:100%;margin-top:6px">Mode test : débloquer toutes les recherches</button>
   <button class="btn ghost" data-act="mtest" style="width:100%;margin-top:6px">Mode test : avancer la mission Mars</button>
   <button class="btn ghost" data-act="replay" style="width:100%;margin-top:6px">Mode test : revoir le lancement, le voyage et l'arrivée</button>
+  <button class="btn ghost" data-act="mall" style="width:100%;margin-top:6px">Mode test : débloquer tous les grades martiens</button>
   <button class="btn ghost" data-act="gtest" style="width:100%;margin-top:6px">Mode test : avancer la mission Ganymède</button>
   <button class="btn ghost" data-act="replayg" style="width:100%;margin-top:6px">Mode test : revoir le voyage vers Ganymède</button>
   <button class="btn ghost" data-act="tuto" style="width:100%;margin-top:6px">Revoir le tutoriel</button>
@@ -705,7 +706,7 @@ const DIL={
    ['Protéger vos utilisateurs',()=>{fxAdd('d4','Confiance des utilisateurs','mul',3,60,'#5f7d95');return 'Gains ×3 pendant 60 s'}]]]};
 function dilemma(id){const d=DIL[id];msg(d[0],d[1],d[2].map(([t,f],i)=>({t,cls:i?'':'ghost',fn:()=>{const r=f();sfx('lvl');toast(`${t} : ${r}`);update(true)}})))}
 const KEY='idle-ia-v1';
-const BUILD='2026-12-14.085611';
+const BUILD='2026-12-14.101722';
 const fresh=()=>({v:1,money:0,total:0,life:0,rep:0,pres:0,lv:{ann:1,dev:0,ds:0,spc:0,llm:0,ast:0,agt:0,mm:0,frt:0,dfk:0,srv:0,job:0,drn:0,asi:0},p:{},run:{},up:[],spec:null,dir:false,gardes:0,t0:Date.now(),last:Date.now(),qty:'1',tab:'soins',spent:0,pu:[],stab:'up',ach:[],r0:Date.now(),sing:0,day:null,best:0,dbl:'',mg:[],rd:[],rs:null,parts:0,fus:0,hist:[],runs:[],M:null,G:null});
 let S=fresh();
 let FX=[],pend=null,nextEv=40,specAsked=false;
@@ -1917,6 +1918,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
  else if(a==='cnx')cineClose();
  else if(a==='mrk'){const M=S.M;if(!M||M.ph!=='rk'||M.ra||M.rk>=5)return;const c=M.base*RKT[M.rk][1];if(S.money<c)return;S.money-=c;M.ra={i:M.rk,p:0};sfx('buy');toast(`Assemblage lancé : ${RKT[M.rk][0].toLowerCase()}`);renderList();update(true);save()}
  else if(a==='mlaunch'){const M=S.M;if(!M||M.ph!=='rk'||M.rk<5)return;M.ph='trip';M.tp=0;M.ao=0;renderList();update(true);save();cineOpen(true)}
+ else if(a==='mall'){closeAll();if(!S.agi){toast('Franchissez d\'abord le point de non-retour');return}if(!S.M)mStart();const M=S.M;if(M.done){toast('Mars est déjà maîtrisée');return}M.ph='mars';M.ra=null;M.lv.hab=Math.max(1,M.lv.hab);M.gr=9;mGrade();update(true)}
  else if(a==='mtest'){const M=S.M;closeAll();if(!S.agi){toast('Franchissez d\'abord le point de non-retour');return}if(!M){mStart();return}
   if(M.ph==='rk'){if(M.ra)M.ra.p=1e9;else{M.rk=5;renderList()}}else if(M.ph==='trip')M.tp=TRIP-M.tp>190?TRIP-185:TRIP;else if(M.pj)M.pj.p=1e9;else if(M.gr<10){M.mc+=mpCost(M.gr)*2;toast('Crédits martiens ajoutés')}update(true)}
  else if(a==='rsall'){S.rd=RSH.map(r=>r[0]);S.rs=null;renderRsh();renderList();save();toast('Toutes les recherches sont débloquées')}
