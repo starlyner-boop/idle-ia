@@ -704,7 +704,7 @@ const DIL={
    ['Protéger vos utilisateurs',()=>{fxAdd('d4','Confiance des utilisateurs','mul',3,60,'#5f7d95');return 'Gains ×3 pendant 60 s'}]]]};
 function dilemma(id){const d=DIL[id];msg(d[0],d[1],d[2].map(([t,f],i)=>({t,cls:i?'':'ghost',fn:()=>{const r=f();sfx('lvl');toast(`${t} : ${r}`);update(true)}})))}
 const KEY='idle-ia-v1';
-const BUILD='2026-12-14.084153';
+const BUILD='2026-12-14.084439';
 const fresh=()=>({v:1,money:0,total:0,life:0,rep:0,pres:0,lv:{ann:1,dev:0,ds:0,spc:0,llm:0,ast:0,agt:0,mm:0,frt:0,dfk:0,srv:0,job:0,drn:0,asi:0},p:{},run:{},up:[],spec:null,dir:false,gardes:0,t0:Date.now(),last:Date.now(),qty:'1',tab:'soins',spent:0,pu:[],stab:'up',ach:[],r0:Date.now(),sing:0,day:null,best:0,dbl:'',mg:[],rd:[],rs:null,parts:0,fus:0,hist:[],runs:[],M:null,G:null});
 let S=fresh();
 let FX=[],pend=null,nextEv=40,specAsked=false;
@@ -1183,7 +1183,7 @@ const ACH=[
  ['gx10','Océan de poche','Extraire 1e18 m³',()=>!!S.G&&S.G.life>=1e18],
  ['gx11','Baron de l\'eau','Atteindre le grade ganymédien 6',()=>!!S.G&&S.G.gr>=6],
  ['gx12','Ascenseur pour les étoiles','Construire un ascenseur orbital',()=>!!S.G&&S.G.lv.gas>0],
- ['gx13','Glace ancienne','Accumuler 50 points de glace ancienne',()=>!!S.G&&S.G.pp>=50],
+ ['gx13','Glace ancienne','Accumuler 20 points de glace ancienne',()=>!!S.G&&S.G.pp>=20],
  ['gx14','Tout automatisé','Toutes les installations automatisées',()=>!!S.G&&GL.every(l=>S.G.up.includes('G'+l.id+'-a'))],
  ['gx15','Maître de Ganymède','Terraformer Ganymède',()=>!!S.G&&S.G.done],
  ['a8','Singularité','Déployer une superintelligence',()=>S.lv.asi>0],
@@ -1553,13 +1553,13 @@ const GNAMES={
  gte:['Pilotage climatique par IA','Atmosphère d\'oxygène','Soleils artificiels','Bouclier magnétique','Océan à l\'air libre','Miroirs géants','Forêts de glace']};
 const GUP=[['G-boost','boost','gdo',0,150,'Pompe à impulsions']];for(const l of GL){const N=GNAMES[l.id];GUP.push(['G'+l.id+'-a','auto',l.id,0,l.c*50,N[0]]);[3,3,3,5].forEach((x,r)=>GUP.push(['G'+l.id+'-m'+r,'mul',l.id,x,l.c*1e3*300**r,N[1+r]]));[0,1].forEach(r=>GUP.push(['G'+l.id+'-s'+r,'spd',l.id,2,l.c*5e3*300**r,N[5+r]]))}
 const GGR=['Prospecteur','Foreur','Chef de forage','Ingénieur des glaces','Directeur de la base','Intendant de Jupiter','Baron de l\'eau','Seigneur des glaces','Gardien des océans','Gouverneur de Ganymède','Maître de Ganymède'];
-const GPJ=[['Premier puits à travers la glace',30],['Centrale à fusion',45],['Réseau de pipelines',60],['Usine de traitement géante',90],['Réservoirs orbitaux',120],['Rampe de lancement électromagnétique',150],['Flotte de cargos-citernes',180],['Ascenseur orbital',210],['Accès à l\'océan souterrain',240],['Atmosphère de Ganymède',300]];
+const GPJ=[['Premier puits à travers la glace',30],['Centrale à fusion',45],['Réseau de pipelines',60],['Usine de traitement géante',90],['Réservoirs orbitaux',120],['Rampe de lancement électromagnétique',150],['Flotte de cargos-citernes',210],['Ascenseur orbital',240],['Accès à l\'océan souterrain',270],['Atmosphère de Ganymède',300]];
 let GPK=6;const gpCost=g=>(g<9?GL[g+1].c*5:GL[9].c*30)*GPK**g;
 const GSH=[['Coque du vaisseau-citerne',20,15],['Réacteur à fusion',30,20],['Bouclier anti-radiations',40,25],['Foreuses embarquées',50,30],['Vivres pour deux ans',60,40]],TRIPG=30*60;
 const gl=id=>GL.find(l=>l.id===id),isG=id=>!!gl(id);
 const onG=()=>!!(S.G&&S.G.ph==='gan'&&S.M&&S.M.loc==='gan');
 const gAv=l=>GL.indexOf(l)<=S.G.gr,gHas=id=>S.G.up.includes(id);
-const gPP=()=>1+.1*(S.G.pp||0),gX=()=>S.G?2**S.G.gr:1;
+let GPB=.5;const gPP=()=>1+GPB*(S.G.pp||0),gX=()=>S.G?2**S.G.gr:1;
 function gMul(id){let m=1.25**S.G.gr*gPP()*(1+ACHB*S.ach.filter(a=>a[0]==='g').length);for(const u of GUP)if(u[1]==='mul'&&u[2]===id&&gHas(u[0]))m*=u[3];for(const f of FX)if(f.k==='mul')m*=f.x;return m}
 function gSpd(id){let m=boostM*lvSpd(S.G.lv[id]||0);for(const u of GUP)if(u[1]==='spd'&&u[2]===id&&gHas(u[0]))m*=u[3];for(const f of FX)if(f.k==='spd')m*=f.x;return m}
 const gAuto=id=>gHas('G'+id+'-a')||FX.some(f=>f.k==='auto');
@@ -1571,7 +1571,7 @@ function gQty(l){const lv=S.G.lv[l.id];
  if(S.qty==='next'){if(!lv)return 1;const nx=MS.find(m=>m>lv)||Math.ceil((lv+1)/100)*100;return nx-lv}return +S.qty}
 const gEarn=g=>{S.G.mc+=g;S.G.tot+=g;S.G.life+=g};
 const gFx=u=>{if(u[1]==='boost')return 'Débloque le bouton Boost sur Ganymède';const l=gl(u[2]);return u[1]==='mul'?`Gains des ${l.pl} ×${u[3]}`:u[1]==='spd'?`Tâches des ${l.pl} 2× plus rapides`:`Les ${l.pl} tournent tout seuls`};
-let GPD=1e6;const gPGain=()=>S.G?Math.max(0,Math.floor(Math.sqrt(S.G.life/GPD))-(S.G.pp||0)):0;
+let GPD=1e6;const gPGain=()=>!S.G||S.G.life<GPD?0:Math.max(0,Math.floor(Math.log2(S.G.life/GPD))+1-(S.G.pp||0)),gPct=n=>Math.round(n*GPB*100);
 function gStart(){if(S.G||!S.M||!S.M.done)return;const base=Math.max(1e9,mRate(false));
  S.G={ph:'rk',base,rk:0,ra:null,tp:0,lv:Object.fromEntries(GL.map(l=>[l.id,0])),p:{},run:{},up:[],mc:0,tot:0,life:0,gr:0,pj:null,ms:null,done:false,pp:0,np:0,col:false,ao:0};
  renderList();update(true);save();sfx('ach');
@@ -1602,8 +1602,8 @@ function upgG(id){const u=GUP.find(x=>x[0]===id),G=S.G;if(!u||!G||gHas(id)||G.mc
 function gpStart(){const G=S.G;if(!G||G.pj||G.gr>=10||G.mc<gpCost(G.gr))return;G.mc-=gpCost(G.gr);G.pj={p:0};sfx('buy');toast(`Grand chantier lancé : ${GPJ[G.gr][0]}`);renderList();update(true);save()}
 function gReset(){const G=S.G;G.lv=Object.fromEntries(GL.map(l=>[l.id,0]));G.lv.gdo=1;G.p={};G.run={};G.up=[];G.mc=0;G.tot=0;G.ms=null}
 function gPres(){const G=S.G,g=gPGain();if(!G||G.ph!=='gan'||g<1)return;
- msg('Nouvelle expédition',`Une équipe fraîche arrive de Mars et prend la relève. Vous gagnez ${g} point${g>1?'s':''} de glace ancienne : bonus total +${(G.pp+g)*10} % sur tous les gains de Ganymède. Dômes, installations, améliorations et mètres cubes repartent de zéro ; les grades et le grand chantier en cours sont conservés.`,
-  [{t:'Pas encore',cls:'ghost'},{t:'Relever l\'équipage',fn:()=>{G.pp+=g;G.np++;gReset();sfx('pres');confetti(120);renderList();renderShop();renderScene();renderCity(true);update(true);save();toast(`Glace ancienne : +${G.pp*10} % sur Ganymède`)}}])}
+ msg('Nouvelle expédition',`Une équipe fraîche arrive de Mars et prend la relève. Vous gagnez ${g} point${g>1?'s':''} de glace ancienne : bonus total +${gPct(G.pp+g)} % sur tous les gains de Ganymède. Dômes, installations, améliorations et mètres cubes repartent de zéro ; les grades et le grand chantier en cours sont conservés.`,
+  [{t:'Pas encore',cls:'ghost'},{t:'Relever l\'équipage',fn:()=>{G.pp+=g;G.np++;gReset();sfx('pres');confetti(120);renderList();renderShop();renderScene();renderCity(true);update(true);save();toast(`Glace ancienne : +${gPct(G.pp)} % sur Ganymède`)}}])}
 const locK=()=>onG()?'gan':onM()?'mars':'earth';
 function setLoc(k){if(!S.M||S.M.ph!=='mars')k='earth';if(k==='gan'&&!(S.G&&S.G.ph==='gan'))k='mars';const was=locK();S.M&&(S.M.loc=k);document.documentElement.dataset.loc=locK();if(was!==locK()&&musG){musStop();musStart()}
  const mo=document.querySelector('#sky .moon');if(mo&&typeof SKY!=='undefined')mo.innerHTML=onG()?SKY.sun():onM()?SKY.earth():SKY.moon();
@@ -1742,7 +1742,7 @@ function gListHTML(){const G=S.G,g=G.gr;let pj='';
   pj=`<div class="rs mpj${G.pj?' cur':''}"><div><b>Grand chantier : ${GPJ[g][0]}</b><small>${nx} · grade « ${GGR[g+1]} » · gains sur Terre ×${fmt(2**(g+1))} · ${fh(GPJ[g][1]*60)}</small><div class="bar"><i id="gpBar" style="width:0%"></i></div></div>${G.pj?'<span class="rt" id="gpT"></span>':`<button class="ub off" data-act="gpj" id="gpBtn">${fmt(c)} m³</button>`}</div>`}
  else pj=`<p class="mnext">Ganymède est maîtrisée : l'eau coule à nouveau sur Terre.</p>`;
  const pr=`<div class="rs gpr"><div><b>Nouvelle expédition</b><small id="gprT"></small></div><button class="ub off" data-act="gpres" id="gprBtn">Relever</button></div>`;
- return `<div class="sec"><h2>Base de Ganymède</h2><small>Grade ${g}/10 · ${GGR[g]} · glace ancienne +${(G.pp||0)*10} %</small></div>${pj}${pr}${GL.filter((l,i)=>i<=g).map(cardHTML).join('')}${g<9?`<p class="mnext">Prochaine installation : ${GL[g+1].n} (après le grand chantier)</p>`:''}`}
+ return `<div class="sec"><h2>Base de Ganymède</h2><small>Grade ${g}/10 · ${GGR[g]} · glace ancienne +${gPct(G.pp||0)} %</small></div>${pj}${pr}${GL.filter((l,i)=>i<=g).map(cardHTML).join('')}${g<9?`<p class="mnext">Prochaine installation : ${GL[g+1].n} (après le grand chantier)</p>`:''}`}
 function updG(){const G=S.G;if(!G)return;
  if(onG()){for(const l of GL){const r=R[l.id];if(!r)continue;const lv=G.lv[l.id],d=gDur(l),A=gAuto(l.id),st=staff(lv);
    r.c.classList.toggle('lock',!lv);r.lv.textContent='Niv.\u00a0'+fmtLv(lv)+(lvSpd(lv)>1?` · vitesse ×${lvSpd(lv)}`:'');
@@ -1751,7 +1751,7 @@ function updG(){const G=S.G;if(!G)return;
    const n=gQty(l),c=gCost(l,n);r.bl.textContent=lv?'':'Construire';r.bc.textContent=fmt(c)+' m³';r.b.classList.toggle('off',G.mc<c)}
   const pb=$('#gpBtn');if(pb)pb.classList.toggle('off',G.mc<gpCost(G.gr));
   if(G.pj&&$('#gpT')){const T=GPJ[G.gr][1]*60;$('#gpT').textContent=fh(Math.max(60,T-G.pj.p));$('#gpBar').style.width=Math.min(100,G.pj.p*100/T)+'%'}
-  const pg=gPGain(),pt=$('#gprT');if(pt){pt.textContent=pg>=1?`+${pg} point${pg>1?'s':''} de glace ancienne (+${pg*10} % de gains) · repart de zéro, grades conservés`:`Prochain point de glace ancienne à ${fmt(GPD*((G.pp||0)+1)**2)} m³ produits (actuellement ${fmt(G.life)})`;$('#gprBtn').classList.toggle('off',pg<1)}}
+  const pg=gPGain(),pt=$('#gprT');if(pt){pt.textContent=pg>=1?`+${pg} point${pg>1?'s':''} de glace ancienne (+${gPct(pg)} % de gains) · repart de zéro, grades conservés`:`Prochain point de glace ancienne à ${fmt(GPD*2**(G.pp||0))} m³ produits au total (actuellement ${fmt(G.life)})`;$('#gprBtn').classList.toggle('off',pg<1)}}
  else if(onM()&&G.ph!=='gan'){const b=$('#grkBtn');if(b)b.classList.toggle('off',S.M.mc<+b.dataset.cost);
   const ok=G.ph==='rk'&&(G.rk>=5||(!G.ra&&S.M.mc>=G.base*GSH[G.rk][1])),dt=$('#gDot');if(dt)dt.hidden=!ok;
   const sm=$('#gSum');if(sm)sm.textContent=G.ph==='trip'?`Arrivée dans ${ft(Math.max(0,TRIPG-G.tp))}`:G.rk>=5?'Vaisseau prêt au départ':G.ra?`Étape ${G.ra.i+1}/5 · assemblage ${ft(Math.max(0,GSH[G.ra.i][2]*60-G.ra.p))}`:`Étape ${G.rk+1}/5 · ${ok?'financement possible':'à financer'}`;
@@ -2038,7 +2038,7 @@ function start(data){
  $('#ver').textContent=`Version ${BUILD} · mise à jour automatique`;
  try{const u=JSON.parse(localStorage.getItem('idle-ia-upd')||'null');if(u&&!u.shown&&Date.now()-u.t<120000){toast(u.v==='manual'?'Application actualisée':'Mise à jour installée');u.shown=1;localStorage.setItem('idle-ia-upd',JSON.stringify(u))}}catch(e){}
  setTimeout(checkUpdate,3000)}
-window.__ia={GL,GUP,gTick,gStart,gAv,gRev,gDur,gCost,gpStart,gpCost,gHas,GPJ,GSH,TRIPG,gArrive,gPGain,gReset,gRate,setGP:(k,d)=>{GPK=k;GPD=d},ML,MUP,mTick,mStart,mAv,mRev,mDur,mCost,mpStart,mpCost,mHas,MPJ,RKT,TRIP,mLock,lockL,mArrive,setLoc,mRate,earthX,onM,rsDone,get S(){return S},set S(v){S=v},tick,buy,upg,run,rate,cost,LINES,UPG,PUPG,MGR,RSH,avail,has,hasP,repA,repGain,partsGain,pup,hireMgr,rsStart,rsTick,checkAch,mul,spd,dur,rev,staff};
+window.__ia={GL,GUP,gTick,gStart,gAv,gRev,gDur,gCost,gpStart,gpCost,gHas,GPJ,GSH,TRIPG,gArrive,gPGain,gReset,gRate,setGP:(k,d,b)=>{GPK=k;GPD=d;if(b)GPB=b},ML,MUP,mTick,mStart,mAv,mRev,mDur,mCost,mpStart,mpCost,mHas,MPJ,RKT,TRIP,mLock,lockL,mArrive,setLoc,mRate,earthX,onM,rsDone,get S(){return S},set S(v){S=v},tick,buy,upg,run,rate,cost,LINES,UPG,PUPG,MGR,RSH,avail,has,hasP,repA,repGain,partsGain,pup,hireMgr,rsStart,rsTick,checkAch,mul,spd,dur,rev,staff};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
