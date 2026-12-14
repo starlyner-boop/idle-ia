@@ -704,7 +704,7 @@ const DIL={
    ['Protéger vos utilisateurs',()=>{fxAdd('d4','Confiance des utilisateurs','mul',3,60,'#5f7d95');return 'Gains ×3 pendant 60 s'}]]]};
 function dilemma(id){const d=DIL[id];msg(d[0],d[1],d[2].map(([t,f],i)=>({t,cls:i?'':'ghost',fn:()=>{const r=f();sfx('lvl');toast(`${t} : ${r}`);update(true)}})))}
 const KEY='idle-ia-v1';
-const BUILD='2026-12-14.084439';
+const BUILD='2026-12-14.085300';
 const fresh=()=>({v:1,money:0,total:0,life:0,rep:0,pres:0,lv:{ann:1,dev:0,ds:0,spc:0,llm:0,ast:0,agt:0,mm:0,frt:0,dfk:0,srv:0,job:0,drn:0,asi:0},p:{},run:{},up:[],spec:null,dir:false,gardes:0,t0:Date.now(),last:Date.now(),qty:'1',tab:'soins',spent:0,pu:[],stab:'up',ach:[],r0:Date.now(),sing:0,day:null,best:0,dbl:'',mg:[],rd:[],rs:null,parts:0,fus:0,hist:[],runs:[],M:null,G:null});
 let S=fresh();
 let FX=[],pend=null,nextEv=40,specAsked=false;
@@ -1024,7 +1024,7 @@ function gscn(id,W,c){sd=17;const P={...PK,c,W:'#eef6fb',I:'#b8dcf0',i:'#7fb0d0'
  else if(id==='gca'){o+=jb+gnd;const rail=[];for(let k=0;k<16;k++)rail.push([q(W*.15)+k*9,42-k*3]);rail.forEach(p2=>o+=`<rect x="${p2[0]}" y="${p2[1]}" width="9" height="3" fill="${P.M}"/>`);
   const path=[];for(let k=0;k<24;k++)path.push(`${q(W*.15)+k*12} ${36-k*4}`);for(let k=0;k<8;k++)path.push(`${q(W*.15)} 99`);
   o+=`<g>${SM(path,2.4)}${spr(['.YY','CWW','.YY'],P)}</g><rect x="${q(W*.15)}" y="39" width="6" height="6" fill="${P.Y}">${DS('opacity','0;0;0;0;0;0;0;0;1;.5',2.4)}</rect>`}
- else if(id==='gcg'){o+=jupS(20,q(W*.55),-12)+gnd;for(let j=0;j<3;j++){const y=6+j*12,du=(8+j*3).toFixed(1);o+=`<g transform="translate(-30,${y})"><g>${scrl(Math.round(W/3)*3+60,du,`begin="-${(j*3).toFixed(1)}s"`)}${spr(['....mmm..','WWWWWWWme','CWWWWWWWe','WWWWWWWme','....mmm..'],P)}${FR([spr(['','','.C'],P,-6,0),spr(['','.C','CC','.C'],P,-6,0)],.15)}</g></g>`}}
+ else if(id==='gcg'){o+=jupS(20,q(W*.55),-33)+gnd;for(let j=0;j<3;j++){const y=6+j*12,du=(8+j*3).toFixed(1);o+=`<g transform="translate(-30,${y})"><g>${scrl(Math.round(W/3)*3+60,du,`begin="-${(j*3).toFixed(1)}s"`)}${spr(['....mmm..','WWWWWWWme','CWWWWWWWe','WWWWWWWme','....mmm..'],P)}${FR([spr(['','','.C'],P,-6,0),spr(['','.C','CC','.C'],P,-6,0)],.15)}</g></g>`}}
  else if(id==='gas'){o+=jb+gnd+`<rect x="${cx}" y="0" width="3" height="45" fill="${P.M}"/><rect x="${cx-12}" y="36" width="27" height="9" fill="${P.D}"/><rect x="${cx-12}" y="36" width="27" height="3" fill="${P.M}"/>`
   +`<g>${SM(['0 30','0 27','0 24','0 21','0 18','0 15','0 12','0 9','0 6','0 3','0 0','0 0','0 3','0 6','0 9','0 12','0 15','0 18','0 21','0 24','0 27','0 30','0 30'],5)}${spr(['WWW','WCW','WWW'],P,cx-3,0)}</g>`
   +`<rect x="${cx}" y="0" width="3" height="3" fill="${P.R}">${DS('opacity','1;.2',1)}</rect>`+rep2(90,x=>Math.abs(x-cx)<30?'':spr(['..III..','.IIWII.','IIIIIII','MMMMMMM'],P,x-9,33))}
@@ -1554,7 +1554,7 @@ const GNAMES={
 const GUP=[['G-boost','boost','gdo',0,150,'Pompe à impulsions']];for(const l of GL){const N=GNAMES[l.id];GUP.push(['G'+l.id+'-a','auto',l.id,0,l.c*50,N[0]]);[3,3,3,5].forEach((x,r)=>GUP.push(['G'+l.id+'-m'+r,'mul',l.id,x,l.c*1e3*300**r,N[1+r]]));[0,1].forEach(r=>GUP.push(['G'+l.id+'-s'+r,'spd',l.id,2,l.c*5e3*300**r,N[5+r]]))}
 const GGR=['Prospecteur','Foreur','Chef de forage','Ingénieur des glaces','Directeur de la base','Intendant de Jupiter','Baron de l\'eau','Seigneur des glaces','Gardien des océans','Gouverneur de Ganymède','Maître de Ganymède'];
 const GPJ=[['Premier puits à travers la glace',30],['Centrale à fusion',45],['Réseau de pipelines',60],['Usine de traitement géante',90],['Réservoirs orbitaux',120],['Rampe de lancement électromagnétique',150],['Flotte de cargos-citernes',210],['Ascenseur orbital',240],['Accès à l\'océan souterrain',270],['Atmosphère de Ganymède',300]];
-let GPK=6;const gpCost=g=>(g<9?GL[g+1].c*5:GL[9].c*30)*GPK**g;
+let GPK=2.25;const gpCost=g=>(g<9?GL[g+1].c*5:GL[9].c*30)*GPK**g;
 const GSH=[['Coque du vaisseau-citerne',20,15],['Réacteur à fusion',30,20],['Bouclier anti-radiations',40,25],['Foreuses embarquées',50,30],['Vivres pour deux ans',60,40]],TRIPG=30*60;
 const gl=id=>GL.find(l=>l.id===id),isG=id=>!!gl(id);
 const onG=()=>!!(S.G&&S.G.ph==='gan'&&S.M&&S.M.loc==='gan');
@@ -1643,7 +1643,7 @@ function cTarget(c,cx,cy,R,y0,y1,big){if(cG()){if(R>1)cJup(c,cx-R*2.6,cy-R*1.1,R
 function cineFrame(now){if(!CN.on)return;CN.raf=requestAnimationFrame(cineFrame);lastIn=Date.now();const M=CN.rp?CN.V:cG()?S.G:S.M;if(!M){cineClose();return}const TR=cTR(),ARR=cARR(),PN=cG()?'Ganymède':'Mars';
  const cv=$('#cine canvas');if(!cv)return;const W=Math.ceil(innerWidth/3),H=Math.ceil(innerHeight/3);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
  const c=cv.getContext('2d');c.imageSmoothingEnabled=false;const dt=CN.lt?Math.min(.1,(now-CN.lt)/1000):0;CN.lt=now;
- const ta=CN.la?(now-CN.la)/1000:1e9;if(CN.rp&&M.ph==='trip'){{const u=ta-21,k=(TR-151)/12;M.tp=ta<21?ta:u<k?21+u*12:TR-130+(u-k)*3}if(M.tp>=TR)M.ph=ARR}CN.ph=M.ph;const rem=M.ph===ARR?0:Math.max(0,TR-M.tp);c.setTransform(1,0,0,1,0,0);
+ const ta=CN.la?(now-CN.la)/1000:1e9;if(CN.rp&&M.ph==='trip'){{const u=ta-21,sp=(TR-172)/60,k=(TR-151)/sp;M.tp=ta<21?ta:u<k?21+u*sp:TR-130+(u-k)*3}if(M.tp>=TR)M.ph=ARR}CN.ph=M.ph;const rem=M.ph===ARR?0:Math.max(0,TR-M.tp);c.setTransform(1,0,0,1,0,0);
  if(ta<21)cinePad(c,W,H,ta,now);else if(rem>120&&M.ph!==ARR)cineChase(c,W,H,rem,dt,now);else if(rem>25&&M.ph!==ARR)cineSpace(c,W,H,rem,dt,now);else cineLand(c,W,H,rem,now);
  c.setTransform(1,0,0,1,0,0);
  if(ta>=18.5&&ta<23.5){c.fillStyle=`rgba(11,21,48,${cl(1-Math.abs(ta-21)/2.5)})`;c.fillRect(0,0,W,H)}
