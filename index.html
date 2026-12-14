@@ -744,7 +744,7 @@ const DIL={
    ['Protéger vos utilisateurs',()=>{fxAdd('d4','Confiance des utilisateurs','mul',3,60,'#5f7d95');return 'Gains ×3 pendant 60 s'}]]]};
 function dilemma(id){const d=DIL[id];msg(d[0],d[1],d[2].map(([t,f],i)=>({t,cls:i?'':'ghost',fn:()=>{const r=f();sfx('lvl');toast(`${t} : ${r}`);update(true)}})))}
 const KEY='idle-ia-v1';
-const BUILD='2026-12-14.110459';
+const BUILD='2026-12-14.110943';
 const fresh=()=>({v:1,money:0,total:0,life:0,rep:0,pres:0,lv:{ann:1,dev:0,ds:0,spc:0,llm:0,ast:0,agt:0,mm:0,frt:0,dfk:0,srv:0,job:0,drn:0,asi:0},p:{},run:{},up:[],spec:null,dir:false,gardes:0,t0:Date.now(),last:Date.now(),qty:'1',tab:'soins',spent:0,pu:[],stab:'up',ach:[],r0:Date.now(),sing:0,day:null,best:0,dbl:'',mg:[],rd:[],rs:null,parts:0,fus:0,hist:[],runs:[],M:null,G:null,D:null});
 let S=fresh();
 let FX=[],pend=null,nextEv=40,specAsked=false;
@@ -2360,7 +2360,7 @@ function start(data){
  $('#ver').textContent=`Version ${BUILD} · mise à jour automatique`;
  try{const u=JSON.parse(localStorage.getItem('idle-ia-upd')||'null');if(u&&!u.shown&&Date.now()-u.t<120000){toast(u.v==='manual'?'Application actualisée':'Mise à jour installée');u.shown=1;localStorage.setItem('idle-ia-upd',JSON.stringify(u))}}catch(e){}
  setTimeout(checkUpdate,3000)}
-window.__ia={DL,DUP,dTick,dStart,dAv,dRev,dDur,dCost,dpStart,dpCost,dHas,DPJ,DSH,TRIPD,dArrive,dReset,dRate,dCov,setDP:k=>{DPK=k},GPJ_:0,GUP,gTick,gStart,gAv,gRev,gDur,gCost,gpStart,gpCost,gHas,GPJ,GSH,TRIPG,gArrive,gPGain,gReset,gRate,setGP:(k,d,b)=>{GPK=k;PPD.G=d;if(b)PPB.G=b},knob:o=>{if(o.GPK!=null)GPK=o.GPK;if(o.MPK!=null)MPK=o.MPK;if(o.P2!=null)PROMO2=o.P2;Object.assign(PPD,o.PPD||{});Object.assign(PPB,o.PPB||{});Object.assign(PJK,o.PJK||{})},PKS,PPD,PPB,PJK,ppA,ppGain,ppk,plPres,mReset,pkH,pkX,mGrade,GL_:GL,ML,MUP,mTick,mStart,mAv,mRev,mDur,mCost,mpStart,mpCost,mHas,MPJ,RKT,TRIP,mLock,lockL,mArrive,setLoc,mRate,earthX,onM,rsDone,get S(){return S},set S(v){S=v},tick,buy,upg,run,rate,cost,LINES,UPG,PUPG,MGR,RSH,avail,has,hasP,repA,repGain,partsGain,pup,hireMgr,rsStart,rsTick,checkAch,mul,spd,dur,rev,staff};
+window.__ia={DL,DUP,dTick,dStart,dAv,dRev,dDur,dCost,dpStart,dpCost,dHas,DPJ,DSH,TRIPD,dArrive,dReset,dRate,dCov,setDP:k=>{DPK=k},GL,GUP,gTick,gStart,gAv,gRev,gDur,gCost,gpStart,gpCost,gHas,GPJ,GSH,TRIPG,gArrive,gPGain,gReset,gRate,setGP:(k,d,b)=>{GPK=k;PPD.G=d;if(b)PPB.G=b},knob:o=>{if(o.GPK!=null)GPK=o.GPK;if(o.MPK!=null)MPK=o.MPK;if(o.P2!=null)PROMO2=o.P2;Object.assign(PPD,o.PPD||{});Object.assign(PPB,o.PPB||{});Object.assign(PJK,o.PJK||{})},PKS,PPD,PPB,PJK,ppA,ppGain,ppk,plPres,mReset,pkH,pkX,mGrade,GL_:GL,ML,MUP,mTick,mStart,mAv,mRev,mDur,mCost,mpStart,mpCost,mHas,MPJ,RKT,TRIP,mLock,lockL,mArrive,setLoc,mRate,earthX,onM,rsDone,get S(){return S},set S(v){S=v},tick,buy,upg,run,rate,cost,LINES,UPG,PUPG,MGR,RSH,avail,has,hasP,repA,repGain,partsGain,pup,hireMgr,rsStart,rsTick,checkAch,mul,spd,dur,rev,staff};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
