@@ -16,6 +16,6 @@ window.STORY = {
     D: r => (r.g >= 10 ? null : [`Nouveau grade : ${r.rank}`, `Chantier « ${r.project} » terminé : ${r.g * 10} % du Soleil est couvert. Nouvel investissement : ${r.line}. Vos gains sur la Terre, Mars et Ganymède sont multipliés par ${r.x} grâce à la station.`, 'Continuer']),
   },
   reputation: n => ['Votre réputation vous suit', `Vous repartez de zéro, mais avec ${n} points de réputation. Chaque point disponible ajoute 4 % à tous vos gains et rend toutes les tâches 0,02 % plus rapides (jusqu'à ×3), pour toute la suite de la partie.`, 'Suivant'],
-  club: ['Le Club des fondateurs est ouvert', 'Dans la Boutique, l\'onglet « Club » vend des atouts permanents payés en points de réputation : gains ×2, tâches 3× plus rapides, bouton « Tout acheter »… Attention : un point dépensé ne donne plus ses bonus de gains et de vitesse.', 'Voir le Club'],
+  club: ['Le Club des fondateurs est ouvert', 'Dans la Boutique, le Club vend des atouts permanents payés en points de réputation : gains ×2, tâches 3× plus rapides, bouton « Tout acheter »… Attention : un point dépensé ne donne plus ses bonus de gains et de vitesse.', 'Voir le Club'],
   ship: { M: { n: 'Mission Mars', v: 'Fusée', ready: 'Fusée prête au décollage !', go: 'Décoller vers Mars', to: 'Mars' }, G: { n: 'Mission Ganymède', v: 'Vaisseau', ready: 'Vaisseau-citerne prêt au départ !', go: 'Partir vers Ganymède', to: 'Ganymède' }, D: { n: 'Station Spatiale Autonome', v: 'Station', ready: 'Station prête pour la mise en orbite !', go: 'Mettre la SSA en orbite', to: 'l\'orbite du Soleil' } },
 };

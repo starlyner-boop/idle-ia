@@ -685,10 +685,7 @@ const DATA = {
     {"id":"p-all","n":"Assistant d'achats","kind":"bulk","x":0,"cost":1000,"d":"Bouton « Tout acheter » : toutes les améliorations abordables en un geste","ic":"bag","col":"#0f8b8d"}
   ],
   tuto: [
-    ["Bienvenue dans Idle IA","Vous venez de fonder une startup d'intelligence artificielle. Objectif : devenir le plus grand laboratoire du monde… et peut-être déclencher la Singularité."],
-    ["Lancez des tâches","Touchez une équipe pour lancer une tâche : quand la barre est pleine, vous encaissez. Le bouton à droite achète des niveaux. Aux paliers (10, 25, 50…) l'équipe s'agrandit, et à partir du niveau 100 elle va 2× plus vite."],
-    ["Automatisez","Dans la Boutique, achetez l'automatisation : vos équipes travaillent alors seules, même application fermée. L'onglet Recherche avance aussi en temps réel."],
-    ["Grandissez","Saisissez les événements qui apparaissent, relevez le défi du jour et débloquez des succès. Quand la croissance ralentit, revendez la startup dans Carrière pour gagner de la réputation et repartir plus fort."]
+    ["Bienvenue dans Idle IA","Vous venez de fonder une startup d'intelligence artificielle. Objectif : devenir le plus grand laboratoire du monde… et peut-être déclencher la Singularité."]
   ]
 };
 if (typeof module !== 'undefined' && module.exports) module.exports = DATA; else root.DATA = DATA;

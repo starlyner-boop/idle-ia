@@ -10,7 +10,7 @@
     const got = id => F().ob[id] || 0;
 
     // ---------- expéditions : une à la fois, l'objet cherché est montré avant le départ
-    const OPEN = { levels: (S, v) => S.pres > 0 || !!S.M || sum(S.lv) >= +v, open: (S, k) => !!(S[k] && !['rk', 'trip'].includes(S[k].ph)), galaxy: S => !!S.x.on, hole: S => S.x.uni > 0 || io.e().stars.holeOpen(), uni: (S, n) => S.x.uni >= +n };
+    const OPEN = { levels: () => io.e().openings.is('voyages'), open: (S, k) => !!(S[k] && !['rk', 'trip'].includes(S[k].ph)), galaxy: S => !!S.x.on, hole: S => S.x.uni > 0 || io.e().stars.holeOpen(), uni: (S, n) => S.x.uni >= +n };
     const open = id => { const [f, v] = REG[id].m.split(':'); return OPEN[f](io.S(), v); }, any = () => open('ter');
     /** Durée de la prochaine expédition vers cette région, en secondes. */
     const time = id => TUNE.tripMinutes * 60 * REG[id].x * (1 + got(id) * TUNE.tripStep);

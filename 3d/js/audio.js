@@ -135,7 +135,7 @@ function play(k){try{
  else if(k==='lvl')[523,659,784].forEach((f,i)=>tone(f,i*.07,.16,'triangle',.07));
  else if(k==='ach')[784,988,1175,1568].forEach((f,i)=>tone(f,i*.08,.22,'sine',.08));
  else if(k==='pres')[262,330,392,523,659,784,1047].forEach((f,i)=>tone(f,i*.06,.3,'triangle',.07))}catch(e){}}
-// ---- Radio "Lofi du garage" : fa majeur, 76 BPM — accords doux, batterie feutrée, quelques notes de cloche
+// ---- Thème du garage, avant la Série A : fa majeur, 76 BPM — accords doux, batterie feutrée, quelques notes de cloche
 const BL=60/76,CHL=[['F3','A3','C4','E4'],['E3','G3','B3','D4'],['D3','F3','A3','C4'],['C3','E3','G3','B3'],['F3','A3','C4','E4'],['G3','B3','D4','F4'],['A3','C4','E4','G4'],['C3','E3','G3','B3']],
  MELL='A4 1 C5 1 E5 2 D5 1 C5 1 R 2 G4 1 A4 1 B4 3 R 3 A4 1 C5 1 D5 2 C5 1 A4 1 R 2 G4 4 R 4 C5 1 E5 1 G5 2 E5 1 C5 1 R 2 D5 1 F5 1 E5 3 R 3 E5 2 D5 1 C5 1 A4 2 R 2 G4 5 R 3'.split(' ');
 function musLoopL(t0){musNodes=[];const B=BL;
@@ -143,9 +143,9 @@ function musLoopL(t0){musNodes=[];const B=BL;
  let t=t0;for(let i=0;i<MELL.length;i+=2){const d=+MELL[i+1]*B;if(MELL[i]!=='R')mOsc('sine',hz(MELL[i]),t,d,.055,{att:.01,rel:.3,echo:.4,verb:.5});t+=d}
  for(let b=0;b<64;b++){const tb=t0+b*B;if(b%4===0||b%8===6)mKick(tb,.32);if(b%4===2)mSnare(tb,.07,.8);mHat(tb,.012);mHat(tb+B*.58,.018)}
  const len=64*B;musT=setTimeout(()=>musLoopL(t0+len),(t0+len-AC.currentTime-.8)*1000)}
-let radio='';
+
 const THEMES={L:[()=>BL,t=>musLoopL(t)],E:[()=>BEAT,t=>musLoop(t)],M:[()=>BM,t=>musLoopM(t)],G:[()=>BG,t=>musLoopG(t)],D:[()=>BD,t=>musLoopD(t)]};
-function musStart(){if(!musicOn||!AC||musG)return;musG=AC.createGain();musG.gain.value=.32;musG.connect(OUT);const T=THEMES[radio||want];mBus(T[0]());T[1](AC.currentTime+.15)}
+function musStart(){if(!musicOn||!AC||musG)return;musG=AC.createGain();musG.gain.value=.32;musG.connect(OUT);const T=THEMES[want];mBus(T[0]());T[1](AC.currentTime+.15)}
 /** Sons du jeu. unlock() doit être appelé sur un geste : les navigateurs refusent le son avant. */
 window.gameAudio={
  unlock(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();OUT=AC.createDynamicsCompressor();OUT.connect(AC.destination)}catch(e){AC=null;return}}else if(AC.state==='suspended')AC.resume();musStart()},
@@ -153,10 +153,8 @@ window.gameAudio={
  sfx(k){if(soundOn&&AC&&AC.state==='running')play(k)},
  /** Joue une seule note : fréquence et durée en secondes. */
  note(f,d){if(soundOn&&AC&&AC.state==='running')try{tone(f,0,d,'triangle',.12)}catch(e){}},
- /** Change de thème : 'E', 'M', 'G' ou 'D'. */
- theme(k){if(k===want)return;want=k;if(musG&&!radio){musStop();musStart()}},
- /** Station choisie : 'L', 'E', 'M', 'G', 'D', ou vide pour suivre le monde affiché. */
- set radio(k){k=THEMES[k]?k:'';if(k===radio)return;radio=k;if(musG){musStop();musStart()}},
+ /** Change de thème : 'L' (garage), 'E', 'M', 'G' ou 'D'. */
+ theme(k){if(k===want)return;want=k;if(musG){musStop();musStart()}},
  set music(v){musicOn=v;if(v)musStart();else musStop()},get music(){return musicOn},
  set sound(v){soundOn=v},get sound(){return soundOn},
  pause(p){if(AC){if(p)AC.suspend();else AC.resume()}},

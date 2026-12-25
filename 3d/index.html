@@ -22,7 +22,7 @@
 <link rel="icon" href="assets/icon-512.png">
 <title>Idle IA 3D</title>
 <script>
-const BUILD='2026-12-25.064039';
+const BUILD='2026-12-25.070922';
 window.BUILD=BUILD;
 </script>
 <link rel="stylesheet" href="style.css">
@@ -42,9 +42,7 @@ window.BUILD=BUILD;
       <div class="tools">
         <button class="round" id="travel" data-act="travel" aria-label="Voyager vers un autre monde" hidden><svg class="ic" viewBox="0 0 24 24"><use href="#i-globe"/></svg></button>
         <button class="round" id="galaxyB" data-act="galaxy" aria-label="Carte de la galaxie" hidden><svg class="ic" viewBox="0 0 24 24"><use href="#i-dyson"/></svg></button>
-        <button class="round" data-act="ride" aria-label="Monter à bord d'un véhicule" id="ride"><svg class="ic" viewBox="0 0 24 24"><use href="#i-ride"/></svg></button>
-        <button class="round" data-act="photo" aria-label="Mode photo"><svg class="ic" viewBox="0 0 24 24"><use href="#i-photo"/></svg></button>
-        <button class="round" id="expand" data-act="wide" aria-label="Agrandir la scène" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24"><use href="#i-expand"/></svg></button>
+        <button class="round" id="views" data-act="views" aria-label="Vues et photo"><svg class="ic" viewBox="0 0 24 24"><use href="#i-photo"/></svg></button>
         <button class="round" data-act="settings" aria-label="Paramètres"><svg class="ic" viewBox="0 0 24 24"><use href="#i-set"/></svg></button>
       </div>
     </header>
@@ -52,7 +50,6 @@ window.BUILD=BUILD;
     <div id="spot" hidden></div>
     <button id="iris" data-act="iris" hidden><span class="orb" aria-hidden="true"></span><span></span></button>
     <div id="rideBox"><p id="rideT"></p><div class="seg" id="rideK"></div><div class="duo"><button class="btn ghost" data-act="ridenext">Suivant</button><button class="btn" data-act="rideoff">Descendre</button></div></div>
-    <div id="tourBox"><div><b id="tourT"></b><p id="tourP"></p></div><button class="btn ghost" data-act="touroff">Finir la visite</button></div>
     <div id="photoBox"><label id="photoH">Heure <input type="range" min="0" max="24" step="0.25" aria-label="Heure de la photo"></label><div class="duo"><button class="btn ghost" data-act="photooff">Fermer</button><button class="btn ghost" id="photoW" data-act="photosky"></button><button class="btn" data-act="shoot">Photographier</button></div></div>
     <div id="flash" aria-hidden="true"></div>
     <div id="fx"></div>
@@ -64,15 +61,15 @@ window.BUILD=BUILD;
   <section id="panel">
     <div id="event" hidden></div>
     <div id="cat" hidden></div>
-    <div id="bar"><div id="qty" role="group" aria-label="Quantité achetée"></div><button id="per" data-act="per" aria-label="Changer l'unité des gains">/tâche</button></div>
+    <div id="bar" hidden><div id="qty" role="group" aria-label="Quantité achetée"></div></div>
     <main id="scroll"><div id="galaxy"></div><div id="goal"></div><div id="list"></div><div id="shop" hidden></div><div id="city" hidden></div><div id="desk" hidden></div><div id="career" hidden></div></main>
     <button class="btn" id="galOff" data-act="galoff">Revenir aux mondes</button>
-    <nav aria-label="Sections">
+    <nav aria-label="Sections" hidden>
       <button data-act="tab" data-id="play" aria-current="page"><svg class="ic" viewBox="0 0 24 24"><use href="#i-server"/></svg><span id="playN">Startup</span></button>
-      <button data-act="tab" data-id="shop" id="tShop"><svg class="ic" viewBox="0 0 24 24"><use href="#i-bag"/></svg>Boutique</button>
-      <button data-act="tab" data-id="city" id="tCity"><svg class="ic" viewBox="0 0 24 24"><use href="#i-column"/></svg>Ville</button>
-      <button data-act="tab" data-id="desk" id="tDesk"><svg class="ic" viewBox="0 0 24 24"><use href="#i-list"/></svg>Bureau</button>
-      <button data-act="tab" data-id="career" id="tCareer"><svg class="ic" viewBox="0 0 24 24"><use href="#i-star"/></svg>Carrière</button>
+      <button data-act="tab" data-id="shop" id="tShop" hidden><svg class="ic" viewBox="0 0 24 24"><use href="#i-bag"/></svg>Boutique</button>
+      <button data-act="tab" data-id="desk" id="tDesk" hidden><svg class="ic" viewBox="0 0 24 24"><use href="#i-list"/></svg>Carnet</button>
+      <button data-act="tab" data-id="city" id="tCity" hidden><svg class="ic" viewBox="0 0 24 24"><use href="#i-column"/></svg>Ville</button>
+      <button data-act="tab" data-id="career" id="tCareer" hidden><svg class="ic" viewBox="0 0 24 24"><use href="#i-star"/></svg>Carrière</button>
     </nav>
   </section>
 </div>
@@ -82,7 +79,7 @@ window.BUILD=BUILD;
 <noscript>Ce jeu a besoin de JavaScript.</noscript>
 <script>
 // Un seul paquet de fichiers, dans l'ordre ; la version dans l'adresse évite de garder un vieux fichier en mémoire après une mise à jour.
-['vendor/three.js','config.js','js/data.js','js/icons.js','js/story.js','js/recits.js','js/ville.js','js/astres.js','js/galaxie.js','js/carnet.js','js/bureau.js','js/trouvailles.js','js/ailleurs.js','js/engine.js','js/kit.js','js/buildings.js','js/plan.js','js/cites.js','js/trajets.js','js/vie.js','js/sites.js','js/reseau.js','js/fetes.js','js/meteo.js','js/ciel.js','js/decor.js','js/carte.js','js/parade.js','js/world.js','js/audio.js','js/demo.js','js/cloud.js','js/journal.js','js/mairie.js','js/orbite.js','js/affiche.js','js/pupitre.js','js/moments.js','js/confort.js','js/cap.js','js/escale.js','js/ui.js'].forEach(f=>{
+['vendor/three.js','config.js','js/data.js','js/icons.js','js/story.js','js/recits.js','js/ville.js','js/astres.js','js/galaxie.js','js/carnet.js','js/bureau.js','js/trouvailles.js','js/ailleurs.js','js/ouvertures.js','js/engine.js','js/kit.js','js/buildings.js','js/plan.js','js/cites.js','js/trajets.js','js/vie.js','js/sites.js','js/reseau.js','js/fetes.js','js/meteo.js','js/ciel.js','js/decor.js','js/carte.js','js/parade.js','js/world.js','js/audio.js','js/demo.js','js/cloud.js','js/journal.js','js/mairie.js','js/orbite.js','js/affiche.js','js/pupitre.js','js/moments.js','js/confort.js','js/cap.js','js/escale.js','js/ui.js'].forEach(f=>{
   const s=document.createElement('script');s.src=location.protocol==='file:'?f:f+'?v='+BUILD;s.async=false;document.body.append(s);
 });
 // Mise à jour automatique, uniquement en ligne : version.json est écrit par le script de publication.

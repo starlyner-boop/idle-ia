@@ -1,17 +1,17 @@
 // PROTOTYPE - NOT FOR PRODUCTION
-// Écrans : voyages (expéditions, voisins), prochain cap, rêve de Pip, pause conseillée, vote du public. Règles dans js/ailleurs.js et js/cap.js.
+// Écrans : voyages (expéditions, voisins), prochain cap, conseil de Pip, pause conseillée. Règles dans js/ailleurs.js et js/cap.js.
 (function () {
   'use strict';
   /** @param {object} u outils de js/ui.js */
   window.createEscale = function (u) {
     const { E, world, $, esc, icon, val, fmt, hours, seconds, ask, toast, A, Pu, prefs } = u, F = E.far, p = t => `<p>${esc(t)}</p>`, wait = s => (s < 60 ? seconds(s) : hours(s + 59)), bar = v => `<span class="bar"><i style="transform:scaleX(${Math.min(1, Math.max(0, v)).toFixed(3)})"></i></span>`, pct = v => `${String(Math.round(v * 1000) / 10).replace('.', ',')} %`;
-    let active = 0, told = false, vote = null, dreams = [], tWait = 0;
+    let active = 0, told = false, dreams = [], tWait = 0;
     /** Heure du rendez-vous, écrite comme on la dirait. */
     function clock(sec) { const d = new Date(Date.now() + sec * 1000), day = Math.round((new Date(d).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 864e5); return `${day === 0 ? 'vers' : day === 1 ? 'demain vers' : `dans ${day} jours, vers`} ${d.toLocaleTimeString('fr-FR', { hour: 'numeric', minute: '2-digit' }).replace(':', '\u00a0h\u00a0')}`; }
 
     // ---------- voyages
     function trips() {
-      const x = E.S.far.ex, n = F.count(), q = F.next(); if (!F.any()) return '<p class="empty">La première expédition se prépare à 60 niveaux au total. Il faut bien trouver des sacs à dos.</p>';
+      const x = E.S.far.ex, n = F.count(), q = F.next(); 
       let h = '<p class="lead">Une équipe part, et rapporte l\'objet annoncé. Jamais de hasard. Elle continue quand le jeu est fermé.</p>';
       if (q) h += F.knock() ? `<article class="step" style="--c:#c9a6ff"><span class="tile"><span class="face">${q.v.ic}</span></span><div class="t"><h3>On sonne à la porte</h3><p>${esc(q.v.n)} ${q.n ? 'reviennent vous voir' : 'viennent se présenter'}.</p></div><button class="btn wide" data-act="welcome">Ouvrir</button></article>` : `<article class="row"><span class="tile">${icon('chat')}</span><span class="t"><b>Prochaine visite : ${esc(q.v.n)}</b><small>${Math.floor(q.at)} / ${q.need} niveaux de sphères</small>${bar(q.at / q.need)}</span></article>`;
       if (x) { const r = F.REG[x.r], o = r.L[F.got(x.r)], b = F.back(); h += `<article class="step" style="--c:${r.col}"><span class="tile"><span class="face">${o.ic}</span></span><div class="t"><h3>${esc(o.n)}</h3><p>${b ? 'L\'équipe est rentrée. La caisse attend sur le quai.' : `${esc(r.n)} · retour ${clock(F.left())}.`}</p></div>${b ? '<button class="btn wide" data-act="unpack">Ouvrir la caisse</button>' : bar(x.t / x.T)}</article>`; }
@@ -33,16 +33,6 @@
     // ---------- pause conseillée : une seule fois par séance, avec ce qui se passera en l'absence du joueur
     function rest() { const L = Cap.running(E).slice(0, 3), v = E.vault(), k = E.here(), r = E.rate(k, true); ask({ title: 'Un bon endroit pour s\'arrêter', body: p(`Vous jouez depuis ${hours(active)}. Tout continue sans vous, et rien ne se perd.`) + `<ul class="later">${r > 0 ? `<li>Vos équipes travaillent encore ${hours(v)} : environ ${val(r * v, k)}.</li>` : ''}${L.map(o => `<li><b>${esc(o.n)}</b> ${clock(o.left)}</li>`).join('')}</ul>`, buttons: [{ t: 'Encore un peu', cls: 'ghost' }, { t: 'À plus tard', fn: () => { u.save(); u.calm(); } }] }); }
 
-    // ---------- vote du public : on compte les réponses à voix haute ou dans le tchat, sans rien brancher
-    function polls() { const d = E.desk, L = []; if (!E.S.y.ct) { const o = d.offers(); L.push(['Quel contrat ?', o.map((c, i) => [`${d.client(c).n} : ${d.jobText(c).toLowerCase()}`, () => d.sign(i)])]); } if (!E.S.far.ex && F.trips().length > 1) L.push(['Où part l\'expédition ?', F.trips().slice(0, 4).map(t => [`${t.r.n} : ${t.o.n.charAt(0).toLowerCase() + t.o.n.slice(1)}`, () => F.go(t.r.id)])]); const s = d.B.styles.filter(x => d.styleOpen(x.id) && x.id !== E.S.y.style).slice(0, 4); if (s.length > 1) L.push(['Quel style pour la ville ?', s.map(x => [x.n, () => d.style(x.id)])]); return L; }
-    function openPolls() { const L = polls(); if (!L.length) { toast('Rien à faire voter maintenant. Revenez au prochain contrat.'); return; } ask({ title: 'Vote du public', text: 'Choisissez la question. Votre public répond par un numéro, vous touchez la réponse à chaque voix.', body: L.map(([q], i) => `<button class="opt" data-act="poll" data-id="${i}"><span class="t"><b>${esc(q)}</b></span></button>`).join(''), buttons: [{ t: 'Fermer', cls: 'ghost' }] }); }
-    function openPoll(i) { const q = polls()[+i]; if (!q) return; u.closeDialog(-1); vote = { q: q[0], L: q[1], n: q[1].map(() => 0), last: q[1].map(() => 0), c: 0 }; ask({ id: 'poll', title: vote.q, body: `<div class="poll">${vote.L.map(([t], j) => `<button data-act="voice" data-id="${j}"><b>${j + 1}</b><span>${esc(t)}<i></i></span><em>0</em></button>`).join('')}</div>`, buttons: [{ t: 'Annuler', cls: 'ghost', fn: () => { vote = null; } }, { t: 'Compter les voix', fn: count }] }); }
-    function voice(j) { if (!vote) return; vote.n[j]++; vote.last[j] = ++vote.c; A.sfx('buy'); const m = Math.max(...vote.n); document.querySelectorAll('.poll button').forEach((b, i) => { b.querySelector('em').textContent = vote.n[i]; b.querySelector('i').style.transform = `scaleX(${vote.n[i] / m})`; }); }
-    /** La réponse qui a le plus de voix ; à égalité, celle qui a atteint ce nombre la première. */
-    function winner(n, last) { const m = Math.max(...n); if (!m) return -1; return n.map((v, i) => [v, last[i], i]).filter(x => x[0] === m).sort((a, b) => a[1] - b[1])[0][2]; }
-    function count() { const V = vote; vote = null; if (!V) return; const w = winner(V.n, V.last); if (w < 0) { toast('Aucune voix pour l\'instant'); return; } A.sfx('pres'); world.confetti(120); V.L[w][1](); u.save(); toast(`Le public a choisi : ${V.L[w][0]}`, '#ffb020'); }
-    const live = () => `<section class="card"><h2>Jouer devant un public</h2><p>Famille, amis ou direct : le public vote, la ville obéit. Le mode direct cache votre adresse e-mail et grossit les chiffres.</p><button class="btn wide" data-act="polls">Lancer un vote</button><button class="set" data-act="pref" data-id="live"><span>Mode direct</span><b>${prefs.live ? 'oui' : 'non'}</b></button></section>`;
-
     function on(type, d) {
       switch (type) {
         case 'trip0': A.sfx('launch'); toast(`En route : ${d.r.n}`, d.r.col); break;
@@ -54,7 +44,7 @@
     }
     /** Chaque image : temps de la séance, puis la proposition de pause quand l'écran est libre. */
     function step(dt) { if (u.demo) return; active += dt; if (told || prefs.rest === false || active < tune.restAfter * 60 || (tWait += dt) < 1) return; tWait = 0; if (u.free() && !u.busy()) { told = true; rest(); } }
-    const act = { go: id => F.go(id), unpack: () => { const q = F.unpack(); if (q) { showFind(q.r, q.o, q.i, true); u.save(); } }, find: s => { const [r, i] = s.split(':'); showFind(F.REG[r], F.REG[r].L[+i], +i); }, welcome: () => { const q = F.welcome(); if (q) { showFriend(q.v, q.n, true); u.save(); } }, friend: i => showFriend(F.T.voisins[+i], 0), dream: openDream, dreamdo: doDream, polls: openPolls, poll: openPoll, voice: j => voice(+j) };
-    return { trips, next, live, on, step, act, winner, clock, rest, dot: () => F.back() || F.knock() || (F.any() && !E.S.far.ex && F.trips().length > 0), home() { active = 0; told = false; }, get active() { return active; } };
+    const act = { go: id => F.go(id), unpack: () => { const q = F.unpack(); if (q) { showFind(q.r, q.o, q.i, true); u.save(); } }, find: s => { const [r, i] = s.split(':'); showFind(F.REG[r], F.REG[r].L[+i], +i); }, welcome: () => { const q = F.welcome(); if (q) { showFriend(q.v, q.n, true); u.save(); } }, friend: i => showFriend(F.T.voisins[+i], 0), dream: openDream, dreamdo: doDream };
+    return { trips, next, on, step, act, clock, rest, dot: () => F.back() || F.knock() || (F.any() && !E.S.far.ex && F.trips().length > 0), home() { active = 0; told = false; }, get active() { return active; } };
   };
 })();

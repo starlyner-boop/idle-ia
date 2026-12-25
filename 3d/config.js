@@ -5,7 +5,7 @@
     seed: 1,
     // --- économie (valeurs d'Idle IA)
     specLevel: { value: 25, min: 5, max: 100, step: 5 },              // niveau des data scientists qui ouvre l'équipe spécialisée
-    seriesA: { value: 1e7, min: 1e5, max: 1e9, step: 1e5 },           // prix de la Série A
+    seriesA: { value: 5e6, min: 1e5, max: 1e9, step: 1e5 },           // prix de la Série A
     noReturn: { value: 1e17, min: 1e13, max: 1e20, step: 1e13 },      // prix du point de non-retour
     repBonus: { value: 0.04, min: 0.01, max: 0.2, step: 0.01 },       // gains par point de réputation
     repSpeed: { value: 0.0002, min: 0, max: 0.002, step: 0.0001 },
@@ -24,6 +24,18 @@
     eventMin: { value: 60, min: 10, max: 300, step: 5 },              // attente entre deux évènements
     eventSpread: { value: 90, min: 0, max: 300, step: 5 },
     dailySeconds: { value: 900, min: 60, max: 3600, step: 60 },
+    // --- rythme : un départ moyen, puis chaque nouveauté un peu plus loin que la précédente
+    lineCost: { value: [1.5, 6, 30, 150, 60, 40, 20, 10, 5, 2, 1], min: 0, max: 0, step: 0 }, // prix des activités terrestres, × par rapport à l'ancien jeu ; la dernière valeur sert pour toutes les suivantes
+    giftFloor: { value: 1, min: 0, max: 100, step: 1 },               // gains par seconde comptés au moins dans les récompenses
+    eventFirst: { value: 240, min: 0, max: 3600, step: 10 },          // secondes avant le premier évènement
+    openQty: { value: 25, min: 0, max: 1000, step: 5 },               // niveaux au total : achats groupés
+    openShop: { value: 900, min: 0, max: 1e6, step: 100 },            // euros gagnés : Boutique
+    openDesk: { value: 3, min: 0, max: 40, step: 1 },                 // objectifs encaissés : Carnet
+    openCity: { value: 1, min: 0, max: 12, step: 1 },                 // recherches terminées : Ville
+    openTrips: { value: 2, min: 0, max: 12, step: 1 },                // recherches terminées : Voyages
+    openCareer: { value: 0.1, min: 0, max: 1, step: 0.05 },           // part de la première revente : Carrière
+    saveHint: { value: 15, min: 1, max: 120, step: 1 },               // minutes : en dessous, on conseille d'économiser pour la grande étape
+    openEvery: { value: 25, min: 0, max: 600, step: 5 },              // secondes entre deux annonces
     // --- compte et partie en ligne (adresse et clé publiques du projet Supabase ; url vide = pas de compte)
     online: { url: 'https://uiniuqknfxhqgvqedgkn.supabase.co', key: 'sb_publishable_bsHHJaaC90766X28I3Scig_ITDHrXA2' },
     keptGames: { value: 5, min: 1, max: 20, step: 1 },                // parties remplacées gardées sur l'appareil
@@ -51,8 +63,6 @@
     cityX: { value: 1.25, min: 1, max: 3, step: 0.05 },               // gains pendant l'évènement
     citySeconds: { value: 120, min: 20, max: 600, step: 10 },
     // --- vie en ville : lois, commerce, grands projets, habitants, fêtes, catastrophes, soucoupe, Iris
-    lawTasks: { value: 60, min: 0, max: 1000, step: 10 },             // tâches terminées avant de pouvoir voter une loi
-    lawEvery: { value: 14400, min: 60, max: 86400, step: 60 },        // secondes entre deux votes sur la même île
     tradeCost: { value: 900, min: 60, max: 7200, step: 60 },          // prix d'une route, en secondes de gains, multiplié par son futur niveau
     tradeEvery: { value: 1800, min: 60, max: 14400, step: 60 },       // secondes entre deux arrivages
     tradeHold: { value: 3, min: 1, max: 20, step: 1 },                // caisses qui attendent au plus, en plus du niveau
@@ -93,7 +103,7 @@
     workTime: { value: 0.5, min: 0.05, max: 5, step: 0.05 },          // facteur sur la durée des chantiers
     workCostM: { value: 3, min: 1, max: 50, step: 0.5 },              // facteur sur la hausse du prix à chaque grade, Mars
     workCostG: { value: 3.5, min: 1, max: 50, step: 0.5 },            // Ganymède
-    workCostD: { value: 5,   min: 1, max: 50, step: 0.5 },            // station solaire
+    workCostD: { value: 4.6, min: 1, max: 50, step: 0.5 },            // station solaire
     // --- bureau
     breakEvery: { value: 180, min: 10, max: 3600, step: 10 },         // secondes de jeu entre deux percées de recherche
     breakPart: { value: 0.02, min: 0, max: 0.5, step: 0.005 },        // part de la recherche gagnée par percée
@@ -101,15 +111,7 @@
     breakMin: { value: 60, min: 0, max: 3600, step: 10 },             // et au moins autant de secondes
     quizEvery: { value: 600, min: 0, max: 86400, step: 60 },          // secondes entre deux concours récompensés
     quizSeconds: { value: 8, min: 0, max: 120, step: 1 },             // secondes de gains par bonne réponse
-    runsAfter: { value: 2, min: 0, max: 50, step: 1 },                // reventes avant les défis de départ
-    giftMinutes: { value: 45, min: 1, max: 600, step: 5 },            // minutes de gains : carte de 7 tampons, capsule
-    capsuleDays: { value: 7, min: 0.001, max: 365, step: 1 },         // jours avant d'ouvrir la capsule
-    daySeconds: { value: 40, min: 0, max: 600, step: 5 },             // secondes de gains par bonne réponse au concours du jour
-    memoSeconds: { value: 25, min: 0, max: 600, step: 5 },            // secondes de gains par mélodie répétée
-    museumEvery: { value: 3, min: 1, max: 20, step: 1 },              // points de curiosité par pièce du musée
     museumBonus: { value: 0.02, min: 0, max: 0.5, step: 0.01 },       // gains en plus par pièce visitée
-    nightCrate: { value: 600, min: 10, max: 7200, step: 30 },         // secondes de gains par cargaison de nuit
-    foreGrade: { value: 3, min: 0, max: 10, step: 1 },                // grade sur Mars qui ouvre les contremaîtres
     // --- galaxie (après la sphère de Dyson)
     starTiers: { value: [10, 25, 50, 100, 150, 200, 300], min: 0, max: 0, step: 0 }, // niveaux où une sphère double
     sunRate: { value: 1, min: 0.1, max: 100, step: 0.1 },             // énergie du Soleil par seconde
@@ -129,10 +131,10 @@
     linkX: { value: 0.25, min: 0, max: 5, step: 0.05 },               // énergie en plus par lien
     groupX: { value: 2, min: 1, max: 10, step: 0.5 },                 // énergie d'une constellation complète
     holeCost: { value: 4000, min: 1, max: 1e9, step: 100 },           // prix de la première étape du trou noir
-    holeCostX: { value: 4, min: 1, max: 100, step: 1 },
+    holeCostX: { value: 3.6, min: 1, max: 100, step: 1 },
     holeTime: { value: 0.5, min: 0.01, max: 20, step: 0.1 },            // facteur sur la durée des étapes
     endUni: { value: 3, min: 1, max: 20, step: 1 },                   // la fin arrive au trou noir de cet univers
-    uniCost: { value: 3, min: 1, max: 100, step: 0.5 },               // prix des sphères et du trou noir, × par univers
+    uniCost: { value: 3.4, min: 1, max: 100, step: 0.5 },               // prix des sphères et du trou noir, × par univers
     uniX: { value: 0.5,min: 0, max: 20, step: 0.5 },                   // énergie en plus par univers déjà allumé
     shards: { value: 3, min: 1, max: 20, step: 1 },                   // éclats gagnés en allumant un univers
     starAway: { value: 0.3, min: 0, max: 1, step: 0.05 },             // part de l'énergie produite pendant une absence
@@ -144,12 +146,12 @@
     findBonus: { value: 0.01, min: 0, max: 0.2, step: 0.005 },        // gains en plus par objet
     regionBonus: { value: 0.1, min: 0, max: 2, step: 0.05 },          // gains en plus par région complète
     friendEvery: { value: 70, min: 1, max: 1000, step: 5 },           // niveaux de sphères entre deux visites de voisins
-    friendLate: { value: 1.3, min: 0.5, max: 5, step: 0.05 },         // le même écart, × à partir du troisième univers
+    friendLate: { value: 1.1, min: 0.5, max: 5, step: 0.05 },         // le même écart, × à partir du troisième univers
     friendBonus: { value: 0.03, min: 0, max: 1, step: 0.01 },         // énergie des étoiles en plus par épisode
     dreamWithin: { value: 600, min: 10, max: 36000, step: 30 },       // secondes : un achat attendu et remboursé avant est jugé sur son gain
     restAfter: { value: 45, min: 1, max: 600, step: 5 },              // minutes de jeu avant de proposer une pause
     // --- image
-    sleepAfter: { value: 30, min: 10, max: 300, step: 5 },            // secondes sans toucher avant la contemplation
+    sleepAfter: { value: 90, min: 10, max: 300, step: 5 },            // secondes sans toucher avant la contemplation
     bloom: { value: 0.55, min: 0, max: 2, step: 0.05 },               // halo des lumières
     cameraSway: { value: 0.12, min: 0, max: 0.5, step: 0.02 },        // balancement lent de la caméra
     launchSeconds: { value: 9, min: 4, max: 20, step: 1 },            // durée du décollage

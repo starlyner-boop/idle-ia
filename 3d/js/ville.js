@@ -1,5 +1,5 @@
 // PROTOTYPE - NOT FOR PRODUCTION
-// Les règles de la vie en ville : lois, commerce entre planètes, grands projets, habitants, fêtes, catastrophes, soucoupe, Iris.
+// Les règles de la vie en ville : commerce entre planètes, grands projets, habitants, fêtes, catastrophes, soucoupe, Iris.
 // Calcul pur, sans image. Tout est rangé dans S.c. Rien ici ne retire quoi que ce soit au joueur, même quand il ignore tout.
 (function (root) {
   'use strict';
@@ -15,7 +15,7 @@
   function createVille(io) {
     const { R, TUNE, emit } = io, C = () => io.S().c, LAW = Object.fromEntries(R.laws.map(l => [l.id, l])), WISH = Object.fromEntries(R.wishes.map(w => [w.id, w]));
     const X = per(() => ({ mul: 1, spd: 1, cargo: 1, build: 1 })); let cat = null, nextCat = TUNE.catEvery, nextSay = 60, fxT = 0;
-    const sec = (k, s) => Math.max(k === 'E' ? 20 : 1, io.rate(k, false)) * s, give = (k, s) => { const g = sec(k, s); io.earn(k, g); return g; };
+    const sec = (k, s) => Math.max(TUNE.giftFloor, io.rate(k, false)) * s, give = (k, s) => { const g = sec(k, s); io.earn(k, g); return g; };
     const note = (ty, x) => { const L = C().log; L.push({ t: io.now(), ty, x: x || '' }); if (L.length > 12) L.shift(); };
 
     /** Recalcule les bonus de la ville. Sans loi, route, projet ni fin, tout vaut 1. */
@@ -26,15 +26,6 @@
         X[k].mul = Math.max(0.5, 1 + s.mul) * (1 + TUNE.tradeBonus * roads) * (1 + TUNE.bigBonus * built) * (c.ia.end === 'ally' ? TUNE.allyX : 1);
         X[k].spd = Math.max(0.5, 1 + s.spd) * (c.ia.end === 'free' ? TUNE.freeX : 1); X[k].cargo = Math.max(0.2, 1 + s.cargo); X[k].build = Math.max(0.2, 1 + s.build);
       }
-    }
-
-    // ---------- lois
-    const lawsOpen = () => io.S().gardes >= TUNE.lawTasks || io.S().dir, lawOf = (k, i) => C().law[k][i] || '';
-    /** Secondes avant de pouvoir revoter sur cette île. */
-    const lawWait = (k, i) => (lawOf(k, i) ? Math.max(0, TUNE.lawEvery - (io.now() - (C().lawAt[k][i] || 0)) / 1000) : 0);
-    function vote(k, i, id) {
-      const l = LAW[id], c = C(); if (!l || !l.on.includes(k) || !lawsOpen() || i < 0 || i >= io.isles(k) || lawOf(k, i) === id || lawWait(k, i) > 0) return false;
-      for (let j = 0; j < i; j++) { c.law[k][j] = c.law[k][j] || ''; c.lawAt[k][j] = c.lawAt[k][j] || 0; } c.law[k][i] = id; c.lawAt[k][i] = io.now(); refresh(); note('law', l.n); emit('law', { k, i, law: l }); return true;
     }
 
     // ---------- commerce : une route relie deux mondes ouverts
@@ -138,7 +129,7 @@
     function tick(dt) {
       const c = C(); if ((fxT += dt) >= 1) { fxT = 0; refresh(); } for (const p in c.tr) c.tr[p].a = Math.min(hold(p) * TUNE.tradeEvery, c.tr[p].a + dt); for (const k of W) if (bigNow(k) >= 0) bigAdd(k, dt * X[k].build); trapAdd(dt);
       if (awake() && !c.ia.end) c.ia.at += dt; if (awake() && (nextSay -= dt) <= 0) { nextSay = TUNE.iaSay * (0.7 + io.random() * 0.6); const t = remark('idle'); if (t) emit('iris', { t }); }
-      if (cat) { cat.left -= dt; if (cat.left <= 0) endCat(false); } else if (!c.calm && io.S().gardes >= TUNE.catTasks && (nextCat -= dt) <= 0 && !io.busy()) disaster();
+      if (cat) { cat.left -= dt; if (cat.left <= 0) endCat(false); } else if (!c.calm && io.S().gardes >= TUNE.catTasks && (!io.ready || io.ready()) && (nextCat -= dt) <= 0 && !io.busy()) disaster();
     }
     /** Rattrape une absence ; renvoie les projets finis et les caisses arrivées. */
     function away(s) { const c = C(), out = { big: [], crates: 0 }; for (const p in c.tr) { const n = landed(p); c.tr[p].a = Math.min(hold(p) * TUNE.tradeEvery, c.tr[p].a + s); out.crates += landed(p) - n; } for (const k of W) { const i = bigAdd(k, s * X[k].build, true); if (i >= 0) out.big.push({ k, i, n: bigName(k, i) }); } trapAdd(s); if (awake() && !c.ia.end) c.ia.at += s; return out; }
@@ -156,7 +147,7 @@
       b.ia = { s: Math.floor(num(sub('ia').s, 0, R.talks.length)), t: num(sub('ia').t), end: R.ends[sub('ia').end] ? o.ia.end : '', at: num(sub('ia').at) }; b.log = arr(o.log).filter(x => x && typeof x.ty === 'string').slice(-12).map(x => ({ t: num(x.t), ty: x.ty, x: String(x.x || '').slice(0, 60) })); return b;
     }
     const clear = () => { cat = null; nextCat = TUNE.catEvery; refresh(); };
-    return { X, refresh, tick, away, load, clear, note, lawsOpen, lawOf, lawWait, vote, LAW, pairs, tradeCost, trade, landed, hold, unload, sell, bigKind, bigName, bigCost, bigTime, bigOpen, bigNow, bigDone, bigPart, bigStart, supply, resident, passer, asked, wish, need, accept, forget, park, parkCost, did, greet, season, fest, festCount, tokenReady, token, disaster, hit, get cat() { return cat; }, abducted, trapOpen, trapCost, trapPart, trap, capture, awake, talkReady, talk, answer, ending, remark, facts };
+    return { X, refresh, tick, away, load, clear, note, pairs, tradeCost, trade, landed, hold, unload, sell, bigKind, bigName, bigCost, bigTime, bigOpen, bigNow, bigDone, bigPart, bigStart, supply, resident, passer, asked, wish, need, accept, forget, park, parkCost, did, greet, season, fest, festCount, tokenReady, token, disaster, hit, get cat() { return cat; }, abducted, trapOpen, trapCost, trapPart, trap, capture, awake, talkReady, talk, answer, ending, remark, facts };
   }
   const API = { createVille, fresh }; if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.Ville = API;
 })(typeof window !== 'undefined' ? window : globalThis);
