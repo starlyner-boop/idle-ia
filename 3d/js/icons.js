@@ -47,6 +47,11 @@ host.innerHTML=`<svg width="0" height="0" aria-hidden="true"><defs>
 <symbol id="i-elev" viewBox="0 0 24 24"><path d="M12 5v17M5 22h14"/><rect x="9" y="11" width="6" height="5"/><circle cx="12" cy="3" r="2"/></symbol>
 <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></symbol>
 <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+<symbol id="i-photo" viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3Z"/><circle cx="12" cy="13" r="3.6"/></symbol>
+<symbol id="i-ride" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="13" rx="3"/><path d="M5 10h14M9 13h.01M15 13h.01M8 16l-3 5M16 16l3 5M7 19h10"/></symbol>
+<symbol id="i-isle" viewBox="0 0 24 24"><path d="M2 17c3-6 6-8 10-8s7 2 10 8Z"/><path d="M12 9V3l5 2-5 2M2 21c2-1.500 4-1.500 6 0 2 1.500 4 1.500 6 0 2-1.500 4-1.500 7 0"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v8l-9 5-9-5Z"/><path d="M3 8l9 5 9-5M12 13v8"/></symbol>
+<symbol id="i-column" viewBox="0 0 24 24"><path d="M4 21h16M6 21V9M18 21V9M10 21V9M14 21V9M3 9h18L12 3Z"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
 <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M12 2.5c3.5 3 4.5 7 4 11.5H8c-.500-4.500.500-8.500 4-11.500Z"/><path d="M8 11l-3 5h3.500M16 11l3 5h-3.500M12 17v4.500"/><circle cx="12" cy="9" r="1.500"/></symbol>
 </defs></svg>`;

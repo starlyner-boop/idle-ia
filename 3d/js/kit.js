@@ -111,6 +111,7 @@
         const s = this.a[this.i], a = Math.random() * 6.283, r = Math.random(), up = kind === 'pop' ? 7 + 6 * Math.random() : kind === 'dust' ? 1.5 * Math.random() : kind === 'fire' ? -9 - 5 * Math.random() : 0.6 + Math.random();
         const h = kind === 'dust' ? 3 + 3 * r : kind === 'pop' ? 3.5 * r : kind === 'fire' ? 1.2 * r : 2.4 * r;
         Object.assign(s, { x: x + Math.cos(a) * spread * r, y, z: z + Math.sin(a) * spread * r, vx: Math.cos(a) * h, vy: up, vz: Math.sin(a) * h, g: kind === 'pop' ? -14 : 0, drag: kind === 'dust' || kind === 'smoke' ? 2.2 : 0.4, size: size * (0.6 + Math.random() * 0.8), grow: kind === 'smoke' ? 1.6 : 0, max: 0.6 + Math.random() * (kind === 'smoke' ? 1.8 : 0.9), rot: Math.random() * 6 });
+        if (kind === 'star') { const u = Math.random() * 2 - 1, q = Math.sqrt(1 - u * u), w = 7 + Math.random() * 2; Object.assign(s, { x, y, z, vx: Math.cos(a) * q * w * spread, vy: u * w * spread, vz: Math.sin(a) * q * w * spread, g: -3.4, drag: 1.5, max: 1.1 + Math.random() * 0.7 }); } // feu d'artifice
         s.life = s.max; this.m.setColorAt(this.i, COL.set(cols[Math.floor(Math.random() * cols.length)])); this.i = (this.i + 1) % this.n;
       }
       this.m.instanceColor.needsUpdate = true;

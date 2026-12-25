@@ -30,28 +30,31 @@
 
   /**
    * @param {HTMLCanvasElement} canvas
-   * @param {{pick:(id:string)=>void, touch:()=>void, grew:(line:object, cells:number)=>void, sky:(dark:boolean)=>void, sfx:(sound:string)=>void, hour:()=>number, tune:object}} io
+   * @param {{pick:(id:string)=>void, touch:()=>void, grew:(line:object, cells:number)=>void, sky:(dark:boolean)=>void, sfx:(sound:string)=>void, hour:()=>number, seconds:()=>number, tidy?:()=>boolean, weather:()=>string|null, spot:(what:object|null)=>void, cargo:()=>void, tune:object}} io
    */
   function createWorld(canvas, io) {
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const R = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     R.toneMapping = THREE.NoToneMapping; R.shadowMap.type = THREE.PCFShadowMap; R.shadowMap.autoUpdate = false;
-    const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 1, 400), hemi = new THREE.HemisphereLight(), sun = new THREE.DirectionalLight();
-    sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = 0.05; sun.shadow.bias = -0.0006; scene.add(hemi, sun, sun.target);
-    const root = new THREE.Group(), sky = new THREE.Group(), sparks = new Sparks(); scene.add(root, sky, sparks.m);
-    let comp = null, bloom = null, high = false, wide = 0, W = 1, H1 = 1, k = null, moodK = null, plots = {}, map = null, state = null, dark = null, lightT = 9, stars0 = null, frameN = 0, time = 0, flight = null, trip = null, cover = null, pad = null, padKey = '';
+    const scene = new THREE.Scene(), far = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 1, 400), hemi = new THREE.HemisphereLight(), sun = new THREE.DirectionalLight();
+    sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = 0.05; sun.shadow.bias = -0.0006; scene.add(hemi, sun, sun.target); const hemi2 = new THREE.HemisphereLight(), sun2 = new THREE.DirectionalLight(); // le ciel est une scène à part, dessinée derrière : rien ne peut passer devant les îles
+    R.autoClear = false;
+    const root = new THREE.Group(), sky = new THREE.Group(), sparks = new Sparks(); scene.add(root, sparks.m); far.add(sky, hemi2, sun2, sun2.target);
+    let comp = null, bloom = null, high = false, wide = 0, W = 1, H1 = 1, k = null, moodK = null, plots = {}, map = null, state = null, dark = null, lightT = 9, stars0 = null, frameN = 0, time = 0, flight = null, trip = null, cover = null, pad = null, padKey = '', net = null, riding = null, opening = null, crate = null, air = { dark: 0, flash: 0 };
     const view = { ox: 0, oz: 0, az: 0.5, el: 0.6, zoom: 1, tx: 0, ty: 1, tz: 0, r: 12, h: 8, gaz: 0.5, gel: 0.6, gzoom: 1, gx: 0, gy: 1, gz: 0, gr: 12, gh: 8, punch: 0 };
 
-    const ciel = createCiel({ root, sky, sparks, sfx: io.sfx, still: reduce }), scenery = calm => ({ k, map, calm, agi: !!state.S.agi, az: view.az, night: cur.night });
+    const fetes = createFetes({ root, sparks, still: reduce, sfx: io.sfx }), meteo = Meteo.createMeteo({ scene, sky, still: reduce, slot: () => io.tune.weatherSlot, thunder: () => io.sfx('thunder') });
+    const ciel = createCiel({ root, sky, sparks, sfx: io.sfx, still: reduce }), scenery = calm => ({ k, map: map.home, calm, agi: !!state.S.agi, az: view.az, night: cur.night });
 
     // ---------- ciel et lumière
     function gradient(cols, t) { let c = t && t.image; if (!t) { c = document.createElement('canvas'); c.width = 4; c.height = 256; t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; } const g = c.getContext('2d'), l = g.createLinearGradient(0, 0, 0, 256); cols.forEach((x, i) => l.addColorStop([0, 0.52, 1][i], x)); g.fillStyle = l; g.fillRect(0, 0, 4, 256); t.needsUpdate = true; return t; }
-    const cur = { glow: 1, bloom: 1, dir: [14, 24, 13], night: 0 }, A = new THREE.Color(), Bc = new THREE.Color(), mix = (a, b, t) => A.set(a).lerp(Bc.set(b), t);
+    const GLOOM = { E: ['#8fa0b0', '#1c2438'], M: ['#c98a5a', '#4a2a24'] }, cur = { glow: 1, bloom: 1, dir: [14, 24, 13], night: 0, gloom: 0 }, A = new THREE.Color(), Bc = new THREE.Color(), mix = (a, b, t) => A.set(a).lerp(Bc.set(b), t);
     /** Règle le ciel et la lumière sur l'heure du monde ; Ganymède et la station gardent toujours la même. */
     function light() {
       const c = CYCLE[moodK], h = c ? io.hour() : 12, [m, n, t] = c ? Plan.lightAt(h) : [], a = MOOD[c ? c[m] : moodK], b = MOOD[c ? c[n] : moodK], q = t || 0, num = x => a[x] + (b[x] - a[x]) * q, w = { day: 0, dusk: 0.4, night: 1 };
-      scene.background = gradient(a.sky.map((x, i) => mix(x, b.sky[i], q).getStyle()), scene.background); sun.color.copy(mix(a.sun, b.sun, q)); hemi.color.copy(mix(a.up, b.up, q)); hemi.groundColor.copy(mix(a.down, b.down, q)); hemi.intensity = num('hemi'); cur.glow = num('glow'); cur.bloom = num('bloom'); cur.hour = h; cur.night = c ? w[m] + (w[n] - w[m]) * q : 1;
+      const grey = cur.gloom, dusk = GLOOM[k === 'M' ? 'M' : 'E'][w[m] > 0.7 ? 1 : 0] || '#888'; far.background = gradient(a.sky.map((x, i) => mix(x, b.sky[i], q).lerp(Bc.set(dusk), grey * 0.75).getStyle()), far.background); sun.color.copy(mix(a.sun, b.sun, q)); hemi.color.copy(mix(a.up, b.up, q)); hemi.groundColor.copy(mix(a.down, b.down, q)); hemi.intensity = num('hemi'); hemi.intensity *= 1 - 0.22 * grey; cur.glow = num('glow'); cur.bloom = num('bloom'); cur.hour = h; cur.night = c ? w[m] + (w[n] - w[m]) * q : 1;
       if (c) { const up = h >= 6 && h < 18, p = up ? (h - 6) / 12 : ((h + 6) % 24) / 12, s = Math.sin(p * PI); cur.dir = [Math.cos(p * PI) * 20, 9 + s * 15, 13]; sun.intensity = num('sunI') * clamp(0.4 + s * 3, 0.4, 1); cur.arc = [p, s, up]; } else { cur.dir = a.dir; sun.intensity = a.sunI; }
+      sun.intensity *= 1 - 0.75 * grey; hemi2.copy(hemi); sun2.color.copy(sun.color); sun2.intensity = sun.intensity; sun2.position.set(...cur.dir);
       if (!trip) MAT.glow.color.setScalar(cur.glow); if (bloom) bloom.strength = io.tune.bloom * cur.bloom; if (stars0) stars0.material.opacity = c ? 0.9 * clamp(cur.night * 1.4 - 0.4, 0, 1) : 0.85;
       const d = cur.night > 0.55; if (d !== dark) { dark = d; io.sky(d); }
     }
@@ -98,41 +101,52 @@
       for (const p of protos[id]) { const m = new THREE.InstancedMesh(p.geometry, p.material, list.length), solid = p.castShadow; list.forEach(([x, z, a = 0, t = 1, h = 1, c = 1], i) => { m.setMatrixAt(i, IM.compose(IP.set(x, 0, z), IQ.setFromAxisAngle(UP, a), IS.set(t, t * h, t))); if (solid) m.setColorAt(i, IC.setScalar(c)); }); m.castShadow = m.receiveShadow = solid; m.renderOrder = p.renderOrder; group.add(m); }
     }
     /** Rues autour des îlots donnés, sans doublon : f(x, z, longueur, vertical). */
-    function streets(f, blocks = map.blocks, done = new Set()) { for (const [x, z] of blocks) for (const [a, b, v] of [[-1, 0, 1], [1, 0, 1], [0, -1, 0], [0, 1, 0]]) { const p = [x + a * PI2 / 2, z + b * PI2 / 2], q = p.map(n => n.toFixed(1)) + '_' + v; if (!done.has(q)) { done.add(q); f(p[0], p[1], PI2, !!v); } } return done; }
+    function streets(f, blocks = map.blocks, done = new Set()) { for (const [x, z] of blocks) for (const [a, b, v] of [[-1, 0, 1], [1, 0, 1], [0, -1, 0], [0, 1, 0]]) { const p = [x + a * PI2 / 2, z + b * PI2 / 2], q = p.map(n => n.toFixed(1)) + '_' + v; if (!done.has(q) && !map.cut.has(Plan.edge(p[0], p[1], v))) { done.add(q); f(p[0], p[1], PI2, !!v); } } return done; }
     function ground(e) { // l'île : falaise, rues, arbres ou rochers
       const g = new Kit(5), L = land(e), night = k === 'E' && era(e) === 2;
       if (k === 'D') { // la station n'a pas de sol : des poutres relient les plateformes
         const beam = (x, z, l, v) => { for (const s of [-0.5, 0.5]) g.box(v ? 0.18 : l, 0.18, v ? l : 0.18, x + (v ? s : 0), -0.75, z + (v ? 0 : s), L.road); for (let q = -l / 2 + 0.6; q < l / 2; q += 1.2) g.box(v ? 1 : 0.1, 0.1, v ? 0.1 : 1, x + (v ? 0 : q), -0.72, z + (v ? q : 0), L.road); };
         for (const [x, z] of map.blocks) { beam(x, z, PI2, true); beam(x, z, PI2, false); }
-        const near = map.outer.slice(0, io.tune.cityDetail); for (const l of [...map.inner, ...near]) { g.box(5.6, 0.45, 5.6, l.x, -0.45, l.z, '#6a6480'); g.box(5.7, 0.08, 5.7, l.x, -0.2, l.z, L.lamp, { g: 'glow' }); }
+        const near = map.outer.slice(0, io.tune.cityDetail); for (const l of [...map.inner, ...near, ...map.monuments.map(([x, z]) => ({ x, z }))]) { g.box(5.6, 0.45, 5.6, l.x, -0.45, l.z, '#6a6480'); g.box(5.7, 0.08, 5.7, l.x, -0.2, l.z, L.lamp, { g: 'glow' }); }
         for (const l of near) { const b = map.blocks.reduce((a, c) => (Math.hypot(c[0] - l.x, c[1] - l.z) < Math.hypot(a[0] - l.x, a[1] - l.z) ? c : a)); const dx = b[0] - l.x, dz = b[1] - l.z; if (Math.abs(dx) > Math.abs(dz)) beam(l.x + dx / 2, l.z, Math.abs(dx), false); else beam(l.x, l.z + dz / 2, Math.abs(dz), true); }
-        const G = g.mesh(), E1 = []; streets((x, z, l, v) => E1.push([x, z, v ? PI / 2 : 0]), map.quarters); stamp(G, 'poutre', E1, q => { for (const s of [-0.5, 0.5]) q.box(PI2, 0.18, 0.18, 0, -0.75, s, L.road); for (let i = -5.5; i < 6; i += 2.2) q.box(0.12, 0.1, 1, i, -0.72, 0, L.road); q.ball(0.13, 0, -0.5, 0, L.lamp, { g: 'glow' }); }); return G;
+        const G = g.mesh(), E1 = []; streets((x, z, l, v) => E1.push([x, z, v ? PI / 2 : 0]), [...map.quarters, ...map.siteBlocks]); stamp(G, 'dalle', map.siteBlocks, q => { q.box(13.9, 0.45, 13.9, 0, -0.47, 0, '#6a6480'); q.box(14, 0.08, 14, 0, -0.24, 0, L.lamp, { g: 'glow' }); }); stamp(G, 'poutre', E1, q => { for (const s of [-0.5, 0.5]) q.box(PI2, 0.18, 0.18, 0, -0.75, s, L.road); for (let i = -5.5; i < 6; i += 2.2) q.box(0.12, 0.1, 1, i, -0.72, 0, L.road); q.ball(0.13, 0, -0.5, 0, L.lamp, { g: 'glow' }); }); return G;
       }
-      shapeSlab(g, map.outline, [[0.5, 1, 1, L.top], [1.2, 0.99, 0.96, L.side[0]], [1.9, 0.94, 0.8, L.side[1]], [2.2, 0.76, 0.42, L.side[2]]]);
+      const foam = { E: '#d8f2f8', M: '#e8b98c', G: '#e4f7fc' }[k], Ys = Reseau.SEA[k]; for (const s of map.isles) { shapeSlab(g, s.outline, [[0.5, 1, 1, L.top], [1.2, 0.99, 0.96, L.side[0]], [1.9, 0.94, 0.8, L.side[1]], [2.2, 0.76, 0.42, L.side[2]]]); const c = s.outline.c, arr = []; s.outline.forEach((a, i) => { const b = s.outline[(i + 1) % s.outline.length]; arr.push(c[0], Ys + 0.03, c[1], c[0] + (b[0] - c[0]) * 0.925, Ys + 0.03, c[1] + (b[1] - c[1]) * 0.925, c[0] + (a[0] - c[0]) * 0.925, Ys + 0.03, c[1] + (a[1] - c[1]) * 0.925); }); g.add(arr, 0, 0, 0, 1, 1, 1, foam, { flat: true }); }
       const done = streets((x, z, l, v) => { g.box(v ? 1.4 : l + 1.4, v ? 0.06 : 0.055, v ? l + 1.4 : 1.4, x, 0, z, L.road, { flat: true }); for (let q = -5; q <= 5; q += 2) { const a = x + (v ? 0 : q), b = z + (v ? q : 0); if (L.line) g.box(v ? 0.1 : 0.8, 0.02, v ? 0.8 : 0.1, a, 0.06, b, L.line, { flat: true }); else if (q === -3 || q === 3) g.ball(0.11, a + (v ? 0.62 : 0), 0.14, b + (v ? 0 : 0.62), L.lamp, { g: 'glow', det: 0 }); } });
       if (k === 'E') for (const [x, z] of map.blocks) for (const s of [-1, 1]) { g.cyl(0.05, 1.5, x + s * 6.35, 0, z + 6.35, '#5b6470', { seg: 5 }); g.ball(0.16, x + s * 6.35, 1.55, z + 6.35, night ? '#ff9aa6' : '#fff2c4', { g: 'glow', det: 0 }); }
       // arbres ou rochers : partout où rien n'est construit
-      const cell = {}, at = (x, z) => Math.round(x / PI2) + '_' + Math.round(z / PI2), put = (x, z, h) => (cell[at(x, z)] = cell[at(x, z)] || []).push([x, z, h]); for (const b of [...map.blocks, ...map.quarters]) put(b[0], b[1], PI2 / 2); for (const l of map.outer) put(l.x, l.z, 3); put(Plan.PLAZA[0] * PI2, Plan.PLAZA[1] * PI2, 5.4);
+      const cell = {}, at = (x, z) => Math.round(x / PI2) + '_' + Math.round(z / PI2), put = (x, z, h) => (cell[at(x, z)] = cell[at(x, z)] || []).push([x, z, h]); for (const b of [...map.blocks, ...map.quarters, ...map.siteBlocks]) put(b[0], b[1], PI2 / 2); for (const l of map.outer) put(l.x, l.z, 3); put(Plan.PLAZA[0] * PI2, Plan.PLAZA[1] * PI2, 5.4);
+      if (map.isles.length > 1) { const way = (x, z, v, l) => { for (let q = -l / 2; q <= l / 2; q += 1.5) put(x + (v ? 0 : q), z + (v ? q : 0), 0.9); }; for (const b of Trajets.bridges(map)) way(b.x, b.z, b.v, 2 * PI2); for (const s of Trajets.rails(map).segs) if (s.sea) way(s.x, s.z, s.v, PI2); } // rien ne pousse sur les ponts ni sous les viaducs
       const taken = (x, z, m) => { for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const b of cell[at(x + i * PI2, z + j * PI2)] || []) if (Math.abs(b[0] - x) < b[2] + m && Math.abs(b[1] - z) < b[2] + m) return true; return false; };
       const P = { a: [], b: [], c: [], d: [] }, col = night ? ['#3d5a4c', '#3d5a4c'] : ['#5aa35c', '#7fb84e'], one = (x, z) => { const r = rnd2(x, z), r2 = rnd2(z, x); if (k === 'E') P[r2 < 0.7 ? 'a' : 'b'].push([x, z, r * 6, 0.75 + r * 0.7]); else if (r2 < 0.14) P.c.push([x, z, 0, 0.7 + r * 0.5]); else if (k === 'G' && r < 0.55) P.d.push([x, z, r * 9, 0.6 + r2 * 0.9, 0.8 + r]); else P[r2 < 0.6 ? 'a' : 'b'].push([x, z, r * 9, 0.2 + r * 0.5]); };
-      const b = map.box, dens = k === 'E' ? 0.62 : 0.5; for (let i = Math.floor(b.x0 / 1.7) - 3; i < b.x1 / 1.7 + 3; i++) for (let j = Math.floor(b.z0 / 1.7) - 3; j < b.z1 / 1.7 + 3; j++) { const r = rnd2(i, j), x = i * 1.7 + (r - 0.5), z = j * 1.7 + (rnd2(j, i) - 0.5), c = map.outline.c, m = Math.hypot(x - c[0], z - c[1]), f = (m + 2) / m; if (rnd2(i + 9, j) < dens && !taken(x, z, 0.75) && Plan.inside(map.outline, c[0] + (x - c[0]) * f, c[1] + (z - c[1]) * f)) one(x, z); }
+      const dens = k === 'E' ? 0.62 : 0.5; for (const s of map.isles) { const T = s.outline, c = T.c, X = T.map(q => q[0]), Z = T.map(q => q[1]), i1 = Math.max(...X) / 1.7, j1 = Math.max(...Z) / 1.7; for (let i = Math.floor(Math.min(...X) / 1.7); i < i1; i++) for (let j = Math.floor(Math.min(...Z) / 1.7); j < j1; j++) { if (rnd2(i + 9, j) >= dens) continue; const r = rnd2(i, j), x = i * 1.7 + (r - 0.5), z = j * 1.7 + (rnd2(j, i) - 0.5); if (taken(x, z, 0.75)) continue; const m = Math.hypot(x - c[0], z - c[1]), f = (m + 2) / m; if (Plan.inside(T, c[0] + (x - c[0]) * f, c[1] + (z - c[1]) * f)) one(x, z); } }
       for (const [x, z] of map.free) for (let i = 0; i < 4; i++) one(x + (rnd2(x + i, z) - 0.5) * 4.6, z + (rnd2(z, x + i) - 0.5) * 4.6);
       const G = g.mesh(), E1 = [], id = k + (night ? 2 : 0);
       if (k === 'E') { stamp(G, id + 'arbre', P.a, q => PROPS.tree(q, 0, 0, 0, 1, col[0])); stamp(G, id + 'arbre2', P.b, q => PROPS.tree(q, 0, 0, 0, 1, col[1])); }
       else { stamp(G, id + 'roche', P.a, q => q.ball(1, 0, 0.3, 0, k === 'G' ? '#b4cddd' : '#a9522c', { sy: 0.75 })); stamp(G, id + 'roche2', P.b, q => q.ball(1, 0, 0.3, 0, k === 'G' ? '#b4cddd' : '#e09a62', { sy: 0.75 })); stamp(G, id + 'cratere', P.c, q => q.ring(1, 0.2, 0, 0, 0, k === 'G' ? '#e4f1f8' : '#b8622f')); stamp(G, id + 'glace', P.d, q => q.cone(0.32, 1.4, 0, -0.05, 0, '#d4eefa', { seg: 5 })); }
-      const Q = map.quarters.slice(); if (Plan.inside(map.outline, Plan.PLAZA[0] * PI2, Plan.PLAZA[1] * PI2 + 7.5)) Q.push(Plan.PLAZA.map(v => v * PI2));
+      const Q = [...map.quarters, ...map.siteBlocks]; if (Plan.inside(map.outline, Plan.PLAZA[0] * PI2, Plan.PLAZA[1] * PI2 + 7.5)) Q.push(Plan.PLAZA.map(v => v * PI2));
       streets((x, z, l, v) => E1.push([x, z, v ? PI / 2 : 0]), Q, done);
       stamp(G, id + 'rue' + (k === 'E' ? era(e) : ''), E1, q => { q.box(PI2 + 1.4, 0.05, 1.4, 0, 0, 0, L.road, { flat: true }); if (L.line) for (const i of [-4.6, 0, 4.6]) q.box(1.4, 0.02, 0.1, i, 0.05, 0, L.line, { flat: true }); q.cyl(0.05, 1.5, 3, 0, 0.62, '#5b6470', { seg: 4 }); q.ball(0.17, 3, 1.5, 0.62, L.lamp || (night ? '#ff9aa6' : '#fff2c4'), { g: 'glow' }); });
       return G;
     }
     /** Lieux de vie : ceux du centre en détail et animés, ceux des quartiers en version légère, dessinés par lots. */
     function living(e) {
-      const g = new Kit(11), v = k === 'E' ? era(e) : 0, near = map.outer.slice(0, io.tune.cityDetail), rest = map.outer.slice(io.tune.cityDetail), c = map.outline.c, sets = {}, R1 = Math.max(1, ...rest.map(l => Math.hypot(l.x - c[0], l.z - c[1]))); for (const l of [...map.inner, ...near]) VIE.live(g, k, l, v); const G = g.mesh();
-      for (const l of rest) { const dx = l.x - c[0], dz = l.z - c[1], d = Math.hypot(dx, dz), u = d / R1 + (l.h - 0.5) * 0.16, front = (dx * Math.sin(0.48) + dz * Math.cos(0.48)) / d, t = VIE.far(k, l, v, u > 0.8 && d > 60 ? 'edge' : u < 0.62 || d < 60 ? 'core' : 'mid', front > 0.1 && d < 90); (sets[t.id] = sets[t.id] || { make: t.make, L: [] }).L.push([l.x, l.z, k === 'D' ? 0 : [0, 0, PI / 2, 0][Math.floor(l.h * 4001) % 4], 1, 0.88 + rnd2(l.z, l.x) * 0.3, 0.92 + rnd2(l.x, l.z) * 0.12]); }
+      const g = new Kit(11), v = k === 'E' ? era(e) : 0, near = map.outer.slice(0, io.tune.cityDetail), rest = map.outer.slice(io.tune.cityDetail), c = map.outline.c, sets = {}, R1 = Math.max(40, ...rest.filter(l => !l.i).map(l => Math.hypot(l.x - c[0], l.z - c[1]))); for (const l of [...map.inner, ...near]) VIE.live(g, k, l, v); const G = g.mesh();
+      for (const l of rest) { const dx = l.x - c[0], dz = l.z - c[1], d = Math.hypot(dx, dz), u = d / R1 + (l.h - 0.5) * 0.16, front = (dx * Math.sin(0.48) + dz * Math.cos(0.48)) / d, s = map.isles[l.i], row = Math.round((l.b[1] - s.z) / PI2), zone = l.i ? (rnd2(l.x + 3, l.z) < 0.16 ? 'mid' : Cites.zone(k, l.i)) : map.isles.length === 1 && u > 0.8 && d > 60 ? 'edge' : u < 0.62 || d < 60 ? 'core' : 'mid', t = VIE.far(k, l, v, zone, l.i ? row > 1 : front > 0.1 && d < 90); (sets[t.id] = sets[t.id] || { make: t.make, L: [] }).L.push([l.x, l.z, k === 'D' ? 0 : [0, 0, PI / 2, 0][Math.floor(l.h * 4001) % 4], 1, 0.88 + rnd2(l.z, l.x) * 0.3, 0.92 + rnd2(l.x, l.z) * 0.12]); }
       for (const id in sets) stamp(G, id, sets[id].L, q => { if (k === 'D') { q.box(5.6, 0.45, 5.6, 0, -0.45, 0, '#6a6480'); q.box(5.7, 0.08, 5.7, 0, -0.2, 0, LAND.D.lamp, { g: 'glow' }); } sets[id].make(q); });
       // la place devant la ville : un square tant qu'aucune fusée n'y est
       const [px, pz] = Plan.PLAZA.map(v => v * PI2); G.userData.plaza = null; if (Plan.inside(map.outline, px, pz + 7.5)) { const S = (G.userData.plaza = new THREE.Group()); G.add(S); for (const [i, [a, c]] of Plan.CELLS.entries()) { const l = { x: px + a, z: pz + c, h: 0.2 + i * 0.21 }, t = VIE.far(k, l, v, 'core', true); stamp(S, t.id, [[l.x, l.z]], sets[t.id] ? sets[t.id].make : q => { if (k === 'D') { q.box(5.6, 0.45, 5.6, 0, -0.45, 0, '#6a6480'); q.box(5.7, 0.08, 5.7, 0, -0.2, 0, LAND.D.lamp, { g: 'glow' }); } t.make(q); }); } }
       return G;
+    }
+
+    /** Grands lieux et monuments : gardés d'un agrandissement à l'autre, seuls les nouveaux sont construits. */
+    function landmarks(e) {
+      const U = root.userData, v = k === 'E' ? era(e) : 0, keep = new Set(), S = (U.sites = U.sites || new Map()), D = io.tune.siteDetail, lots = {}; if (U.lots) dispose(U.lots); U.lots = new THREE.Group(); root.add(U.lots);
+      const want = (id, x, z, make) => { keep.add(id); if (S.has(id)) return; const g = make(); g.position.set(x, 0, z); root.add(g); S.set(id, g); };
+      for (const s of map.isles) for (const m of s.marks) { if (s.i >= D && (m.kind === 'gare' || m.kind === 'aero')) { (lots[m.kind] = lots[m.kind] || { m, L: [] }).L.push([m.x, m.z]); continue; } want(`${v}${m.kind}${m.x.toFixed(0)}_${m.z.toFixed(0)}`, m.x, m.z, () => Sites.build(m.kind, k, v, m.w, m.h, s.i >= D)); }
+      for (const n in lots) stamp(U.lots, 'lieu' + k + v + n, lots[n].L, q => Sites.paint(q, n, k, v, lots[n].m.w, lots[n].m.h));
+      map.monuments.forEach(([x, z], i) => want('mon' + e.S.mon[i], x, z, () => Sites.monument(e.S.mon[i])));
+      for (const [id, g] of S) if (!keep.has(id)) { dispose(g); S.delete(id); }
     }
 
     // ---------- terrains et bâtiments
@@ -164,17 +178,19 @@
     // ---------- circulation
     let cars = null;
     function traffic(e) {
-      if (cars) { root.remove(cars.m); cars.m.geometry.dispose(); cars = null; } if (k === 'D') return; const n = Math.min(34, Math.round(map.blocks.length * (k === 'E' ? 1.2 + era(e) * 0.6 : 0.8)) + 1) + Math.min(110, Math.round(map.quarters.length * 0.5)); const roads = [...map.blocks, ...map.blocks, ...map.quarters.filter((_, i) => i % 2 === 0)];
+      if (cars) { root.remove(cars.m); cars.m.geometry.dispose(); cars = null; } if (k === 'D') return; const n = Math.min(34, Math.round(map.blocks.length * (k === 'E' ? 1.2 + era(e) * 0.6 : 0.8)) + 1) + Math.min(110, Math.round(map.quarters.length * 0.5)); const roads = [...map.blocks, ...map.blocks, ...map.loops.slice(map.blocks.length).filter((_, i) => i % 2 === 0)];
       const kit = new Kit(1); kit.ao = false; kit.box(1, 0.3, 0.5, 0, 0.12, 0, '#ffffff', { flat: true }); kit.box(0.5, 0.25, 0.44, -0.05, 0.42, 0, '#cfe4f2', { flat: true }); const g = kit.mesh().children[0].geometry, m = new THREE.InstancedMesh(g, new THREE.MeshLambertMaterial({ vertexColors: true }), n), cols = k === 'E' ? ['#e8573f', '#ffc94a', '#4a90d9', '#ffffff', '#6fc28a', '#b77be0'] : ['#ffffff', '#ff9350', '#ffd873'], c = new THREE.Color();
       for (let i = 0; i < n; i++) m.setColorAt(i, c.set(cols[i % cols.length])); m.frustumCulled = false; m.castShadow = true; root.add(m); cars = { m, n, roads, air: k === 'E' && era(e) > 0 };
     }
     const O = new THREE.Object3D();
-    function drive(t) { // chaque voiture fait le tour d'un îlot, à droite : les rues partagées ont donc deux sens
-      if (!cars) return; const B = cars.roads, q = PI2 / 2 - 0.36, a = 2 * q;
-      for (let i = 0; i < cars.n; i++) {
-        const [bx, bz] = B[i % B.length], fly = cars.air && i % 5 === 4; let d = (rnd2(i, 3) * 4 * a + t * (1.7 + (i % 3) * 0.35)) % (4 * a), px, pz, ry; if (d < a) { px = -q + d; pz = q; ry = 0; } else if ((d -= a) < a) { px = q; pz = q - d; ry = PI / 2; } else if ((d -= a) < a) { px = q - d; pz = -q; ry = PI; } else { d -= a; px = -q; pz = -q + d; ry = -PI / 2; }
-        O.position.set(bx + px, fly ? 5.4 + (i % 3) + Math.sin(t + i) * 0.3 : 0.06, bz + pz); O.rotation.set(0, ry, 0); O.updateMatrix(); cars.m.setMatrixAt(i, O.matrix);
-      } cars.m.instanceMatrix.needsUpdate = true;
+    /** Place de la voiture i : chacune fait le tour d'un îlot, à droite, donc les rues partagées ont deux sens. */
+    function carAt(i, t, out) {
+      const B = cars.roads, q = PI2 / 2 - 0.36, a = 2 * q; { const [bx, bz] = B[i % B.length], fly = cars.air && i % 5 === 4; let d = (rnd2(i, 3) * 4 * a + t * (1.7 + (i % 3) * 0.35)) % (4 * a), px, pz, ry; if (d < a) { px = -q + d; pz = q; ry = 0; } else if ((d -= a) < a) { px = q; pz = q - d; ry = PI / 2; } else if ((d -= a) < a) { px = q - d; pz = -q; ry = PI; } else { d -= a; px = -q; pz = -q + d; ry = -PI / 2; }
+        out.x = bx + px; out.y = fly ? 5.4 + (i % 3) + Math.sin(t + i) * 0.3 : 0.06; out.z = bz + pz; out.ry = ry; out.pitch = 0; out.h = 0.7; out.len = 1; return out; }
+    }
+    const PO = {};
+    function drive(t) {
+      if (!cars) return; for (let i = 0; i < cars.n; i++) { carAt(i, t, PO); O.position.set(PO.x, PO.y, PO.z); O.rotation.set(0, PO.ry, 0); O.updateMatrix(); cars.m.setMatrixAt(i, O.matrix); } cars.m.instanceMatrix.needsUpdate = true;
     }
 
     // ---------- pas de tir
@@ -191,19 +207,19 @@
     function frameView(e, snap) { // la vue se cale sur l'île ; quand elle devient très grande, sur le centre et ses premiers quartiers
       const ca = Math.cos(AZ), sa = Math.sin(AZ), c = map.outline.c, P = map.outline.map(([x, z]) => { const d = Math.hypot(x - c[0], z - c[1]), f = d < 46 ? 1 : (46 + (d - 46) * 0.07) / d; return [c[0] + (x - c[0]) * f, c[1] + (z - c[1]) * f]; }); if (pad) P.push([pad.x - 4, pad.z + 4], [pad.x + 4, pad.z + 4]); let u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9; for (const [x, z] of P) { const u = x * ca - z * sa, v = x * sa + z * ca; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); }
       const u = (u0 + u1) / 2, v = (v0 + v1) / 2, sky = k === 'G' ? 7 : k === 'D' ? 8 : k === 'M' ? 4 : 3.4, el = { E: 0.62, M: 0.55, G: 0.44, D: 0.44 }[k], half = (v1 - v0) / 2 * Math.sin(el);
-      Object.assign(view, { gx: u * ca + v * sa, gz: -u * sa + v * ca, gy: sky / 2, gr: (u1 - u0) / 2 + 0.4, gh: half + sky / 2 + 1, gel: el }); view.far = Math.max(...[...P, ...map.outline].map(([x, z]) => Math.hypot(x - view.gx, z - view.gz)));
+      Object.assign(view, { gx: u * ca + v * sa, gz: -u * sa + v * ca, gy: sky / 2, gr: (u1 - u0) / 2 + 0.4, gh: half + sky / 2 + 1, gel: el }); const all = map.isles.flatMap(s => [...s.outline]); view.far = Math.max(...[...P, ...all].map(([x, z]) => Math.hypot(x - view.gx, z - view.gz)));
       // recul qu'il faut pour voir toute l'île (1 = la vue normale)
-      let wu = 0, wv = 0; for (const [x, z] of map.outline) { wu = Math.max(wu, Math.abs((x - view.gx) * ca - (z - view.gz) * sa)); wv = Math.max(wv, Math.abs((x - view.gx) * sa + (z - view.gz) * ca)); } view.full = Math.max(1, wu / view.gr, (wv * Math.sin(el) + sky / 2) / view.gh);
+      let wu = 0, wv = 0; for (const [x, z] of all) { wu = Math.max(wu, Math.abs((x - view.gx) * ca - (z - view.gz) * sa)); wv = Math.max(wv, Math.abs((x - view.gx) * sa + (z - view.gz) * ca)); } view.full = Math.max(1, wu / view.gr, (wv * Math.sin(el) + sky / 2) / view.gh);
       if (snap) { view.gaz = view.az = AZ; view.gzoom = view.zoom = 1; view.ox = view.oz = 0; Object.assign(view, { tx: view.gx, ty: view.gy, tz: view.gz, r: view.gr * 1.5, h: view.gh * 1.5, el: view.gel + 0.25 }); }
     }
 
     /** Recalcule ce qui a changé dans la partie. */
     function sync(e) {
       state = e; const kk = e.here(), moved = kk !== k;
-      if (moved) { ciel.clear(); for (const id in plots) delete plots[id]; for (const c of [...root.children]) dispose(c); k = kk; cars = null; pad = null; padKey = ''; root.userData = {}; }
-      const eraN = kk === 'E' ? era(e) : 0, U = root.userData, list = shown(e), S = steps(), key = eraN + list.map(b => b.id + Plan.cellsAt(b.lv, S) + Plan.MARKS.filter(m => b.lv >= m).length + (b.lv > 0 ? '' : '-')).join(); setMood(kk === 'E' ? ['day', 'gold', 'night'][eraN] : kk);
+      if (moved) { ciel.clear(); for (const id in plots) delete plots[id]; fetes.clear(); riding = opening = crate = net = null; for (const c of [...root.children]) dispose(c); k = kk; cars = null; pad = null; padKey = ''; root.userData = {}; }
+      const eraN = kk === 'E' ? era(e) : 0, U = root.userData, list = shown(e), S = steps(), key = eraN + list.map(b => b.id + Plan.cellsAt(b.lv, S) + Plan.MARKS.filter(m => b.lv >= m).length + (b.lv > 0 ? '' : '-')).join() + '|' + e.S.mon.length; setMood(kk === 'E' ? ['day', 'gold', 'night'][eraN] : kk);
       if (U.map !== key) {
-        const had = !!U.map; U.map = key; map = Plan.plan(list, S, { ...(k === 'E' ? { margin: 2 } : { margin: 2.6, wild: 2 }), lots: io.tune.cityLots, lines: e.world(k).lines.length, paved: k === 'D' ? 1 : 3 }); for (const n of ['ground', 'city']) if (U[n]) dispose(U[n]); U.ground = ground(e); if (!U.ground.isObject3D) U.ground = U.ground.mesh(); U.city = living(e); root.add(U.ground, U.city); U.grow = had && !moved ? 0 : 9; traffic(e); if (pad) { dispose(pad.g); pad = null; } padKey = '';
+        const had = !!U.map; U.map = key; map = Plan.plan(list, S, { ...(k === 'E' ? { margin: 2 } : { margin: 2.6, wild: 2 }), lots: io.tune.cityLots, lines: e.world(k).lines.length, paved: k === 'D' ? 1 : 3, monuments: e.S.mon.length, sites: (i, n) => Cites.sites(k, i, n) }); map.siteBlocks = map.isles.flatMap(s => s.marks.flatMap(m => Array.from({ length: m.w * m.h }, (_, q) => [s.x + (m.i + q % m.w) * PI2, s.z + (m.j + Math.floor(q / m.w)) * PI2]))); { const s = map.isles[0], near = l => Math.abs(l[0] - s.x) < 36 && Math.abs(l[1] - s.z) < 36; map.home = { ...map, free: map.free.filter(near) }; } for (const n of ['ground', 'city']) if (U[n]) dispose(U[n]); U.ground = ground(e); if (!U.ground.isObject3D) U.ground = U.ground.mesh(); U.city = living(e); root.add(U.ground, U.city); landmarks(e); if (net) dispose(net.g); net = createReseau({ root, map, w: k, land: land(e), stamp, tune: io.tune }); U.grow = had && !moved ? 0 : 9; traffic(e); if (pad) { dispose(pad.g); pad = null; } padKey = '';
         for (const id in plots) if (!list.some(b => b.id === id)) { dispose(plots[id].g); delete plots[id]; }
       }
       for (const b of map.biz) {
@@ -220,7 +236,7 @@
 
     // ---------- décollage et voyage
     /** Joue le décollage du vaisseau m, puis appelle done. */
-    function launch(m, done) { if (!pad || pad.m !== m) { done(); return; } ciel.clear(); flight = { t: 0, m, done }; Object.assign(view, { gx: pad.x, gz: pad.z, gy: 4.5, gr: 7.5, gh: 7.5, gzoom: 1, gel: 0.24 }); }
+    function launch(m, done) { riding = null; if (opening) endOpening(); if (!pad || pad.m !== m) { done(); return; } ciel.clear(); flight = { t: 0, m, done }; Object.assign(view, { gx: pad.x, gz: pad.z, gy: 4.5, gr: 7.5, gh: 7.5, gzoom: 1, gel: 0.24 }); }
     function fly(dt) {
       const f = flight, T = io.tune.launchSeconds; f.t += dt; const go = Math.max(0, f.t - 3), y = 0.35 * go ** 2.35; pad.ship.position.set(f.t > 1.5 && go < 1 ? Math.sin(f.t * 60) * 0.03 : 0, y, 0);
       if (f.t > 2) { sparks.emit(pad.x, 0.4 + y, pad.z, go ? 5 : 2, ['#ffe27a', '#ff8a2a', '#ffffff'], 'fire', 0.5, 0.5); if (y < 14) sparks.emit(pad.x, 0.3, pad.z, 3, ['#ffffff', '#d8d4cc', '#b9b4ae'], 'smoke', 0.9, 2.4); }
@@ -241,11 +257,12 @@
       const f = clamp(trip.progress(), 0, 1), a = 1 - Math.min(1, f / 0.25), b = clamp((f - 0.55) / 0.45, 0, 1); trip.from.position.set(-15 - 60 * (1 - a), -9 - 5 * (1 - a), -30 - 60 * (1 - a)); trip.to.position.set(46 - 32 * b, 14 - 8 * b, -110 + 76 * b); trip.from.rotation.y += dt * 0.05; trip.to.rotation.y += dt * 0.05;
       trip.hold.position.set(Math.sin(time * 0.6) * 0.5, Math.sin(time * 0.9) * 0.35, 0); trip.ship.rotation.y = time * 0.25; trip.sp.emit(trip.hold.position.x - 3.5, trip.hold.position.y - 1, 0, 2, ['#ffe27a', '#ff8a2a', '#8fe4ff'], 'dust', 0.32, 0.35); for (const s of trip.sp.a) if (s.life > 0 && !s.t) { s.vx = -14; s.t = 1; } else if (s.life <= 0) s.t = 0; trip.sp.step(dt);
       trip.P.forEach((p, i) => { p.x -= p.v * dt; if (p.x < -32) p.x = 32; O.position.set(p.x, p.y, p.z); O.rotation.set(0, 0, 0); O.scale.set(p.v * 0.09, 1, 1); O.updateMatrix(); trip.st.setMatrixAt(i, O.matrix); }); O.scale.set(1, 1, 1); trip.st.instanceMatrix.needsUpdate = true;
-      cam.position.set(Math.sin(time * 0.13) * 3, 1.5, Math.max(19, 32 / cam.aspect)); cam.lookAt(0, 0, 0); R.render(trip.scene, cam);
+      if (cam.fov !== 30 || cam.near > 2) { cam.fov = 30; cam.near = 1; cam.far = 400; cam.updateProjectionMatrix(); } cam.position.set(Math.sin(time * 0.13) * 3, 1.5, Math.max(19, 32 / cam.aspect)); cam.lookAt(0, 0, 0); R.clear(); R.render(trip.scene, cam);
     }
 
     // ---------- image par image
-    function frame(dt, calm) {
+    let wasCalm = false;
+    function frame(dt, calm) { wasCalm = calm;
       time += dt; frameN++; dt = Math.min(dt, 0.1); if (trip) { tripFrame(dt); return; } if (!state) return;
       const e = state, ease = 1 - Math.exp(-dt * 3.2);
       for (const id in plots) {
@@ -254,20 +271,60 @@
         p.fill.scale.x = Math.max(0.001, p.wide * (lv ? (e.auto(l) && d < 0.25 ? 1 : Math.min(1, (P.p[id] || 0) / d)) : 0));
         const ask = lv > 0 && !running; p.mark.visible = ask; if (ask) { p.mark.position.x = p.mx; p.mark.position.z = p.mz; p.mark.position.y = p.h + 0.9 + Math.sin(time * 4) * 0.22; p.mark.rotation.y = time * 2; }
       }
-      for (const n of ['city', 'ground']) if (root.userData[n]) for (const a of root.userData[n].userData.anims) a.f(a.o, time, 1); if (pad) for (const c of pad.g.children) for (const a of c.userData.anims) a.f(a.o, time, 1);
+      for (const n of ['city', 'ground']) if (root.userData[n]) for (const a of root.userData[n].userData.anims) a.f(a.o, time, 1); if (pad) for (const c of pad.g.children) for (const a of c.userData.anims) a.f(a.o, time, 1); if (root.userData.sites) for (const g of root.userData.sites.values()) for (const a of g.userData.anims) a.f(a.o, time, 1);
       const U = root.userData; if (U.grow < 1.6) { U.grow += dt; const q = 1 - Math.exp(-U.grow * 4), c = map.outline.c, s = 1 - 0.07 * (1 - q) * Math.min(1, 40 / (view.far || 40)); U.ground.scale.set(s, 1, s); U.ground.position.set(c[0] * (1 - s), 0, c[1] * (1 - s)); U.city.scale.y = 0.55 + 0.45 * (1 - Math.exp(-U.grow * 5) * Math.cos(U.grow * 13)); }
-      if ((lightT += dt) > 0.4) { lightT = 0; light(); }
-      drive(time); for (const f of skyAnim) f(time); if (flight) fly(dt); else ciel.step(dt, time, scenery(calm)); sparks.step(dt);
+      meteo.force(io.weather ? io.weather() : null); air = meteo.step(dt, time, { w: k, sec: io.seconds(), view, dist: view.dist || 80 }); if (Math.abs(air.dark - cur.gloom) > 0.004) { cur.gloom = air.dark; lightT = 9; }
+      if ((lightT += dt) > 0.4) { lightT = 0; light(); } if (air.flash > 0) hemi.intensity = (cur.hemi || 1.5) + air.flash * 1.6; else cur.hemi = hemi.intensity;
+      drive(time); net.step(time); fetes.step(dt, time); if (opening) openStep(dt); crateStep(calm); for (const f of skyAnim) f(time); if (flight) fly(dt); else ciel.step(dt, time, scenery(calm)); sparks.step(dt);
       const v = view, sway = reduce ? 0 : io.tune.cameraSway; if (calm && !reduce) v.gaz += dt * 0.05; for (const [a, b] of [['az', 'gaz'], ['el', 'gel'], ['ty', 'gy'], ['r', 'gr'], ['h', 'gh']]) v[a] += (v[b] - v[a]) * ease; v.zoom += ((flight ? 1 : calm ? Math.max(v.gzoom, v.full || 1) : v.gzoom) - v.zoom) * (calm ? ease * 0.35 : ease); v.tx += (v.gx + (flight ? 0 : v.ox) - v.tx) * ease; v.tz += (v.gz + (flight ? 0 : v.oz) - v.tz) * ease; v.punch *= Math.exp(-dt * 6); v.dist = 0;
       const az = v.az + Math.sin(time * 0.12) * sway, el = clamp(v.el, 0.12, 1.35), tan = Math.tan(cam.fov * PI / 360), dist = Math.max(v.r / (tan * cam.aspect), v.h / tan) * v.zoom * (1 - v.punch * 0.02);
       let ty = v.ty; if (flight) ty += Math.min(60, Math.max(0, pad.ship.position.y - 1) * 0.8); cam.position.set(v.tx + Math.sin(az) * Math.cos(el) * dist, ty + Math.sin(el) * dist, v.tz + Math.cos(az) * Math.cos(el) * dist); cam.lookAt(v.tx, ty, v.tz);
-      v.dist = dist; const reach = (v.far || 30) + 16, near = Math.max(1, dist - reach), sc = Math.max(0.85, dist / 88, ((v.far || 30) + 22) / 78), far = dist + 260 * sc; if (Math.abs(near - cam.near) > 2) { cam.near = near; cam.far = far; cam.updateProjectionMatrix(); }
+      if (riding) { rideStep(dt); return; } if (cam.fov !== 30) { cam.fov = 30; cam.near = -1; }
+      v.dist = dist; const reach = (v.far || 30) + 16, near = Math.max(1, dist - reach), sc = Math.max(0.85, dist / 88), end = Math.max(dist + 260 * sc, dist + reach + 90); if (Math.abs(near - cam.near) > 2 || Math.abs(end - cam.far) > 40) { cam.near = near; cam.far = end; cam.updateProjectionMatrix(); }
       sky.rotation.y = az * 0.82; sky.position.set(v.tx, 0, v.tz); sky.scale.setScalar(sc);
-      const whole = (v.far || 30) + 5, S0 = Math.min(whole, Math.max(34, dist * tan * Math.max(1, cam.aspect) * 1.9)), sh = sun.shadow.camera, part = S0 < whole, cx = part ? v.tx : v.gx, cz = part ? v.tz : v.gz; // les ombres ne couvrent que ce que l'on voit : elles restent nettes de près
+      shade(dist * tan * Math.max(1, cam.aspect) * 1.9, v.tx, v.tz); paint();
+    }
+    /** Les ombres ne couvrent que ce que l'on voit, sur size autour de (x, z) : elles restent nettes de près. */
+    function shade(size, x, z) {
+      const v = view, whole = (v.far || 30) + 5, S0 = Math.min(whole, Math.max(34, size)), sh = sun.shadow.camera, part = S0 < whole, cx = part ? x : v.gx, cz = part ? z : v.gz;
       if (Math.abs(sh.right - S0) > S0 * 0.12) { Object.assign(sh, { left: -S0, right: S0, top: S0, bottom: -S0, near: 1, far: 2 * S0 + 90 }); sh.updateProjectionMatrix(); sun.shadow.normalBias = 0.05 * Math.max(1, S0 / 50); }
       const md = cur.dir, ml = (S0 + 25) / Math.hypot(...md); sun.target.position.set(cx, 0, cz); sun.position.set(cx + md[0] * ml, md[1] * ml, cz + md[2] * ml); if (high && frameN % 3 === 0) R.shadowMap.needsUpdate = true;
-      if (comp) comp.render(); else R.render(scene, cam);
     }
+    /** Dessine le ciel, puis le monde devant. */
+    function paint() { if (comp) { comp.render(); return; } R.clear(); R.render(far, cam); R.clearDepth(); R.render(scene, cam); }
+
+    // ---------- monter à bord
+    const RP = {}, eye = new THREE.Vector3(), aim = new THREE.Vector3();
+    /** Position du véhicule (kind, i), ou null ; les voitures de quartier roulent même sans pont. */
+    function vehicle(kind, i) { if (!net) return null; if (net.count(kind)) return net.pose(kind, i); if (kind === 'car' && cars) return carAt(((i * 5) % cars.n + cars.n) % cars.n, time, RP); return null; }
+    function rideStep(dt) {
+      const p = vehicle(riding.kind, riding.i); if (!p) { riding = null; return; } const big = riding.kind === 'boat' ? 2.3 : riding.kind === 'plane' ? 1.8 : riding.kind === 'train' ? 1.35 : 0.8, a = p.ry + riding.yaw, dx = Math.cos(a), dz = -Math.sin(a), back = 5.2 * big * riding.zoom, up = p.y + p.h + (riding.kind === 'car' ? 0.3 + riding.tilt * 4 : (1 + riding.tilt * 5) * big), near = riding.t ? 1 - Math.exp(-dt * 5) : 1; riding.t += dt;
+      V.set(p.x - dx * back, up, p.z - dz * back); eye.lerp(V, near); V.set(p.x + dx * 9, p.y + p.h * 0.8 - riding.tilt * 4 + Math.sin(p.pitch || 0) * 6, p.z + dz * 9); aim.lerp(V, near); cam.position.copy(eye); cam.lookAt(aim);
+      if (cam.fov !== 56) { cam.fov = 56; cam.near = 0.3; cam.far = 900; cam.updateProjectionMatrix(); } sky.rotation.y = 0; sky.scale.setScalar(1.4); sky.position.set(eye.x, 34, eye.z); view.dist = 60; shade(60, p.x, p.z); paint();
+    }
+    /** Suit un véhicule ; kind null pour redescendre. Renvoie faux si ce véhicule n'existe pas encore. */
+    function ride(kind, i = 0) { if (!kind) { riding = null; view.ox = clamp(view.ox, -view.far, view.far); return true; } if (!vehicle(kind, i)) return false; riding = { kind, i, yaw: 0, tilt: 0.12, zoom: 1, t: 0 }; return true; }
+
+    // ---------- inauguration d'une île, cargaisons
+    /** Ruban coupé sur le pont, puis feu d'artifice et survol de la nouvelle île ; done à la fin. */
+    function inaugurate(i, done) {
+      const s = map.isles[i], l = map.links.find(q => q.b === i || q.a === i); if (!s || !l) { done(); return; } if (opening) endOpening(true); const b = Trajets.bridges(map)[map.links.indexOf(l)], d = [s.x - b.x, s.z - b.z], q = l.v ? [0, Math.sign(d[1]) * (PI2 - 1.2)] : [Math.sign(d[0]) * (PI2 - 1.2), 0], g = new THREE.Group(), post = new Kit(2); for (const a of [-1, 1]) { post.cyl(0.12, 1.7, a * 1.25, 0, 0, '#ffd166', { seg: 8 }); post.ball(0.2, a * 1.25, 1.75, 0, '#ffd166'); }
+      const half = a => { const r = new Kit(3); r.ao = false; r.box(1.25, 0.34, 0.06, -a * 0.625, -0.17, 0, '#e8273f', { flat: true }); const m = r.mesh(); m.position.set(a * 1.25, 1.3, 0); return m; }, L = half(1), M = half(-1); g.add(post.mesh(), L, M); g.position.set(b.x + q[0], 0.05, b.z + q[1]); if (!l.v) g.rotation.y = PI / 2; root.add(g); opening = { t: 0, s, g, L, M, done, cut: false, f: null }; Object.assign(view, { ox: g.position.x - view.gx, oz: g.position.z - view.gz, gzoom: Math.min(view.gzoom, 0.34), gaz: AZ });
+    }
+    function openStep(dt) {
+      const o = opening; o.t += dt; const u = clamp((o.t - 2.6) / 0.7, 0, 1); o.L.rotation.z = -u * 1.45; o.M.rotation.z = u * 1.45;
+      if (o.t > 2.6 && !o.cut) { o.cut = true; io.sfx('pres'); sparks.emit(o.g.position.x, 1.6, o.g.position.z, 40, ['#e8273f', '#ffd166', '#ffffff'], 'pop', 0.16, 1); }
+      if (o.t > 3.8 && !o.f) { Object.assign(view, { ox: o.s.x - view.gx, oz: o.s.z - view.gz, gzoom: 1.15 }); fetes.celebrate(o.s.x, o.s.z, 9); o.f = new Reseau.Fleet(root, 'voltige' + k, 5, Reseau.BODY['plane' + k]); }
+      if (o.f) { const t = o.t - 5; for (let i = 0; i < 5; i++) { const x = o.s.x - 80 + t * 34 - Math.abs(i - 2) * 5, z = o.s.z + (i - 2) * 5; o.f.set(i, x, 15 + Math.abs(i - 2) * 0.4, z, 0, 0, 1.3); if (!reduce && frameN % 2 === 0 && t > 0 && t < 5) sparks.emit(x - 3, 15.5, z, 1, [['#ff5a8a', '#5ee0ff', '#ffd166', '#6fe08a', '#a87bff'][i]], 'smoke', 0.6, 0.1); } o.f.done(); }
+      if (o.t > 10.5) endOpening();
+    }
+    function endOpening(quiet) { const o = opening; if (!o) return; opening = null; dispose(o.g); if (o.f) dispose(o.f.g); if (!quiet || o.done) o.done(); }
+    /** Pose une cargaison à toucher sur le véhicule le plus proche de la vue ; kind null pour la retirer. */
+    function cargo(kind) {
+      if (crate) { dispose(crate.g); crate = null; } if (!kind || !net || !net.count(kind)) return false; let best = 1e9, i = 0; for (let j = 0; j < net.count(kind); j++) { const p = net.pose(kind, j), d = Math.hypot(p.x - view.tx, p.z - view.tz); if (d < best) { best = d; i = j; } }
+      const q = new Kit(4); q.ao = false; q.box(1.1, 0.9, 1.1, 0, 0, 0, '#c98a4a'); for (const a of [-0.35, 0.35]) q.box(1.14, 0.94, 0.12, 0, -0.02, a, '#ffd166', { g: 'glow' }); q.cone(0.34, 0.7, 0, -0.35, 0, '#ffd166', { g: 'glow', rx: PI, seg: 6 }); crate = { g: q.mesh(), kind, i, y: 0 }; root.add(crate.g); return true;
+    }
+    function crateStep(calm) { if (!crate) return; const p = net.pose(crate.kind, crate.i); if (!p) { cargo(null); return; } crate.y = p.y + p.h + 1.6 + Math.sin(time * 3.4) * 0.25; crate.g.visible = !calm && !riding && !(io.tidy && io.tidy()); crate.g.position.set(p.x, crate.y, p.z); crate.g.rotation.y = time * 1.6; crate.g.scale.setScalar(Math.max(1, ((view.dist || 60) / 110) ** 0.8)); }
 
     // ---------- gestes
     const ray = new THREE.Raycaster(), pts = new Map(); let moved = 0, pinch = 0, slide = false;
@@ -277,19 +334,34 @@
     function pan(dx, dy) { const u = 2 * Math.tan(cam.fov * PI / 360) * (view.dist || 60) / H1, c = Math.cos(view.az), s = Math.sin(view.az), f = u / Math.max(0.35, Math.sin(view.el)), m = (view.far || 20) * 0.9; view.ox = clamp(view.ox - dx * u * c - dy * f * s, -m, m); view.oz = clamp(view.oz + dx * u * s - dy * f * c, -m, m); }
     canvas.addEventListener('pointermove', ev => {
       const o = pts.get(ev.pointerId); if (!o) return; const dx = ev.clientX - o[0], dy = ev.clientY - o[1]; moved += Math.abs(dx) + Math.abs(dy); pts.set(ev.pointerId, [ev.clientX, ev.clientY]);
-      if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) view.gzoom = clamp(view.gzoom * pinch / d, 0.2, Math.max(1.4, (view.full || 1) * 1.08)); pinch = d; pan(dx / 2, dy / 2); } else if (slide) pan(dx, dy); else if (moved > 6) { view.gaz -= dx * 0.008; view.gel = clamp(view.gel + dy * 0.006, 0.18, 1.3); }
+      if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) zoom(pinch / d); pinch = d; if (!riding) pan(dx / 2, dy / 2); } else if (riding) { riding.yaw -= dx * 0.007; riding.tilt = clamp(riding.tilt + dy * 0.004, -0.15, 1.6); } else if (slide) pan(dx, dy); else if (moved > 6) { view.gaz -= dx * 0.008; view.gel = clamp(view.gel + dy * 0.006, 0.18, 1.3); }
     });
-    const lift = ev => { if (ev.type === 'pointerup' && moved < 8 && pts.size === 1 && !trip && !flight) { const id = at(ev.clientX, ev.clientY); if (id) io.pick(id); } pts.delete(ev.pointerId); pinch = 0; };
-    canvas.addEventListener('pointerup', lift); canvas.addEventListener('pointercancel', lift); canvas.addEventListener('wheel', ev => { ev.preventDefault(); io.touch(); view.gzoom = clamp(view.gzoom * (1 + ev.deltaY * 0.001), 0.2, Math.max(1.4, (view.full || 1) * 1.08)); }, { passive: false });
+    const lift = ev => { if (ev.type === 'pointerup' && moved < 8 && pts.size === 1 && !trip && !flight && !riding) tapAt(ev.clientX, ev.clientY); pts.delete(ev.pointerId); pinch = 0; };
+    canvas.addEventListener('pointerup', lift); canvas.addEventListener('pointercancel', lift); canvas.addEventListener('wheel', ev => { ev.preventDefault(); io.touch(); zoom(1 + ev.deltaY * 0.001); }, { passive: false });
+    function zoom(f) { if (riding) riding.zoom = clamp(riding.zoom * f, 0.5, 4); else view.gzoom = clamp(view.gzoom * f, 0.12, Math.max(1.4, (view.full || 1) * 1.08)); }
     function at(cx, cy) { const b = canvas.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((cx - b.left) / b.width * 2 - 1, 1 - (cy - b.top) / b.height * 2), cam); const h = ray.intersectObjects(Object.values(plots).flatMap(p => p.hits))[0]; return h ? h.object.userData.id : null; }
+    const toScreen = (x, y, z) => { V.set(x, y, z).project(cam); return V.z > 1 || Math.abs(V.x) > 1 || Math.abs(V.y) > 1 ? null : [(V.x + 1) / 2 * W, (1 - V.y) / 2 * H1]; };
+    /** Ce que l'on a touché, dans l'ordre : une cargaison, un business, un véhicule, un grand lieu ou un monument. */
+    function tapAt(cx, cy) {
+      const b = canvas.getBoundingClientRect(), x = cx - b.left, y = cy - b.top, hit = (p, r) => p && Math.hypot(p[0] - x, p[1] - y) < r; if (crate && hit(toScreen(crate.g.position.x, crate.y + 0.3, crate.g.position.z), 34)) { io.cargo(); return; }
+      const id = at(cx, cy); if (id) { io.pick(id); return; } let best = null, bd = 22; for (const kind of ['plane', 'boat', 'train', 'car']) for (let i = 0; i < net.count(kind); i++) { const p = net.pose(kind, i), q = toScreen(p.x, p.y + p.h / 2, p.z), d = q ? Math.hypot(q[0] - x, q[1] - y) : 99; if (d < bd) { bd = d; best = { type: 'vehicle', kind, i }; } }
+      if (best) { io.spot(best); return; } const o = ray.ray.origin, d = ray.ray.direction, t = (1.5 - o.y) / d.y, gx = o.x + d.x * t, gz = o.z + d.z * t; if (t < 0) { io.spot(null); return; }
+      const m = map.monuments.findIndex(c => Math.abs(c[0] - gx) < 3.4 && Math.abs(c[1] - gz) < 3.6); if (m >= 0) { io.spot({ type: 'monument', id: state.S.mon[m] }); return; } for (const s of map.isles) { for (const q of s.marks) if (Math.abs(gx - q.x) < q.w * PI2 / 2 && Math.abs(gz - q.z) < q.h * PI2 / 2) { io.spot({ type: 'site', kind: q.kind, isle: s.i }); return; } if (map.isles.length > 1 && Math.abs(gx - s.x) < 36 && Math.abs(gz - s.z) < 36) { io.spot({ type: 'isle', isle: s.i }); return; } } io.spot(null);
+    }
+    /** Position à l'écran du haut de chaque île, pour y écrire son nom. */
+    const isles = () => (trip || flight || riding || !map ? [] : map.isles.map(s => toScreen(s.x, 15, s.z - 20)));
+    /** Amène la vue sur l'île i. */
+    function goIsle(i) { const s = map.isles[i]; if (s) Object.assign(view, { ox: s.x - view.gx, oz: s.z - view.gz, gzoom: 0.95 }); }
+    /** Photo de ce qui est à l'écran, sans l'interface. */
+    function photo() { paint(); return new Promise(done => canvas.toBlob(done, 'image/png')); }
     /** Position à l'écran (dans le canevas) du haut d'un bâtiment, ou null s'il est hors champ. */
-    function screen(id) { const p = plots[id]; if (!p || trip || flight) return null; V.set(p.g.position.x + p.mx, p.h + 0.4, p.g.position.z + p.mz).project(cam); return V.z > 1 || Math.abs(V.x) > 1 || Math.abs(V.y) > 1 ? null : [(V.x + 1) / 2 * W, (1 - V.y) / 2 * H1]; }
+    function screen(id) { const p = plots[id]; if (!p || trip || flight || riding) return null; V.set(p.g.position.x + p.mx, p.h + 0.4, p.g.position.z + p.mz).project(cam); return V.z > 1 || Math.abs(V.x) > 1 || Math.abs(V.y) > 1 ? null : [(V.x + 1) / 2 * W, (1 - V.y) / 2 * H1]; }
 
-    function quality(q) { high = q; R.shadowMap.enabled = q; R.shadowMap.needsUpdate = q; sun.castShadow = q; for (const m of Object.values(MAT)) m.needsUpdate = true; if (comp) { comp.dispose(); comp = null; } if (q) { const rt = new THREE.WebGLRenderTarget(8, 8, { type: THREE.HalfFloatType, samples: 4 }); comp = new THREE.EffectComposer(R, rt); comp.addPass(new THREE.RenderPass(scene, cam)); bloom = new THREE.UnrealBloomPass(new THREE.Vector2(8, 8), io.tune.bloom, 0.55, 1); bloom.strength = io.tune.bloom * cur.bloom; comp.addPass(bloom); comp.addPass(new THREE.OutputPass()); } resize(true); }
+    function quality(q) { high = q; R.shadowMap.enabled = q; R.shadowMap.needsUpdate = q; sun.castShadow = q; for (const m of Object.values(MAT)) m.needsUpdate = true; if (comp) { comp.dispose(); comp = null; } if (q) { const rt = new THREE.WebGLRenderTarget(8, 8, { type: THREE.HalfFloatType, samples: 4 }); comp = new THREE.EffectComposer(R, rt); comp.addPass(new THREE.RenderPass(far, cam)); const front = new THREE.RenderPass(scene, cam); front.clear = false; front.clearDepth = true; comp.addPass(front); bloom = new THREE.UnrealBloomPass(new THREE.Vector2(8, 8), io.tune.bloom, 0.55, 1); bloom.strength = io.tune.bloom * cur.bloom; comp.addPass(bloom); comp.addPass(new THREE.OutputPass()); } resize(true); }
     function resize(force) { const b = canvas.parentElement.getBoundingClientRect(), w = Math.max(1, Math.round(b.width)), h = Math.max(1, Math.round(b.height)); if (!force && w === W && h === H1) return; W = w; H1 = h; const pr = Math.min(devicePixelRatio || 1, high ? 2 : 1.25); R.setPixelRatio(pr); R.setSize(w, h, false); if (comp) { comp.setPixelRatio(pr); comp.setSize(w, h); } cam.aspect = w / h; cam.updateProjectionMatrix(); }
-    new ResizeObserver(() => resize()).observe(canvas.parentElement);
+    new ResizeObserver(() => { const w = W, h = H1; resize(); if (map && (w !== W || h !== H1)) frame(0, wasCalm); }).observe(canvas.parentElement); // redessine tout de suite : sinon l'écran clignote
     function focus(id) { const p = plots[id]; if (p) { p.pop = Math.min(p.pop, 0.3); if (view.gzoom < 0.8) { view.ox = p.g.position.x + p.mx - view.gx; view.oz = p.g.position.z + p.mz - view.gz; } } }
-    return { sync, frame, quality, resize, bump, confetti, launch, skip: endFlight, voyage, screen, focus, view, light, pass: (type, who) => ciel.go(type, scenery(false), who), get passing() { return ciel.now && ciel.now.type; }, get map() { return map; }, get hour() { return cur.hour; }, get cycle() { return !!CYCLE[moodK]; }, get flying() { return !!flight; }, get tripping() { return !!trip; }, info: () => R.info.render, get high() { return high; } };
+    return { ride, get riding() { return riding && { kind: riding.kind, i: riding.i }; }, vehicles: kind => (net && net.count(kind)) || (kind === 'car' && cars ? cars.n : 0), inaugurate, get opening() { return !!opening; }, cargo, get crate() { return crate && crate.kind; }, crateScreen: () => crate && toScreen(crate.g.position.x, crate.y + 0.3, crate.g.position.z), festival: type => (type ? fetes.start(type, map) : fetes.stop()), get party() { return fetes.now; }, meteo, isles, goIsle, photo, tapAt, sync, frame, quality, resize, bump, confetti, launch, skip: endFlight, voyage, screen, focus, view, light, pass: (type, who) => ciel.go(type, scenery(false), who), get passing() { return ciel.now && ciel.now.type; }, get map() { return map; }, get hour() { return cur.hour; }, get cycle() { return !!CYCLE[moodK]; }, get flying() { return !!flight; }, get tripping() { return !!trip; }, info: () => R.info.render, get high() { return high; } };
   }
   window.createWorld = createWorld;
 })();

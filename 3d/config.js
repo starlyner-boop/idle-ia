@@ -32,9 +32,24 @@
     cell2: { value: 50, min: 2, max: 1000, step: 1 },                 // niveau où un business prend 2 cases
     cell3: { value: 100, min: 2, max: 1000, step: 1 },                // … 3 cases
     cell4: { value: 250, min: 2, max: 1000, step: 1 },                // … 4 cases
-    cityLots: { value: 1180, min: 0, max: 2000, step: 20 },           // lieux de vie apportés par les quartiers quand tous les business sont au niveau 400
+    cityLots: { value: 1020, min: 0, max: 2000, step: 20 },           // lieux de vie apportés par les quartiers quand tous les business sont au niveau 400
     cityDetail: { value: 40, min: 0, max: 120, step: 5 },             // lieux de vie proches du centre dessinés en détail, animés
     dayMinutes: { value: 20, min: 1, max: 120, step: 1 },             // durée réelle de 24 h sur la Terre et sur Mars
+    trainSpeed: { value: 9, min: 2, max: 30, step: 1 },               // vitesse des trains, en mètres de maquette par seconde
+    trainStop: { value: 2.6, min: 0, max: 10, step: 0.2 },            // arrêt en gare, en secondes
+    planeSpeed: { value: 15, min: 5, max: 40, step: 1 },
+    boatSpeed: { value: 5, min: 1, max: 20, step: 1 },
+    siteDetail: { value: 3, min: 0, max: 16, step: 1 },               // îles dont les grands lieux sont détaillés et animés
+    weatherSlot: { value: 200, min: 40, max: 1200, step: 20 },        // durée d'un temps (pluie, neige…), en secondes
+    // --- archipel : monuments, cargaisons, évènements en ville
+    monumentBonus: { value: 0.02, min: 0, max: 0.1, step: 0.01 },     // gains par monument, sur tous les mondes
+    cargoEvery: { value: 100, min: 20, max: 600, step: 10 },          // secondes entre deux cargaisons
+    cargoTrain: { value: 10, min: 1, max: 60, step: 1 },              // secondes de gains d'une cargaison de train
+    cargoPlane: { value: 15, min: 1, max: 60, step: 1 },              // … d'avion
+    cargoBoat: { value: 25, min: 1, max: 120, step: 1 },              // … de bateau
+    cityEvery: { value: 420, min: 60, max: 1800, step: 30 },          // secondes entre deux évènements en ville
+    cityX: { value: 1.25, min: 1, max: 3, step: 0.05 },               // gains pendant l'évènement
+    citySeconds: { value: 120, min: 20, max: 600, step: 10 },
     // --- image
     sleepAfter: { value: 30, min: 10, max: 300, step: 5 },            // secondes sans toucher avant la contemplation
     bloom: { value: 0.55, min: 0, max: 2, step: 0.05 },               // halo des lumières

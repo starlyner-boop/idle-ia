@@ -519,6 +519,28 @@ const DATA = {
     ],
     txt: {"h":"Carrière orbitale","lead":"Relancez la station pour repartir plus fort, avec des éclats solaires.","pt":"Relancer la station","pd":"Chaque éclat solaire disponible ajoute 50 % aux gains de la station. Investissements, améliorations et énergie repartent de zéro ; grades, panneaux posés et grand chantier en cours sont conservés.","pn":"Éclats solaires","btn":"Nouvel équipage","col":"Investissement","u":"TWh","of":"sur la station","club":"Bourse de l'énergie","cl":"Atouts permanents payés en éclats solaires, gardés pour toujours. Un éclat dépensé ne donne plus son bonus de 50 %.","pm":"Un nouvel équipage prend les commandes et relance la chaîne de production.","rs":"Investissements, améliorations et énergie repartent de zéro ; les grades, les panneaux déjà posés et le grand chantier en cours sont conservés."}
   },
+  // monuments : un par exploit, gardés pour toujours ; chacun donne le bonus monumentBonus de config.js. L'ordre est celui des emplacements.
+  monuments: [
+    {"id":"fondateur","n":"Statue du Fondateur","d":"Avoir 4 activités sur Terre"},
+    {"id":"arc","n":"Arc de la Revente","d":"Revendre une première startup"},
+    {"id":"eveil","n":"Obélisque de l'Éveil","d":"Franchir le point de non-retour"},
+    {"id":"mars","n":"Obélisque rouge","d":"Arriver sur Mars"},
+    {"id":"glace","n":"Fontaine de glace","d":"Arriver sur Ganymède"},
+    {"id":"soleil","n":"Soleil captif","d":"Atteindre la station SSA"},
+    {"id":"archipel","n":"Porte de l'Archipel","d":"Faire naître une 2e île"},
+    {"id":"colosse","n":"Colosse","d":"Monter une activité terrestre au niveau 250"},
+    {"id":"cerveau","n":"Grand Cerveau","d":"Terminer 8 recherches"},
+    {"id":"pyramide","n":"Pyramide de la Fortune","d":"Gagner 1 Md € en carrière"},
+    {"id":"records","n":"Colonne des Records","d":"Débloquer 30 succès"},
+    {"id":"rose","n":"Rose des Vents","d":"Régner sur un archipel de 5 îles"}
+  ],
+  // évènements en ville, dès la 2e île : le bonus et la durée sont dans config.js
+  cityEvents: [
+    {"id":"concert","n":"Grand concert","d":"Toute la ville est de sortie","col":"#a87bff"},
+    {"id":"match","n":"Soir de match","d":"Le stade est plein","col":"#ff5a8a"},
+    {"id":"marathon","n":"Marathon de la ville","d":"70 coureurs dans les rues","col":"#ffb020"},
+    {"id":"ballons","n":"Fête des montgolfières","d":"Levez les yeux","col":"#2a9df4"}
+  ],
   events: [
     {"id":"vir","n":"Démo virale","d":"Tous les gains ×3 pendant 30 s","k":"mul","x":3,"s":30,"col":"#ff2e7e","ic":"spark","w":3},
     {"id":"prs","n":"Article dans la presse tech","d":"Tous les gains ×2 pendant 60 s","k":"mul","x":2,"s":60,"col":"#c77d12","ic":"news","w":3},

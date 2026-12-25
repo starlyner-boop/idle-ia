@@ -130,6 +130,8 @@ function play(k){try{
  else if(k==='cash'){const n=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain(),t=AC.currentTime;n.buffer=nz();f.type='bandpass';f.frequency.value=3000;n.connect(f);f.connect(g);g.connect(OUT);
   g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.06);n.start(t);n.stop(t+.07);
   tone(1047,.05,.05,'square',.06);tone(1568,.1,.05,'square',.06);[2093,2637].forEach(f=>tone(f,.16,.45,'square',.045))}
+ else if(k==='thunder'){const n=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain(),t=AC.currentTime+.5;n.buffer=nz();n.loop=true;f.type='lowpass';f.frequency.setValueAtTime(420,t);f.frequency.exponentialRampToValueAtTime(70,t+2);n.connect(f);f.connect(g);g.connect(OUT);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.13,t+.05);g.gain.exponentialRampToValueAtTime(.001,t+2.300);n.start(t);n.stop(t+2.400)}
+ else if(k==='shot'){tone(1800,0,.03,'square',.05);tone(900,.07,.04,'square',.05)}
  else if(k==='lvl')[523,659,784].forEach((f,i)=>tone(f,i*.07,.16,'triangle',.07));
  else if(k==='ach')[784,988,1175,1568].forEach((f,i)=>tone(f,i*.08,.22,'sine',.08));
  else if(k==='pres')[262,330,392,523,659,784,1047].forEach((f,i)=>tone(f,i*.06,.3,'triangle',.07))}catch(e){}}
@@ -138,7 +140,7 @@ function musStart(){if(!musicOn||!AC||musG)return;musG=AC.createGain();musG.gain
 /** Sons du jeu. unlock() doit être appelé sur un geste : les navigateurs refusent le son avant. */
 window.gameAudio={
  unlock(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();OUT=AC.createDynamicsCompressor();OUT.connect(AC.destination)}catch(e){AC=null;return}}else if(AC.state==='suspended')AC.resume();musStart()},
- /** Joue un bruitage : buy, cash, lvl, ach, pres, cd, go, launch, moo, abduct. */
+ /** Joue un bruitage : buy, cash, lvl, ach, pres, cd, go, launch, moo, abduct, thunder, shot. */
  sfx(k){if(soundOn&&AC&&AC.state==='running')play(k)},
  /** Change de thème : 'E', 'M', 'G' ou 'D'. */
  theme(k){if(k===want)return;want=k;if(musG){musStop();musStart()}},
