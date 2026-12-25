@@ -34,7 +34,7 @@
    */
   function createWorld(canvas, io) {
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const R = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    const R = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: matchMedia('(pointer: coarse)').matches ? 'default' : 'high-performance' });
     R.toneMapping = THREE.NoToneMapping; R.shadowMap.type = THREE.PCFShadowMap; R.shadowMap.autoUpdate = false;
     const scene = new THREE.Scene(), far = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 1, 400), hemi = new THREE.HemisphereLight(), sun = new THREE.DirectionalLight();
     sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = 0.05; sun.shadow.bias = -0.0006; scene.add(hemi, sun, sun.target); const hemi2 = new THREE.HemisphereLight(), sun2 = new THREE.DirectionalLight(); // le ciel est une scène à part, dessinée derrière : rien ne peut passer devant les îles
@@ -47,9 +47,10 @@
     const ciel = createCiel({ root, sky, sparks, sfx: io.sfx, still: reduce, taken: () => io.taken && io.taken() }), scenery = calm => ({ k, map: map.home, calm, agi: !!state.S.agi, az: view.az, night: cur.night });
 
     // ---------- vie en ville : saisons, chantiers géants, passants, catastrophes, soucoupe (js/decor.js)
-    const decor = Decor.createDecor({ root, sparks, sfx: io.sfx, still: reduce, tune: io.tune, fetes, crowd: () => (io.crowd ? io.crowd() : []), stamp: (...a) => stamp(...a) }); let season = '';
+    const decor = Decor.createDecor({ root, sparks, sfx: io.sfx, still: reduce, tune: io.tune, fetes, crowd: () => (io.crowd ? io.crowd() : []), stamp: (...a) => stamp(...a) }); let season = ''; const parade = createParade({ root, walker: j => decor.walker(j), bots: () => (state ? state.S.y.team.map(id => state.desk.BOT[id]) : []) });
     /** Change les couleurs de la saison ; les modèles déjà dessinés sont refaits. */
-    function setSeason(s) { if (s === season) return; season = s; for (const id in protos) { for (const m of protos[id]) m.geometry.dispose(); delete protos[id]; } }
+    let style = '';
+    function setSeason(s) { const st = state ? state.S.y.style : ''; if (st !== style) { style = st; Kit.tint = Parade.STYLE[st] || null; season = '?'; } if (s === season) return; season = s; for (const id in protos) { for (const m of protos[id]) m.geometry.dispose(); delete protos[id]; } }
 
     // ---------- ciel et lumière
     function gradient(cols, t) { let c = t && t.image; if (!t) { c = document.createElement('canvas'); c.width = 4; c.height = 256; t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; } const g = c.getContext('2d'), l = g.createLinearGradient(0, 0, 0, 256); cols.forEach((x, i) => l.addColorStop([0, 0.52, 1][i], x)); g.fillStyle = l; g.fillRect(0, 0, 4, 256); t.needsUpdate = true; return t; }
@@ -220,7 +221,7 @@
 
     /** Recalcule ce qui a changé dans la partie. */
     function sync(e) {
-      state = e; const kk = e.here(), moved = kk !== k;
+      state = e; const kk = e.here(), moved = kk !== k || e.S.y.style !== style;
       setSeason(kk === 'E' ? e.city.season() : ''); Kit.hue = kk === 'E' ? Decor.HUE[season] : null;
       if (moved) { ciel.clear(); decor.clear(); for (const id in plots) delete plots[id]; fetes.clear(); riding = opening = crate = net = null; for (const c of [...root.children]) dispose(c); k = kk; cars = null; pad = null; padKey = ''; root.userData = {}; }
       const eraN = kk === 'E' ? era(e) : 0, U = root.userData, list = shown(e), S = steps(), key = eraN + list.map(b => b.id + Plan.cellsAt(b.lv, S) + Plan.MARKS.filter(m => b.lv >= m).length + (b.lv > 0 ? '' : '-')).join() + '|' + e.S.mon.length; setMood(kk === 'E' ? ['day', 'gold', 'night'][eraN] : kk);
@@ -286,7 +287,7 @@
       const U = root.userData; if (U.grow < 1.6) { U.grow += dt; const q = 1 - Math.exp(-U.grow * 4), c = map.outline.c, s = 1 - 0.07 * (1 - q) * Math.min(1, 40 / (view.far || 40)); U.ground.scale.set(s, 1, s); U.ground.position.set(c[0] * (1 - s), 0, c[1] * (1 - s)); U.city.scale.y = 0.55 + 0.45 * (1 - Math.exp(-U.grow * 5) * Math.cos(U.grow * 13)); }
       meteo.force(io.weather ? io.weather() : null); air = meteo.step(dt, time, { w: k, sec: io.seconds(), view, dist: view.dist || 80, snow: k === 'E' && season === 'hiver' }); if (decor.out > 0 || cur.off) { cur.off = decor.out; lightT = 9; } if (Math.abs(air.dark - cur.gloom) > 0.004) { cur.gloom = air.dark; lightT = 9; }
       if ((lightT += dt) > 0.4) { lightT = 0; light(); } if (air.flash > 0) hemi.intensity = (cur.hemi || 1.5) + air.flash * 1.6; else cur.hemi = hemi.intensity;
-      drive(time); net.step(time); fetes.step(dt, time); decor.step(dt, time, { S: e.S, city: e.city, night: cur.night, calm, riding, dist: view.dist }); if (opening) openStep(dt); crateStep(calm); for (const f of skyAnim) f(time); if (flight) fly(dt); else ciel.step(dt, time, scenery(calm)); sparks.step(dt);
+      drive(time); net.step(time); fetes.step(dt, time); parade.step(dt, time); decor.step(dt, time, { S: e.S, city: e.city, night: cur.night, calm, riding, dist: view.dist }); if (opening) openStep(dt); crateStep(calm); for (const f of skyAnim) f(time); if (flight) fly(dt); else ciel.step(dt, time, scenery(calm)); sparks.step(dt);
       const v = view, sway = reduce ? 0 : io.tune.cameraSway; if (calm && !reduce) v.gaz += dt * 0.05; for (const [a, b] of [['az', 'gaz'], ['el', 'gel'], ['ty', 'gy'], ['r', 'gr'], ['h', 'gh']]) v[a] += (v[b] - v[a]) * ease; v.zoom += ((flight ? 1 : calm ? Math.max(v.gzoom, v.full || 1) : v.gzoom) - v.zoom) * (calm ? ease * 0.35 : ease); v.tx += (v.gx + (flight ? 0 : v.ox) - v.tx) * ease; v.tz += (v.gz + (flight ? 0 : v.oz) - v.tz) * ease; v.punch *= Math.exp(-dt * 6); v.dist = 0;
       const az = v.az + Math.sin(time * 0.12) * sway, el = clamp(v.el, 0.12, 1.35), tan = Math.tan(cam.fov * PI / 360), dist = Math.max(v.r / (tan * cam.aspect), v.h / tan) * v.zoom * (1 - v.punch * 0.02);
       let ty = v.ty; if (flight) ty += Math.min(60, Math.max(0, pad.ship.position.y - 1) * 0.8); cam.position.set(v.tx + Math.sin(az) * Math.cos(el) * dist, ty + Math.sin(el) * dist, v.tz + Math.cos(az) * Math.cos(el) * dist); cam.lookAt(v.tx, ty, v.tz);
@@ -299,10 +300,11 @@
     function shade(size, x, z) {
       const v = view, whole = (v.far || 30) + 5, S0 = Math.min(whole, Math.max(34, size)), sh = sun.shadow.camera, part = S0 < whole, cx = part ? x : v.gx, cz = part ? z : v.gz;
       if (Math.abs(sh.right - S0) > S0 * 0.12) { Object.assign(sh, { left: -S0, right: S0, top: S0, bottom: -S0, near: 1, far: 2 * S0 + 90 }); sh.updateProjectionMatrix(); sun.shadow.normalBias = 0.05 * Math.max(1, S0 / 50); }
-      const md = cur.dir, ml = (S0 + 25) / Math.hypot(...md); sun.target.position.set(cx, 0, cz); sun.position.set(cx + md[0] * ml, md[1] * ml, cz + md[2] * ml); if (high && frameN % 3 === 0) R.shadowMap.needsUpdate = true;
+      const md = cur.dir, ml = (S0 + 25) / Math.hypot(...md); sun.target.position.set(cx, 0, cz); sun.position.set(cx + md[0] * ml, md[1] * ml, cz + md[2] * ml); if (high && frameN % (pocket ? 8 : 3) === 0) R.shadowMap.needsUpdate = true;
     }
     /** Dessine le ciel, puis le monde devant. */
-    function paint() { if (comp) { comp.render(); return; } R.clear(); R.render(far, cam); R.clearDepth(); R.render(scene, cam); }
+    let pocket = false; // téléphone et tablette : moins de points, halo seulement la nuit, ombres refaites moins souvent
+    function paint() { if (comp) { if (pocket) bloom.enabled = cur.night > 0.12 || k !== 'E' || air.flash > 0; comp.render(); return; } R.clear(); R.render(far, cam); R.clearDepth(); R.render(scene, cam); }
 
     // ---------- monter à bord
     const RP = {}, eye = new THREE.Vector3(), aim = new THREE.Vector3();
@@ -372,8 +374,8 @@
     /** Position à l'écran (dans le canevas) du haut d'un bâtiment, ou null s'il est hors champ. */
     function screen(id) { const p = plots[id]; if (!p || carte || trip || flight || riding) return null; V.set(p.g.position.x + p.mx, p.h + 0.4, p.g.position.z + p.mz).project(cam); return V.z > 1 || Math.abs(V.x) > 1 || Math.abs(V.y) > 1 ? null : [(V.x + 1) / 2 * W, (1 - V.y) / 2 * H1]; }
 
-    function quality(q) { high = q; R.shadowMap.enabled = q; R.shadowMap.needsUpdate = q; sun.castShadow = q; for (const m of Object.values(MAT)) m.needsUpdate = true; if (comp) { comp.dispose(); comp = null; } if (q) { const rt = new THREE.WebGLRenderTarget(8, 8, { type: THREE.HalfFloatType, samples: 4 }); comp = new THREE.EffectComposer(R, rt); comp.addPass(new THREE.RenderPass(far, cam)); const front = new THREE.RenderPass(scene, cam); front.clear = false; front.clearDepth = true; comp.addPass(front); bloom = new THREE.UnrealBloomPass(new THREE.Vector2(8, 8), io.tune.bloom, 0.55, 1); bloom.strength = io.tune.bloom * cur.bloom; comp.addPass(bloom); comp.addPass(new THREE.OutputPass()); } resize(true); }
-    function resize(force) { const b = canvas.parentElement.getBoundingClientRect(), w = Math.max(1, Math.round(b.width)), h = Math.max(1, Math.round(b.height)); if (!force && w === W && h === H1) return; W = w; H1 = h; const pr = Math.min(devicePixelRatio || 1, high ? 2 : 1.25); R.setPixelRatio(pr); R.setSize(w, h, false); if (comp) { comp.setPixelRatio(pr); comp.setSize(w, h); } cam.aspect = w / h; cam.updateProjectionMatrix(); }
+    function quality(q, small) { high = q; pocket = !!small; R.shadowMap.enabled = q; R.shadowMap.needsUpdate = q; sun.castShadow = q; for (const m of Object.values(MAT)) m.needsUpdate = true; if (comp) { comp.dispose(); comp = null; } if (q) { const rt = new THREE.WebGLRenderTarget(8, 8, { type: THREE.HalfFloatType, samples: small ? 2 : 4 }); comp = new THREE.EffectComposer(R, rt); comp.addPass(new THREE.RenderPass(far, cam)); const front = new THREE.RenderPass(scene, cam); front.clear = false; front.clearDepth = true; comp.addPass(front); bloom = new THREE.UnrealBloomPass(new THREE.Vector2(8, 8), io.tune.bloom, 0.55, 1); bloom.strength = io.tune.bloom * cur.bloom; comp.addPass(bloom); comp.addPass(new THREE.OutputPass()); } resize(true); }
+    function resize(force) { const b = canvas.parentElement.getBoundingClientRect(), w = Math.max(1, Math.round(b.width)), h = Math.max(1, Math.round(b.height)); if (!force && w === W && h === H1) return; W = w; H1 = h; const pr = Math.min(devicePixelRatio || 1, high ? (pocket ? 1.6 : 2) : 1.25); R.setPixelRatio(pr); R.setSize(w, h, false); if (comp) { comp.setPixelRatio(pr); comp.setSize(w, h); if (pocket) bloom.setSize(w * pr / 2, h * pr / 2); } cam.aspect = w / h; cam.updateProjectionMatrix(); }
     new ResizeObserver(() => { const w = W, h = H1; resize(); if (map && (w !== W || h !== H1)) frame(0, wasCalm); }).observe(canvas.parentElement); // redessine tout de suite : sinon l'écran clignote
     function focus(id) { const p = plots[id]; if (p) { p.pop = Math.min(p.pop, 0.3); if (view.gzoom < 0.8) { view.ox = p.g.position.x + p.mx - view.gx; view.oz = p.g.position.z + p.mz - view.gz; } } }
     /** Amène la vue sur (x, z) ; zoom facultatif. */
@@ -381,7 +383,7 @@
     const goBig = i => { const p = map && map.isles[i] && decor.bigSpot(map, i); if (p) look(p[0], p[1] + 14, 0.95); }, startCat = id => { const [x, z] = decor.startCat(id); look(x, z, 0.72); view.gaz = AZ; };
     const people = () => decor, capture = () => { const n = ciel.now, p = n && n.type === 'ufo' ? n.ship.position : null; decor.capture(p); ciel.clear(); };
     const token = id => decor.token(id, view), tokenScreen = () => { const p = decor.tokenPos(); return p && toScreen(...p); }, walkerScreen = j => { const p = decor.walker(j); return p && toScreen(p.x, p.y + 1, p.z); };
-    return { galaxy, get carte() { return carte; }, look, goBig, startCat, hitCat: p => decor.hitCat(p), endCat: won => decor.endCat(won), get cat() { return decor.cat; }, get tokenOn() { return !!decor.tokenPos(); }, people, capture, finale: id => decor.finale(id), token, tokenScreen, walkerScreen, ufoScreen: () => (ciel.now && ciel.now.type === 'ufo' ? toScreen(...ciel.now.ship.position.toArray()) : null), get season() { return season; }, ride, get riding() { return riding && { kind: riding.kind, i: riding.i }; }, vehicles: kind => (net && net.count(kind)) || (kind === 'car' && cars ? cars.n : kind === 'ufo' && decor.ufo ? 1 : 0), inaugurate, get opening() { return !!opening; }, cargo, get crate() { return crate && crate.kind; }, crateScreen: () => crate && toScreen(crate.g.position.x, crate.y + 0.3, crate.g.position.z), festival: type => (type ? fetes.start(type, map) : fetes.stop()), get party() { return fetes.now; }, meteo, isles, goIsle, photo, tapAt, sync, frame, quality, resize, bump, confetti, launch, skip: endFlight, voyage, screen, focus, view, light, pass: (type, who) => ciel.go(type, scenery(false), who), get passing() { return ciel.now && ciel.now.type; }, get map() { return map; }, get hour() { return cur.hour; }, get cycle() { return !!CYCLE[moodK]; }, get flying() { return !!flight; }, get tripping() { return !!trip; }, info: () => R.info.render, get high() { return high; } };
+    return { galaxy, get carte() { return carte; }, look, goBig, startCat, hitCat: p => decor.hitCat(p), endCat: won => decor.endCat(won), get cat() { return decor.cat; }, get tokenOn() { return !!decor.tokenPos(); }, people, capture, finale: id => decor.finale(id), token, tokenScreen, walkerScreen, ufoScreen: () => (ciel.now && ciel.now.type === 'ufo' ? toScreen(...ciel.now.ship.position.toArray()) : null), get season() { return season; }, bot: i => { const p = parade.at(i); if (p) look(p[0], p[2], 0.3); }, ride, get riding() { return riding && { kind: riding.kind, i: riding.i }; }, vehicles: kind => (net && net.count(kind)) || (kind === 'car' && cars ? cars.n : kind === 'ufo' && decor.ufo ? 1 : 0), inaugurate, get opening() { return !!opening; }, cargo, get crate() { return crate && crate.kind; }, crateScreen: () => crate && toScreen(crate.g.position.x, crate.y + 0.3, crate.g.position.z), festival: type => (type ? fetes.start(type, map) : fetes.stop()), get party() { return fetes.now; }, meteo, isles, goIsle, photo, tapAt, sync, frame, quality, resize, bump, confetti, launch, skip: endFlight, voyage, screen, focus, view, light, pass: (type, who) => ciel.go(type, scenery(false), who), get passing() { return ciel.now && ciel.now.type; }, get map() { return map; }, get hour() { return cur.hour; }, get cycle() { return !!CYCLE[moodK]; }, get flying() { return !!flight; }, get tripping() { return !!trip; }, info: () => R.info.render, get high() { return high; } };
   }
   window.createWorld = createWorld;
 })();

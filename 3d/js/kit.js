@@ -21,7 +21,7 @@
     rnd() { this.seed = (this.seed * 16807) % 2147483647; return this.seed / 2147483647; }
     add(arr, x, y, z, sx, sy, sz, col, o = {}) {
       E.set(o.rx || 0, o.ry || 0, o.rz || 0); M4.compose(V.set(x, y, z), Q.setFromEuler(E), SC.set(sx, sy, sz));
-      const L = this.L[o.g || 'solid'], solid = !o.g, T = this.o; COL.set((Kit.hue && Kit.hue[col]) || col); // Kit.hue : couleurs de la saison
+      const L = this.L[o.g || 'solid'], solid = !o.g, T = this.o; COL.set((Kit.hue && Kit.hue[col]) || col); if (Kit.tint && !o.g) Kit.tint(COL); // Kit.hue : couleurs de la saison ; Kit.tint : style choisi par le joueur
       const j = solid && !o.flat ? 0.96 + this.rnd() * 0.08 : 1, r = COL.r * j, g = COL.g * j, b = COL.b * j;
       for (let i = 0; i < arr.length; i += 3) {
         V.set(arr[i], arr[i + 1], arr[i + 2]).applyMatrix4(M4); if (T) V.set((V.x * T.c + V.z * T.n) * T.s + T.x, V.y * T.s, (V.z * T.c - V.x * T.n) * T.s + T.z); L.p.push(V.x, V.y, V.z);

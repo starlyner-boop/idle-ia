@@ -89,6 +89,15 @@
     iaSay: { value: 260, min: 30, max: 3600, step: 10 },              // secondes entre deux remarques
     allyX: { value: 2, min: 1, max: 10, step: 0.5 },                  // gains après la fin « L'Alliance »
     freeX: { value: 1.5, min: 1, max: 10, step: 0.1 },                // vitesse après la fin « Le Départ »
+    // --- bureau
+    breakEvery: { value: 180, min: 10, max: 3600, step: 10 },         // secondes de jeu entre deux percées de recherche
+    breakPart: { value: 0.02, min: 0, max: 0.5, step: 0.005 },        // part de la recherche gagnée par percée
+    breakMin: { value: 60, min: 0, max: 3600, step: 10 },             // et au moins autant de secondes
+    quizEvery: { value: 600, min: 0, max: 86400, step: 60 },          // secondes entre deux concours récompensés
+    quizSeconds: { value: 8, min: 0, max: 120, step: 1 },             // secondes de gains par bonne réponse
+    runsAfter: { value: 2, min: 0, max: 50, step: 1 },                // reventes avant les défis de départ
+    giftMinutes: { value: 45, min: 1, max: 600, step: 5 },            // minutes de gains : carte de 7 tampons, capsule
+    capsuleDays: { value: 7, min: 0.001, max: 365, step: 1 },         // jours avant d'ouvrir la capsule
     // --- galaxie (après la sphère de Dyson)
     starTiers: { value: [10, 25, 50, 100, 150, 200, 300], min: 0, max: 0, step: 0 }, // niveaux où une sphère double
     sunRate: { value: 1, min: 0.1, max: 100, step: 0.1 },             // énergie du Soleil par seconde

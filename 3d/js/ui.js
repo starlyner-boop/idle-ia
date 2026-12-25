@@ -5,7 +5,7 @@
   const $ = s => document.querySelector(s), { createEngine, makeFormat, hours, seconds } = IdleEngine, Q = new URLSearchParams(location.search), A = gameAudio;
   const KEY = 'idle-ia-3d-v1', OLD_KEY = 'idle-ia-v1', PREF_KEY = 'idle-ia-3d-prefs', KNOWN_KEY = 'idle-ia-3d-deja', demo = Q.has('scene'), manual = Q.get('manual') === '1';
   const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }, del(k) { try { localStorage.removeItem(k); } catch (e) { /* stockage refusé */ } } };
-  const prefs = Object.assign({ sound: true, music: true, gfx: 'auto', sleep: true, sci: false, perMin: false }, JSON.parse(store.get(PREF_KEY) || '{}'));
+  const coarse = matchMedia('(pointer: coarse)').matches, prefs = Object.assign({ eco: coarse, sound: true, music: true, gfx: 'auto', sleep: true, sci: false, perMin: false }, JSON.parse(store.get(PREF_KEY) || '{}'));
   const savePrefs = () => { if (!demo) store.set(PREF_KEY, JSON.stringify(prefs)); };
   const fmt = makeFormat(DATA.suffixes); fmt.scientific(prefs.sci);
   let seed = +(Q.get('seed') || CONFIG.seed) || 1; if (!Q.has('seed') && !demo) seed = (Date.now() & 0x7fffffff) || 1;
@@ -23,6 +23,7 @@
   let world; try { world = createWorld($('#view'), { pick, touch, tune, hour, seconds: () => Date.now() / 1000, tidy: () => mode === 'photo', weather: () => (mode === 'photo' && shotSky ? shotSky : Q.get('meteo') || (demo ? 'clair' : null)), spot: s => showSpot(s), cargo: () => { if (E.takeCargo(world.crate)) world.cargo(null); }, crowd: () => (M ? M.crowd() : []), taken: () => E.city.abducted(), hit: () => E.city.hit(), token: () => E.city.token(), ufo: () => M.ufo(), sfx: s => A.sfx(s), sky: d => { document.documentElement.dataset.sky = d ? 'dark' : 'light'; }, grew: (l, n) => { A.sfx('ach'); toast(`${l.n} s'agrandit : ${n} cases`, l.col); } }); } catch (e) { document.body.classList.add('ready'); $('#list').innerHTML = '<p class="empty">Ce navigateur ne peut pas afficher la 3D (WebGL est absent ou désactivé). Essayez un autre navigateur ou activez l\'accélération graphique.</p>'; throw e; }
   const M = createMairie({ E, world, $, esc, icon: n => icon(n), val, hours, ask, toast, row: o => row(o), isleName: (k, i) => isleName(k, i), A, save: () => save(), free: cityFree, closeDialog: i => closeDialog(i), dropDialogs: () => dropDialogs(), board: id => board(id), showCity: () => setTab('city') });
   const Ga = createOrbite({ E, world, $, esc, icon: n => icon(n), fmt, hours, seconds, ask, toast, A, row: o => row(o), save: () => save(), mode: () => mode, setMode: m => setMode(m), dirty: () => { dirty = true; }, closeDialog: i => closeDialog(i), say: t => M.say(t), later: fn => setTimeout(fn, 900) });
+  const Pu = createPupitre({ E, world, $, esc, icon: n => icon(n), val, hours, ask, toast, A, isleName: (k, i) => isleName(k, i), save: () => save(), closeDialog: i => closeDialog(i), row: o => row(o) });
   let tab = 'play', shopTab = 'up', dirty = true, listKey = '', idle = 0, calm = false, wide = false, cine = null, voyageOf = null, sel = null, selT = 0, press = false, mute = false;
 
   // ---------- boîtes de dialogue (une à la fois, dans l'ordre)
@@ -53,7 +54,7 @@
   // ---------- ce que le moteur raconte
   function on(type, d = {}) {
     if (mute) return;
-    if (type !== 'paid') dirty = true; if (M && (M.on(type, d) || Ga.on(type, d))) return;
+    if (type !== 'paid') dirty = true; if (M && (M.on(type, d) || Ga.on(type, d) || Pu.on(type, d))) return;
     switch (type) {
       case 'paid': if (!E.auto(d.line)) A.sfx('cash'); float(d.line, d.gain, d.dur); break;
       case 'bought': {
@@ -197,6 +198,7 @@
     h += archipel(k); page('#career', h);
   }
   const renderGalaxy = () => page('#galaxy', Ga.render());
+  const renderDesk = () => page('#desk', Pu.render());
   const renderCity = () => page('#city', M.render());
 
   // ---------- archipel : îles, album, vue à bord, photo
@@ -234,12 +236,12 @@
   /** Monte dans un véhicule : « train:2 », « car » ou rien (le plus intéressant du moment). */
   function board(id) {
     const L = rideKinds(); if (!L.length) { toast('Aucun véhicule ici pour l\'instant : la capsule arrive avec la 2e île'); return; } const [t, i] = String(id || '').split(':'), kind = L.includes(t) ? t : L.includes('train') ? 'train' : L[0];
-    if (!world.ride(kind, +i || 0)) return; E.city.did('ride'); if (mode !== 'ride') { closeVoyage(); setMode('ride'); } $('#rideT').textContent = vehicleName(kind); $('#rideK').innerHTML = L.length > 1 ? L.map(x => `<button data-act="ride" data-id="${x}" aria-selected="${x === kind}">${esc(vehicleName(x))}</button>`).join('') : ''; $('#rideK').hidden = L.length < 2;
+    if (!world.ride(kind, +i || 0)) return; E.did('ride'); if (mode !== 'ride') { closeVoyage(); setMode('ride'); } $('#rideT').textContent = vehicleName(kind); $('#rideK').innerHTML = L.length > 1 ? L.map(x => `<button data-act="ride" data-id="${x}" aria-selected="${x === kind}">${esc(vehicleName(x))}</button>`).join('') : ''; $('#rideK').hidden = L.length < 2;
   }
   function openPhoto() { setMode('photo'); shotHour = null; shotSky = null; $('#photoH').hidden = !world.cycle; $('#photoH input').value = world.hour; skyLabel(); }
   const skies = () => Meteo.LIST[E.here()].map(x => x[0]), skyLabel = () => { $('#photoW').hidden = skies().length < 2; $('#photoW').textContent = shotSky && shotSky !== 'clair' ? Meteo.NAMES[shotSky] : shotSky ? 'Temps clair' : 'Météo auto'; };
   async function shoot() {
-    const f = $('#flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); A.sfx('shot'); const blob = await world.photo(); if (!blob) { toast('La photo n\'a pas pu être enregistrée'); return; } E.S.photos++; E.city.did('photo');
+    const f = $('#flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); A.sfx('shot'); const blob = await world.photo(); if (!blob) { toast('La photo n\'a pas pu être enregistrée'); return; } E.S.photos++; E.did('photo');
     const name = `idle-ia-${new Date().toLocaleString('sv').replace(/[: ]/g, '-')}.png`, file = new File([blob], name, { type: 'image/png' }); if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 20000); toast('Photo enregistrée');
   }
@@ -258,7 +260,7 @@
     put($('#place'), k === 'E' ? estab() : `${DATA[k].name} · ${DATA[k].grades[E.S[k].gr]}`); const rep = k === 'E' ? E.repFree() : E.ppFree(k); $('#rep').hidden = !rep; put($('#repN'), rep ? `${fmt(rep)} pts` : '');
     $('#travel').hidden = !(E.S.M && E.S.M.ph === 'mars'); $('#boost').hidden = !E.boostOwned(); for (const b of document.querySelectorAll('#qty button')) cls(b, 'on', b.dataset.id === E.S.qty); put($('#per'), prefs.perMin ? '/min' : '/tâche');
     const fx = E.FX.map(f => `<span style="--c:${f.col}">${esc(f.n)} <b>${f.k === 'auto' ? 'auto' : '×' + String(f.x).replace('.', ',')}</b> ${Math.ceil(f.left)} s</span>`).join(''); if ($('#fx')._h !== fx) $('#fx').innerHTML = $('#fx')._h = fx;
-    const up = E.upgradesOpen(k).some(u => E.cash(k) >= u.cost), rs = k === 'E' && !E.S.rs && !!E.researchNext(); cls($('#tShop'), 'dot', up || rs); cls($('#tCity'), 'dot', M.dot()); cls($('#tCareer'), 'dot', (k === 'E' ? E.repGain() > Math.max(4, E.S.rep * 0.5) : E.ppGain(k) > 0) || (k === 'E' && E.dailyInfo().done && !E.dailyInfo().claimed));
+    const up = E.upgradesOpen(k).some(u => E.cash(k) >= u.cost), rs = k === 'E' && !E.S.rs && !!E.researchNext(); cls($('#tShop'), 'dot', up || rs); cls($('#tCity'), 'dot', M.dot()); cls($('#tDesk'), 'dot', !!Pu.dot()); cls($('#tCareer'), 'dot', (k === 'E' ? E.repGain() > Math.max(4, E.S.rep * 0.5) : E.ppGain(k) > 0) || (k === 'E' && E.dailyInfo().done && !E.dailyInfo().claimed));
     put($('#playN'), { E: 'Startup', M: 'Colonie', G: 'Base', D: 'Station' }[k]); updatePlaque();
   }
   function updatePlaque() {
@@ -269,14 +271,14 @@
   function pick(id) { if (calm || mode) return; $('#spot').hidden = true; const l = E.line(id); sel = id; selT = 7; if (E.level(l)) { if (E.run(id)) A.sfx('buy'); else world.focus(id); } updatePlaque(); const c = cards[id]; if (c && tab === 'play' && !wide) { const box = $('#scroll'), a = c.el.getBoundingClientRect(), b = box.getBoundingClientRect(); if (a.top < b.top || a.bottom > b.bottom) box.scrollBy({ top: a.top - b.top - 40, behavior: 'smooth' }); c.el.classList.remove('flash'); void c.el.offsetWidth; c.el.classList.add('flash'); } }
 
   // ---------- actions
-  function setTab(t) { tab = t; for (const [id, n] of [['#list', 'play'], ['#shop', 'shop'], ['#city', 'city'], ['#career', 'career']]) $(id).hidden = t !== n; $('#bar').hidden = t !== 'play'; for (const b of document.querySelectorAll('nav button')) b.setAttribute('aria-current', b.dataset.id === t ? 'page' : 'false'); $('#scroll').scrollTop = 0; dirty = true; refresh(); }
+  function setTab(t) { tab = t; for (const [id, n] of [['#list', 'play'], ['#shop', 'shop'], ['#city', 'city'], ['#desk', 'desk'], ['#career', 'career']]) $(id).hidden = t !== n; $('#bar').hidden = t !== 'play'; $('#goal').hidden = t !== 'play'; for (const b of document.querySelectorAll('nav button')) b.setAttribute('aria-current', b.dataset.id === t ? 'page' : 'false'); $('#scroll').scrollTop = 0; dirty = true; refresh(); }
   function openSpec() { ask({ title: 'Ouvrir une équipe spécialisée', text: 'Vos data scientists restent en poste. Choisissez la spécialité de la nouvelle équipe : le choix vaut jusqu\'à la revente de la startup.', body: Object.entries(DATA.earth.specs).map(([id, s]) => `<button class="opt" data-act="setspec" data-id="${id}" style="--c:${s.col}"><span class="tile">${icon(s.ic)}</span><span class="t"><b>${s.full}</b><small>${s.d}</small><em>${s.fx}</em></span></button>`).join(''), buttons: [{ t: 'Plus tard', cls: 'ghost' }] }); }
   function openTravel() {
     const S = E.S, k = E.here(), L = [['earth', 'E', 'Terre', 'globe', '#2a7de1', `${estab()} · votre empire d'IA`], ['mars', 'M', 'Mars', 'dome', '#e0703a'], ['gan', 'G', 'Ganymède', 'drop', '#3fb6d8'], ['ssa', 'D', 'Station SSA', 'sat', '#ffb02e']].filter(d => d[1] === 'E' || S[d[1]]);
     ask({ title: 'Voyage', text: 'Choisissez votre destination.', body: L.map(([loc, w, n, ic, col, t]) => { const ok = E.open(w), cur = w === k; return `<button class="opt" data-act="goto" data-id="${loc}" style="--c:${col}"${cur || !ok ? ' disabled' : ''}><span class="tile">${icon(ic)}</span><span class="t"><b>${n}</b><small>${esc(t || (ok ? `Grade ${S[w].gr}/10 · ${DATA[w].grades[S[w].gr]}` : 'Pas encore atteinte'))}</small>${cur ? '<em>Vous êtes ici</em>' : ''}</span></button>`; }).join(''), buttons: [{ t: 'Rester ici', cls: 'ghost' }] });
   }
   const GFX = { auto: 'automatiques', high: 'complets', light: 'légers' }, sw = (id, n, v) => `<button class="set" data-act="pref" data-id="${id}"><span>${n}</span><b>${v}</b></button>`, yes = v => (v ? 'oui' : 'non');
-  const settingsBody = () => sw('sound', 'Sons', yes(prefs.sound)) + sw('music', 'Musique', yes(prefs.music)) + sw('gfx', 'Graphismes', GFX[prefs.gfx]) + sw('sleep', 'Mode contemplation après 30 s', yes(prefs.sleep)) + sw('cats', 'Catastrophes', E.S.c.calm ? 'non' : 'oui') + sw('sci', 'Grands nombres', prefs.sci ? '1,2e15' : '1,2 Bn') + (C ? `<button class="set" data-act="account"><span>Compte</span><b class="cut">${C.user ? esc(C.user.email) : store.get(KNOWN_KEY) ? 'se connecter' : 'créer ou se connecter'}</b></button>` : '') + '<button class="set" data-act="backup"><span>Exporter ou importer la partie</span></button>' + (kept().length ? `<button class="set" data-act="kept"><span>Parties remplacées</span><b>${kept().length}</b></button>` : '') + '<button class="set" data-act="tuto"><span>Revoir le tutoriel</span></button><button class="set danger" data-act="wipe"><span>Effacer toute la progression</span></button>' + `<p class="foot">Partie sauvegardée sur cet appareil${C && C.user ? ' et sur votre compte' : ''}. Version ${esc(window.BUILD)}.</p>`;
+  const settingsBody = () => sw('sound', 'Sons', yes(prefs.sound)) + sw('music', 'Musique', yes(prefs.music)) + sw('gfx', 'Graphismes', GFX[prefs.gfx]) + sw('eco', 'Économie de batterie', yes(prefs.eco)) + sw('sleep', 'Mode contemplation après 30 s', yes(prefs.sleep)) + sw('cats', 'Catastrophes', E.S.c.calm ? 'non' : 'oui') + sw('sci', 'Grands nombres', prefs.sci ? '1,2e15' : '1,2 Bn') + (C ? `<button class="set" data-act="account"><span>Compte</span><b class="cut">${C.user ? esc(C.user.email) : store.get(KNOWN_KEY) ? 'se connecter' : 'créer ou se connecter'}</b></button>` : '') + '<button class="set" data-act="backup"><span>Exporter ou importer la partie</span></button>' + (kept().length ? `<button class="set" data-act="kept"><span>Parties remplacées</span><b>${kept().length}</b></button>` : '') + '<button class="set" data-act="tuto"><span>Revoir le tutoriel</span></button><button class="set danger" data-act="wipe"><span>Effacer toute la progression</span></button>' + `<p class="foot">Partie sauvegardée sur cet appareil${C && C.user ? ' et sur votre compte' : ''}. Version ${esc(window.BUILD)}.</p>`;
   const openSettings = () => ask({ id: 'settings', title: 'Paramètres', body: settingsBody(), buttons: [{ t: 'Fermer', cls: 'ghost' }] });
   function openBackup() { ask({ title: 'Exporter ou importer', text: 'Copiez ce texte pour garder votre partie ailleurs, ou collez-en un autre puis importez-le. Une partie d\'Idle IA (l\'ancienne version) fonctionne aussi.', body: `<textarea id="saveText" rows="5" spellcheck="false" aria-label="Texte de la sauvegarde">${esc(btoa(unescape(encodeURIComponent(E.save()))))}</textarea>`, buttons: [{ t: 'Fermer', cls: 'ghost' }, { t: 'Copier', fn: () => { const t = $('#saveText').value; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Partie copiée'), () => toast('Copie refusée par le navigateur : sélectionnez le texte à la main')); } }, { t: 'Importer', fn: () => importSave($('#saveText').value.trim()) }] }); }
   function importSave(t) {
@@ -285,9 +287,9 @@
     ask({ title: 'Remplacer votre partie ?', text: `La partie importée : ${sum}. Votre partie actuelle ira dans les réglages, sous « Parties remplacées ».`, buttons: [{ t: 'Annuler', cls: 'ghost' }, { t: 'Remplacer', fn: () => { keep(JSON.parse(back)); E.load(d); resume(); save(); toast('Partie importée'); } }] });
   }
   const tutorial = () => DATA.tuto.forEach(([title, text], i) => ask({ title, text: text.replace('Touchez une équipe', 'Touchez un bâtiment ou sa ligne'), buttons: [...(!i && C && !C.user && E.S.life < 1 ? [{ t: 'J\'ai déjà un compte', cls: 'ghost plain', fn: () => openAccount('in', true) }] : []), { t: i < DATA.tuto.length - 1 ? 'Suivant' : 'Jouer' }] }));
-  function applyGfx() { const cheap = Q.get('render') === 'cheap'; world.quality(!cheap && prefs.gfx !== 'light'); slow = 0; }
+  function applyGfx() { const cheap = Q.get('render') === 'cheap'; world.quality(!cheap && prefs.gfx !== 'light', prefs.eco && prefs.gfx !== 'high'); slow = 0; }
   const ACT = {
-    ...M.act, ...Ga.act,
+    ...M.act, ...Ga.act, ...Pu.act,
     run: id => { if (!E.level(E.line(id))) { ACT.buy(id); return; } if (E.run(id)) A.sfx('buy'); }, buy: id => { const l = E.line(id); if (!E.buy(id) && !E.lock(l)) { A.sfx('cd'); toast(`Il manque ${val(E.cost(l, E.quantity(l)) - E.cash(l.w), l.w)}`); } if (sel === id) selT = 7; },
     upgrade: id => { if (!E.upgrade(id)) toast('Pas encore assez pour cette amélioration'); }, buyall: () => E.buyAll(E.here()), research: () => E.research(), club: id => { if (!E.buyClub(id)) toast('Pas assez de points de réputation'); }, hire: id => { if (!E.hire(id)) toast('Pas assez de points de réputation'); }, perk: id => { if (!E.buyPerk(E.here(), id)) toast('Pas assez de points'); },
     spec: openSpec, setspec: id => { closeDialog(-1); E.chooseSpec(id); }, seriesA: () => E.seriesA() || toast(`Il faut ${val(tune.seriesA, 'E')}`), noReturn: () => { if (!E.noReturn()) toast(E.researched('r5') ? `Il faut ${val(tune.noReturn, 'E')}` : 'Une recherche manque encore'); },
@@ -299,7 +301,7 @@
     ride: board, ridenext: () => { const r = world.riding; if (r) board(`${r.kind}:${r.i + 1}`); }, rideoff: () => { world.ride(null); setMode(''); }, photo: openPhoto, photooff: () => { setMode(''); world.light(); }, shoot: () => shoot(), photosky: () => { const L = skies(); shotSky = L[(L.indexOf(shotSky) + 1) % L.length]; skyLabel(); },
     rename: i => christen(+i), seeisle: i => { world.goIsle(+i); if (innerWidth < 900) $('#scroll').scrollTop = 0; },
     travel: openTravel, goto: loc => { closeDialog(-1); E.travel(loc); }, settings: openSettings, wide: () => setWide(!wide), boost: () => boost(),
-    pref: id => { if (id === 'gfx') { prefs.gfx = { auto: 'high', high: 'light', light: 'auto' }[prefs.gfx]; applyGfx(); } else if (id === 'cats') E.S.c.calm = E.S.c.calm ? 0 : 1; else prefs[id] = !prefs[id]; A.sound = prefs.sound; A.music = prefs.music; fmt.scientific(prefs.sci); savePrefs(); $('#dlgB').innerHTML = settingsBody(); dirty = true; listKey = ''; },
+    pref: id => { if (id === 'gfx') { prefs.gfx = { auto: 'high', high: 'light', light: 'auto' }[prefs.gfx]; applyGfx(); } else if (id === 'eco') { prefs.eco = !prefs.eco; applyGfx(); } else if (id === 'cats') E.S.c.calm = E.S.c.calm ? 0 : 1; else prefs[id] = !prefs[id]; A.sound = prefs.sound; A.music = prefs.music; fmt.scientific(prefs.sci); savePrefs(); $('#dlgB').innerHTML = settingsBody(); dirty = true; listKey = ''; },
     account: () => { closeDialog(-1); openAccount(); }, accmode: id => { const m = $('#acc [name=email]').value; closeDialog(-1); openAccount(id, true, m); }, cloudsave: () => { closeDialog(-1); hold = false; sync(true); }, signout: () => { closeDialog(-1); signOut(); }, unaccount: () => { closeDialog(-1); removeAccount(); },
     backup: () => { closeDialog(-1); openBackup(); }, kept: () => { closeDialog(-1); openKept(); }, takeback: id => { closeDialog(-1); takeBack(+id); }, tuto: () => { closeDialog(-1); tutorial(); }, wipe: () => { closeDialog(-1); ask({ title: 'Effacer toute la progression ?', text: 'Budget, équipes, modèles, réputation et statistiques de cette version seront supprimés de cet appareil' + (C && C.user ? ' et de votre compte' : '') + '. Cette action est définitive.', buttons: [{ t: 'Annuler', cls: 'ghost' }, { t: 'Tout effacer', cls: 'danger', fn: () => { E.reset(); save(); if (mode) ACT[mode + 'off'](); resume(); tutorial(); } }] }); },
   };
@@ -308,7 +310,10 @@
   function boost() { if (E.tap()) { const b = $('#boost'); b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); } }
   addEventListener('keydown', ev => { wake(); A.unlock(); if (dlg.open) return; if (ev.code === 'Space' && !/BUTTON|TEXTAREA|SUMMARY/.test(document.activeElement.tagName)) { ev.preventDefault(); boost(); } else if (ev.key === 'Escape') { if (cine) world.skip(); else if (voyageOf) closeVoyage(); else if (mode) ACT[mode + 'off'](); else if (wide) setWide(false); } });
   function touch() { wake(); }
-  function wake() { idle = 0; if (calm) { calm = false; document.body.classList.remove('calm'); } }
+  let tTouch = 0;
+  /** Images par seconde utiles en ce moment : beaucoup quand on touche ou que l'écran s'anime, peu quand on regarde. */
+  function pace() { if (!prefs.eco) return 0; if (Pu.playing) return 60; if (dlg.open) return 12; if (cine || voyageOf || mode === 'ride' || world.opening || E.city.cat || performance.now() - tTouch < 2500) return 60; return calm ? 20 : 30; }
+  function wake() { idle = 0; tTouch = performance.now(); if (calm) { calm = false; document.body.classList.remove('calm'); } }
   addEventListener('pointerdown', ev => { A.unlock(); if (calm) { ev.preventDefault(); ev.stopPropagation(); setTimeout(wake, 250); return; } wake(); press = true; }, { capture: true }); for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => setTimeout(() => { press = false; }, 60), { capture: true });
 
   // ---------- décollage et voyage
@@ -362,14 +367,14 @@
     const up = mode === 'up'; ask({ title: up ? 'Créer un compte' : 'Se connecter', text: up ? 'Votre partie sera gardée en ligne et vous suivra sur tous vos appareils. Notez bien le mot de passe : il ne peut pas encore être récupéré.' : 'Retrouvez votre partie sur tous vos appareils.', body: `<form id="acc" data-mode="${mode}"><label>E-mail<input type="email" name="email" required maxlength="200" autocomplete="email" inputmode="email" value="${esc(mail)}"></label><label>Mot de passe<input type="password" name="password" required minlength="${up ? 8 : 1}" maxlength="72" autocomplete="${up ? 'new' : 'current'}-password">${up ? '<small>8 caractères au moins</small>' : ''}</label><p class="err" role="alert" hidden></p><button class="btn wide">${up ? 'Créer le compte' : 'Se connecter'}</button><button type="button" class="link" data-act="accmode" data-id="${up ? 'in' : 'up'}">${up ? 'J\'ai déjà un compte' : 'Créer un compte'}</button></form>`, buttons: [{ t: 'Jouer sans compte', cls: 'ghost' }] }, first);
   }
   document.addEventListener('submit', async ev => {
-    if (ev.target.id === 'christen') { ev.preventDefault(); closeDialog(current.buttons.length - 1); return; }
+    if (ev.target.id === 'christen' || ev.target.id === 'brand') { ev.preventDefault(); closeDialog(current.buttons.length - 1); return; }
     if (ev.target.id !== 'acc') return; ev.preventDefault(); const f = ev.target, up = f.dataset.mode === 'up', b = f.querySelector('.btn'), err = f.querySelector('.err'); if (b.disabled) return; b.disabled = true; err.hidden = true; const mail = f.email.value.trim();
     try { const ok = await (up ? C.signUp(mail, f.password.value) : C.signIn(mail, f.password.value)); if (!ok) { closeDialog(-1); ask({ title: 'Confirmez votre adresse', text: `Un e-mail vient de partir vers ${mail}. Ouvrez le lien qu'il contient, puis revenez vous connecter.` }, true); return; } if (f.isConnected) closeDialog(-1); store.set(KNOWN_KEY, '1'); toast(up ? 'Compte créé' : 'Connexion réussie'); hold = false; save(); sync(true); } catch (e) { if (!e.code) throw e; err.textContent = fr(e.message); err.hidden = false; b.disabled = false; }
   });
   function signOut() { ask({ title: 'Se déconnecter ?', text: 'Votre partie reste sur cet appareil et sur votre compte, mais elle ne sera plus enregistrée en ligne.', buttons: [{ t: 'Annuler', cls: 'ghost' }, { t: 'Se déconnecter', fn: async () => { if (!hold) await cloudSave(); await C.signOut(); hold = false; toast('Déconnexion faite'); } }] }); }
   function removeAccount() { ask({ title: 'Supprimer le compte ?', text: 'Le compte et sa partie en ligne seront effacés pour toujours. La partie de cet appareil est gardée.', buttons: [{ t: 'Annuler', cls: 'ghost' }, { t: 'Supprimer', cls: 'danger', fn: async () => { try { await C.remove(); toast('Compte supprimé'); } catch (e) { cloudError(e, true); } } }] }); }
 
-  function refresh() { applyMood(); if (mode === 'gal') { renderGalaxy(); updateHud(); return; } renderList(); updateList(); updateHud(); if (tab === 'shop') renderShop(); if (tab === 'career') renderCareer(); if (tab === 'city') renderCity(); }
+  function refresh() { applyMood(); if (mode === 'gal') { renderGalaxy(); updateHud(); return; } renderList(); updateList(); updateHud(); if (tab === 'shop') renderShop(); if (tab === 'career') renderCareer(); if (tab === 'city') renderCity(); if (tab === 'desk') renderDesk(); if (tab === 'play') page('#goal', Pu.strip()); }
   function resume() { listKey = ''; sel = null; closeVoyage(); eventBanner(null); world.sync(E); refresh(); }
   function welcomeBack(r) {
     const g = r.gains.E || 0, any = Object.values(r.gains).some(v => v > 0); if (!any) return; const more = [['M', 'Sur Mars, la colonie a produit'], ['G', 'Sur Ganymède, la base a extrait'], ['D', 'La station a produit']].filter(([k]) => r.gains[k] > 0).map(([k, t]) => ` ${t} ${val(r.gains[k], k)}.`).join(''), dbl = g > 0 && E.canDouble();
@@ -378,16 +383,17 @@
   }
   let galT = 0, last = performance.now(), wall = Date.now(), tUi = 0, tSec = 0, tSave = 0, slow = 0, seen = 0;
   function step(dt) {
-    if (!cine) E.tick(dt); tSec += dt; tSave += dt; if (tSec >= 1) { tSec = 0; E.check(); if (!cine) world.sync(E); watchIsles(); watchCity(); M.watch(); Ga.watch(); if (tab === 'city' || mode === 'gal') dirty = true; if (mode === 'ride' && !world.riding) setMode(''); if (tab === 'career') dirty = true; } if (tSave >= 10) { tSave = 0; save(); } if ((tCloud += dt) >= tune.cloudEvery) { tCloud = 0; cloudSave(); }
+    if (!cine) E.tick(dt); tSec += dt; tSave += dt; if (tSec >= 1) { tSec = 0; E.check(); if (!cine) world.sync(E); watchIsles(); watchCity(); M.watch(); Ga.watch(); if (!demo && E.S.gardes >= 5) E.desk.stamp(cityDay()); if (tab !== 'shop' || mode === 'gal') dirty = true; if (mode === 'ride' && !world.riding) setMode(''); if (tab === 'career') dirty = true; } if (tSave >= 10) { tSave = 0; save(); } if ((tCloud += dt) >= tune.cloudEvery) { tCloud = 0; cloudSave(); }
     if (sel && (selT -= dt) <= 0) sel = null; if (spotT > 0 && (spotT -= dt) <= 0) $('#spot').hidden = true;
     if (prefs.sleep && !manual && !demo && !dlg.open && !cine && !voyageOf && !mode && !world.opening && (idle += dt) > tune.sleepAfter && !calm) { calm = true; document.body.classList.add('calm'); }
   }
+  let tRaf = 0;
   function frame(t) {
-    requestAnimationFrame(frame); const real = (Date.now() - wall) / 1000; wall = Date.now(); let dt = Math.max(0, (t - last) / 1000); last = t; if (manual) return;
-    if (real > 60) { const r = E.away(real); E.check(); welcomeBack(r); dt = 0; dirty = true; } draw(dt); watch(dt);
+    requestAnimationFrame(frame); const beat = Math.min(0.5, (t - tRaf) / 1000), hz = pace(); tRaf = t; if (hz && t - last < 1000 / hz - 5 && !manual) { watch(beat); return; } const real = (Date.now() - wall) / 1000; wall = Date.now(); let dt = Math.max(0, (t - last) / 1000); last = t; if (manual) return;
+    if (real > 60) { const r = E.away(real); E.check(); welcomeBack(r); dt = 0; dirty = true; } draw(dt); watch(beat);
   }
   function draw(dt) {
-    step(dt); updateBars(); tUi += dt; if (dirty && !press) { dirty = false; if (!cine) world.sync(E); refresh(); tUi = 0; } else if (tUi > 0.12) { tUi = 0; if (mode === 'gal') { updateHud(); if ((galT = (galT + 1) % 4) === 0) renderGalaxy(); } else { renderList(); updateList(); updateHud(); if (tab === 'shop') renderShop(); } }
+    step(dt); Pu.step(dt); updateBars(); tUi += dt; if (dirty && !press) { dirty = false; if (!cine) world.sync(E); refresh(); tUi = 0; } else if (tUi > 0.12) { tUi = 0; if (mode === 'gal') { updateHud(); if ((galT = (galT + 1) % 4) === 0) renderGalaxy(); } else { renderList(); updateList(); updateHud(); if (tab === 'shop') renderShop(); } }
     const p = E.pend; if (p) $('#event .time').style.transform = `scaleX(${p.left / p.T})`; $('#boost').style.setProperty('--b', (E.boost - 1) / tune.boostMax); put($('#boostN'), E.boost > 1.05 ? `×${E.boost.toFixed(1).replace('.', ',')}` : 'Boost');
     if (voyageOf && E.S[voyageOf]) { const X = E.S[voyageOf], T = DATA[voyageOf].trip; $('#tripBar').style.transform = `scaleX(${Math.min(1, X.tp / T)})`; const l = Math.max(0, T - X.tp); put($('#tripL'), `Arrivée dans ${l < 60 ? seconds(l) : hours(l + 59)}`); }
     world.frame(dt, calm); drawNames();

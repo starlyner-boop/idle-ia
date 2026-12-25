@@ -31,6 +31,8 @@
     const VILLE = root.Ville || require('./ville.js'), city = VILLE.createVille({ R: root.RECITS || require('./recits.js'), TUNE, now, random, emit, S: () => S, rate: (k, a) => rate(k, a), earn: (k, g) => earn(k, g), cash: k => cash(k), pay: (k, c) => pay(k, c), open: k => open(k), here: () => here(), addFx: (...a) => addFx(...a), today: () => (io.today && io.today()) || dateKey(), night: io.night || (() => false), busy: io.busy || (() => false), isles: k => S.seen[k], monument: id => DATA.monuments.find(m => m.id === id) });
 
     const GAL = root.Galaxie || require('./galaxie.js'), stars = GAL.createGalaxie({ A: root.ASTRES || require('./astres.js'), TUNE, emit, S: () => S, mono: () => 1 + TUNE.monumentBonus * S.mon.length });
+    const BUR = root.Bureau || require('./bureau.js'), desk = BUR.createBureau({ B: root.CARNET || require('./carnet.js'), TUNE, S: () => S, e: () => API, now, random, emit, give: (k, sec) => { const g = Math.max(k === 'E' ? 20 : 1, rate(k, false)) * sec; earn(k, g); return g; }, research: () => (S.rs ? DATA.research.find(r => r.id === S.rs.id) : null) });
+    const did = (w, n) => { city.did(w, n); desk.did(w, n); };
     let S = fresh(), FX = [], pend = null, nextEv = 40, nextCity = TUNE.cityEvery * 0.4, tapR = 0, boostM = 1;
 
     function fresh() {
@@ -40,7 +42,7 @@
         p: {}, run: {}, up: [], spec: null, dir: false, agi: false, gardes: 0, t0: t, last: t, qty: '1', spent: 0, pu: [],
         ach: [], r0: t, sing: 0, day: null, best: 0, dbl: '', mg: [], rd: [], rs: null, parts: 0, fus: 0,
         hist: [], runs: [], M: null, G: null, D: null,
-        mon: [], seen: { E: 1, M: 1, G: 1, D: 1 }, names: { E: [], M: [], G: [], D: [] }, cg: 0, photos: 0, c: VILLE.fresh(), x: GAL.fresh() }; // monuments, îles déjà inaugurées, noms donnés, dernière cargaison
+        mon: [], seen: { E: 1, M: 1, G: 1, D: 1 }, names: { E: [], M: [], G: [], D: [] }, cg: 0, photos: 0, c: VILLE.fresh(), x: GAL.fresh(), y: BUR.fresh() }; // monuments, îles déjà inaugurées, noms donnés, dernière cargaison
     }
     const freshPlanet = (k, base) => ({ ph: 'rk', base, rk: 0, ra: null, tp: 0,
       lv: Object.fromEntries(DATA[k].lines.map(l => [l.id, 0])), p: {}, run: {}, up: [], mc: 0, tot: 0, life: 0,
@@ -121,7 +123,7 @@
         m = TUNE.gradeX ** S[k].gr * gradesX(k) * stars.homeX() * (1 + TUNE.ppBonus * ppFree(k)) * perkX(k, 'mul') * (1 + TUNE.achBonus * achCount(k));
       }
       for (const u of BYLINE[k + l.id]) if (u.kind === 'mul' && owned(k).has(u.id)) m *= u.x;
-      return m * (1 + TUNE.monumentBonus * S.mon.length) * city.X[k].mul * fxX('mul');
+      return m * (1 + TUNE.monumentBonus * S.mon.length) * city.X[k].mul * desk.X.mul * (k === 'E' && desk.is('dix') ? 0.1 : 1) * fxX('mul');
     }
     function speed(l) {
       const k = l.w; let m = boostM * speedX(level(l));
@@ -131,10 +133,10 @@
         if (perk('ops')) m *= 1.25;
       } else m *= perkX(k, 'spd');
       for (const u of BYLINE[k + l.id]) if (u.kind === 'spd' && owned(k).has(u.id)) m *= u.x;
-      return m * city.X[k].spd * fxX('spd');
+      return m * city.X[k].spd * desk.X.spd * (k === 'E' && desk.is('lent') ? 0.5 : 1) * fxX('spd');
     }
     const autoBought = l => has((l.w === 'E' ? '' : l.w) + l.id + '-a');
-    const auto = l => autoBought(l) || FX.some(f => f.k === 'auto');
+    const auto = l => (autoBought(l) && !(l.w === 'E' && desk.is('main'))) || FX.some(f => f.k === 'auto');
     /** Gain d'une tâche, et sa durée en secondes. */
     const gain = l => l.r * level(l) * staff(level(l)) * gainX(l);
     const duration = l => l.t / speed(l);
@@ -149,18 +151,18 @@
     // ---------- achats
     function quantity(l) {
       const lv = level(l);
-      if (S.qty === 'max') return Math.max(1, Math.floor(Math.log(1 + cash(l.w) * (l.k - 1) / (l.c * l.k ** lv)) / Math.log(l.k)));
+      if (S.qty === 'max') return Math.max(1, Math.floor(Math.log(1 + cash(l.w) * (l.k - 1) / (l.c * l.k ** lv * (l.w === 'E' && desk.is('cher') ? 3 : 1))) / Math.log(l.k)));
       if (S.qty === 'next') return lv ? (DATA.milestones.find(m => m > lv) || Math.ceil((lv + 1) / 100) * 100) - lv : 1;
       return +S.qty;
     }
-    const cost = (l, n) => l.c * l.k ** level(l) * (l.k ** n - 1) / (l.k - 1);
+    const cost = (l, n) => (l.w === 'E' && desk.is('cher') ? 3 : 1) * l.c * l.k ** level(l) * (l.k ** n - 1) / (l.k - 1);
     /** Achète des niveaux ; renvoie vrai si l'achat est fait. */
     function buy(id) {
-      const l = line(id); if (!l || !st(l.w) || !avail(l)) return false;
+      const l = line(id); if (!l || !st(l.w) || !avail(l)) return false; if (l.w === 'E' && desk.is('petit') && !level(l) && DATA.earth.lines.filter(q => S.lv[q.id] > 0).length >= 5) { emit('refused', { why: 'petit' }); return false; }
       const why = lock(l); if (why) { emit('locked', { line: l, why, grade: DATA.earth.embargo[id] }); return false; }
       const n = quantity(l), c = cost(l, n); if (cash(l.w) < c) return false;
       const was = level(l); pay(l.w, c); st(l.w).lv[id] = was + n;
-      if (l.w === 'E') dayInc('l', n); city.did('level', n);
+      if (l.w === 'E') dayInc('l', n); did('level', n);
       const lv = was + n, tier = staff(lv) > staff(was), fast = speedX(lv) > speedX(was);
       if (tier || !was) st(l.w).ms = id;
       emit('bought', { line: l, was, lv, first: !was, tier, fast, staff: staff(lv), speed: speedX(lv) });
@@ -171,24 +173,24 @@
     function run(id) {
       const l = line(id); if (!l || !st(l.w) || !avail(l) || !level(l)) return false;
       const P = st(l.w); if (P.run[id]) return false;
-      P.run[id] = true; P.p[id] = P.p[id] || 0; emit('run', { line: l }); city.did('run'); return true;
+      P.run[id] = true; P.p[id] = P.p[id] || 0; emit('run', { line: l }); did('run'); return true;
     }
     function upVisible(u) {
       if (u.w !== 'E') return avail(LINE[u.line]);
       return u.line === 'all' || (avail(LINE[u.line]) && !lock(LINE[u.line]));
     }
-    const upgradesOpen = k => world(k).ups.filter(u => !owned(k).has(u.id) && upVisible(u)).sort((a, b) => a.cost - b.cost);
+    const upgradesOpen = k => (k === 'E' && desk.is('sobre') ? [] : world(k).ups.filter(u => !owned(k).has(u.id) && upVisible(u))).sort((a, b) => a.cost - b.cost);
     function takeUpgrade(u) { pay(u.w, u.cost); st(u.w).up.push(u.id); if (u.kind === 'auto') st(u.w).run[u.line] = true; }
     function upgrade(id) {
-      const u = UP[id]; if (!u || !st(u.w) || has(id) || !upVisible(u) || cash(u.w) < u.cost) return false;
-      takeUpgrade(u); if (u.w === 'E') dayInc('u'); emit('upgraded', { up: u }); city.did('up'); return true;
+      const u = UP[id]; if (!u || !st(u.w) || has(id) || (u.w === 'E' && desk.is('sobre')) || !upVisible(u) || cash(u.w) < u.cost) return false;
+      takeUpgrade(u); if (u.w === 'E') dayInc('u'); emit('upgraded', { up: u }); did('up'); return true;
     }
     const canBuyAll = k => (k === 'E' ? hasClub('p-all') : hasPerk(k, k.toLowerCase() + 'k-all'));
     function buyAll(k) {
       if (!canBuyAll(k)) return 0; let n = 0;
       for (const u of upgradesOpen(k)) if (cash(k) >= u.cost) { takeUpgrade(u); n++; }
       if (n && k === 'E') dayInc('u', n);
-      emit('boughtAll', { n }); if (n) city.did('up', n); return n;
+      emit('boughtAll', { n }); if (n) did('up', n); return n;
     }
     function chooseSpec(id) { if (S.spec || S.lv.ds < TUNE.specLevel || !DATA.earth.specs[id]) return false; S.spec = id; emit('spec', { id }); return true; }
     const canSeriesA = () => !S.dir && S.lv.spc > 0 && S.money >= TUNE.seriesA;
@@ -202,7 +204,7 @@
     // ---------- réputation, conglomérat, club, managers, recherche
     const repGain = () => (S.total < TUNE.repFloor ? 0 : Math.floor(Math.log10(S.total / TUNE.repFloor) ** 2 * researchX('rep')));
     const repNextAt = () => TUNE.repFloor * 10 ** Math.sqrt((repGain() + 1) / researchX('rep'));
-    const KEEP_ALWAYS = ['M', 'G', 'D', 'rd', 'rs', 'hist', 'runs', 'best', 'day', 'dbl', 'ach', 'life', 'gardes', 't0', 'qty', 'sing', 'mon', 'seen', 'names', 'cg', 'photos', 'c', 'x'];
+    const KEEP_ALWAYS = ['M', 'G', 'D', 'rd', 'rs', 'hist', 'runs', 'best', 'day', 'dbl', 'ach', 'life', 'gardes', 't0', 'qty', 'sing', 'mon', 'seen', 'names', 'cg', 'photos', 'c', 'x', 'y'];
     function restart(keep, extra) {
       const b = fresh(); for (const k of [...KEEP_ALWAYS, ...keep]) b[k] = S[k];
       S = Object.assign(b, extra); FX = []; pend = null; city.clear(); emit('event', null);
@@ -277,7 +279,7 @@
         const d = duration(l); P.p[id] = (P.p[id] || 0) + dt;
         if (P.p[id] < d) continue;
         const n = A ? Math.floor(P.p[id] / d) : 1, g = gain(l) * n;
-        earn(k, g); if (k === 'E') S.gardes += n;
+        earn(k, g); desk.did('task', n); if (k === 'E') S.gardes += n;
         P.p[id] = A ? P.p[id] - n * d : 0; if (!A) P.run[id] = false;
         emit('paid', { line: l, gain: g, dur: d });
       }
@@ -302,7 +304,7 @@
       emit('event', { e, gain: e.k === 'cash' ? Math.max(20, rate('E', false)) * e.x : 0 });
     }
     function takeEvent() {
-      if (!pend) return false; const e = pend.e; pend = null; dayInc('e'); emit('event', null); city.did('event');
+      if (!pend) return false; const e = pend.e; pend = null; dayInc('e'); emit('event', null); did('event');
       if (e.k === 'dil') { emit('dilemma', { id: e.id, ...DATA.dilemmas[e.id] }); return true; }
       if (e.k === 'cash') emit('eventTaken', { e, gain: windfall(e.x) });
       else { addFx(e.id, e.n, e.k, e.x, e.s, e.col); emit('eventTaken', { e }); }
@@ -327,7 +329,7 @@
     const cargoLeft = () => Math.max(0, TUNE.cargoEvery - Math.max(0, now() - S.cg) / 1000);
     const CARGO = { train: 'cargoTrain', plane: 'cargoPlane', boat: 'cargoBoat' };
     /** Encaisse la cargaison d'un train, d'un avion ou d'un bateau : quelques secondes de gains du monde affiché. */
-    function takeCargo(kind) { const k = here(); if (!CARGO[kind] || S.seen[k] < 2 || cargoLeft() > 0) return 0; S.cg = now(); const g = Math.max(k === 'E' ? 20 : 1, rate(k, false)) * TUNE[CARGO[kind]] * city.X[k].cargo; earn(k, g); emit('cargo', { kind, k, gain: g }); city.did('cargo'); return g; }
+    function takeCargo(kind) { const k = here(); if (!CARGO[kind] || S.seen[k] < 2 || cargoLeft() > 0) return 0; S.cg = now(); const g = Math.max(k === 'E' ? 20 : 1, rate(k, false)) * TUNE[CARGO[kind]] * city.X[k].cargo * desk.X.cargo; earn(k, g); emit('cargo', { kind, k, gain: g }); did('cargo'); return g; }
     function cityEvent(id) { const e = DATA.cityEvents.find(x => x.id === id) || DATA.cityEvents[Math.floor(random() * DATA.cityEvents.length)]; addFx('city', e.n, 'mul', TUNE.cityX, TUNE.citySeconds, e.col); emit('city', { e }); return e; }
     const MON = {
       fondateur: () => DATA.earth.lines.filter(l => S.lv[l.id] > 0).length >= 4, arc: () => S.pres >= 1, eveil: () => !!S.agi, mars: () => open('M'), glace: () => open('G'), soleil: () => open('D'),
@@ -365,7 +367,7 @@
       if (S.lv.asi >= TUNE.waterCrisisLevel && S.M && S.M.done && !S.G) startMission('G');
       if (S.G && S.G.done && !S.D) startMission('D');
       if (S.D && S.D.done && !S.sing) { S.sing = 1; const t = (now() - S.t0) / 1000; S.best = S.best || t; emit('singularity', { time: t }); }
-      stars.check();
+      stars.check(); desk.check();
       const nw = DATA.achievements.filter(a => !S.ach.includes(a.id) && ACH[a.id]());
       if (nw.length) { for (const a of nw) S.ach.push(a.id); emit('achievement', { list: nw }); }
       const mon = DATA.monuments.filter(m => !S.mon.includes(m.id) && MON[m.id]());
@@ -386,7 +388,7 @@
     function tick(dt) {
       if (S.rs) S.rs.p += dt;
       tapR *= Math.exp(-dt); boostM = boostOwned() ? 1 + TUNE.boostMax * Math.min(1, tapR / TUNE.boostTaps) : 1;
-      eventTick(dt); city.tick(dt); stars.tick(dt); work('E', dt); for (const k of PLANETS) planetTick(k, dt);
+      eventTick(dt); city.tick(dt); stars.tick(dt); desk.tick(dt); work('E', dt); for (const k of PLANETS) planetTick(k, dt);
     }
     /** Rattrape une absence : la recherche et les chantiers avancent sans limite, les gains jusqu'à la taille du coffre. */
     function away(sec) {
@@ -427,22 +429,22 @@
       if (!b.M) b.G = b.D = null;
       b.mon = [...new Set(arr(keep.mon))].filter(id => MON[id]); b.cg = Math.min(now(), Math.max(0, num(keep.cg))); b.photos = Math.max(0, num(keep.photos));
       for (const k of ['E', ...PLANETS]) { b.seen[k] = Math.min(99, Math.max(1, Math.floor(num(keep.seen && keep.seen[k], 1)))); b.names[k] = arr(keep.names && keep.names[k]).slice(0, 99).map(n => (typeof n === 'string' ? n.slice(0, NAME_MAX) : '')); }
-      b.c = city.load(keep.c); b.x = stars.load(keep.x);
+      b.c = city.load(keep.c); b.x = stars.load(keep.x); b.y = desk.load(keep.y);
       // l'ancien jeu oubliait la Singularité à chaque revente et la rejouait aussitôt
       if (b.D && b.D.done && b.best) b.sing = 1;
-      S = b; FX = []; pend = null; hLife = null; city.clear(); return true;
+      S = b; FX = []; pend = null; hLife = null; city.clear(); desk.refresh(); return true;
     }
     const save = () => { S.last = now(); return JSON.stringify(S); };
 
-    return {
-      city, stars, DATA, TUNE, PLANETS, FROM, PHASE, LOC_KEY, get S() { return S; }, get FX() { return FX; }, get pend() { return pend; }, get boost() { return boostM; },
+    const API = {
+      did, desk, city, stars, DATA, TUNE, PLANETS, FROM, PHASE, LOC_KEY, get S() { return S; }, get FX() { return FX; }, get pend() { return pend; }, get boost() { return boostM; },
       world, st, cash, earn, open, here, has, level, staff, speedX, line, avail, lock, auto, autoBought, gain, duration, rate, quantity, cost, buy, run,
       upgradesOpen, upgrade, canBuyAll, buyAll, chooseSpec, canSeriesA, seriesA, canNoReturn, noReturn, researched, researchNext, research, vault,
       repGain, repNextAt, repFree, prestige, partsGain, canMerge, merge, hasClub, buyClub, hire, earthX, achCount, achOf,
       projectCost, projectTime, projectProgress, project, shipCost, shipStep, launch, startMission, sunCover, ppGain, ppNextAt, ppFree, hasPerk, buyPerk, planetPrestige, travel,
       isles, nameIsle, isleName, NAME_MAX, cargoLeft, takeCargo, cityEvent, dailyInfo, claimDaily, spawnEvent, takeEvent, decide, addFx, check, boostOwned, tap, tick, away, canDouble, doubleAway, load, save,
-      reset() { S = fresh(); FX = []; pend = null; hLife = null; city.clear(); },
-    };
+      reset() { S = fresh(); FX = []; pend = null; hLife = null; city.clear(); desk.refresh(); },
+    }; return API;
   }
 
   /** Nombres à la française : 1 234, 12,34 M, puis Md, Bn... ou notation scientifique. */
