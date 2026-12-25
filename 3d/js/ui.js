@@ -11,11 +11,17 @@
   let seed = +(Q.get('seed') || CONFIG.seed) || 1; if (!Q.has('seed') && !demo) seed = (Date.now() & 0x7fffffff) || 1;
   const rng = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), plural = (n, w) => `${fmt(n)} ${w}${n > 1 ? 's' : ''}`;
-  const E = createEngine(DATA, { random: rng, emit: on, tune }), P = k => E.st(k), unit = k => E.world(k).unit, val = (n, k) => `${fmt(n)}\u00a0${unit(k)}`;
+  const E = createEngine(DATA, { random: rng, emit: on, tune, today: cityDay, night: () => { const h = hour(); return h < 6 || h >= 18; }, busy: () => !cityFree() }), P = k => E.st(k), unit = k => E.world(k).unit, val = (n, k) => `${fmt(n)}\u00a0${unit(k)}`;
+  /** Date du calendrier des fêtes, « 2026-12-25 » ; ?jour=10-31 la remplace pour les vérifications. */
+  function cityDay() { const d = new Date().toLocaleDateString('sv'); return Q.has('jour') ? d.slice(0, 5) + Q.get('jour') : d; }
+  window.CITY_DAY = cityDay;
+  /** Rien d'autre n'occupe l'écran : la ville peut proposer quelque chose. */
+  function cityFree() { return !(current || queue.length || cine || voyageOf || mode || calm || document.hidden || (world && world.opening)); }
   /** Heure du monde : fixe dans les scènes de démonstration (?heure=0 à 24), sinon calée sur la création de la partie. */
   function hour() { if (mode === 'photo' && shotHour !== null) return shotHour % 24; if (Q.has('heure')) return +Q.get('heure') % 24; if (demo) return { terre: 10, or: 15, nuit: 22, lancement: 21 }[Q.get('scene')] || 12; return Plan.hourAt(Date.now(), E.S.t0, tune.dayMinutes); }
   let mode = '', shotHour = null, shotSky = null, cityId = null; // mode : '', 'ride' (à bord) ou 'photo'
-  let world; try { world = createWorld($('#view'), { pick, touch, tune, hour, seconds: () => Date.now() / 1000, tidy: () => mode === 'photo', weather: () => (mode === 'photo' && shotSky ? shotSky : Q.get('meteo') || (demo ? 'clair' : null)), spot: s => showSpot(s), cargo: () => { if (E.takeCargo(world.crate)) world.cargo(null); }, sfx: s => A.sfx(s), sky: d => { document.documentElement.dataset.sky = d ? 'dark' : 'light'; }, grew: (l, n) => { A.sfx('ach'); toast(`${l.n} s'agrandit : ${n} cases`, l.col); } }); } catch (e) { document.body.classList.add('ready'); $('#list').innerHTML = '<p class="empty">Ce navigateur ne peut pas afficher la 3D (WebGL est absent ou désactivé). Essayez un autre navigateur ou activez l\'accélération graphique.</p>'; throw e; }
+  let world; try { world = createWorld($('#view'), { pick, touch, tune, hour, seconds: () => Date.now() / 1000, tidy: () => mode === 'photo', weather: () => (mode === 'photo' && shotSky ? shotSky : Q.get('meteo') || (demo ? 'clair' : null)), spot: s => showSpot(s), cargo: () => { if (E.takeCargo(world.crate)) world.cargo(null); }, crowd: () => (M ? M.crowd() : []), taken: () => E.city.abducted(), hit: () => E.city.hit(), token: () => E.city.token(), ufo: () => M.ufo(), sfx: s => A.sfx(s), sky: d => { document.documentElement.dataset.sky = d ? 'dark' : 'light'; }, grew: (l, n) => { A.sfx('ach'); toast(`${l.n} s'agrandit : ${n} cases`, l.col); } }); } catch (e) { document.body.classList.add('ready'); $('#list').innerHTML = '<p class="empty">Ce navigateur ne peut pas afficher la 3D (WebGL est absent ou désactivé). Essayez un autre navigateur ou activez l\'accélération graphique.</p>'; throw e; }
+  const M = createMairie({ E, world, $, esc, icon: n => icon(n), val, hours, ask, toast, row: o => row(o), isleName: (k, i) => isleName(k, i), A, save: () => save(), free: cityFree, closeDialog: i => closeDialog(i), dropDialogs: () => dropDialogs(), board: id => board(id), showCity: () => setTab('city') });
   let tab = 'play', shopTab = 'up', dirty = true, listKey = '', idle = 0, calm = false, wide = false, cine = null, voyageOf = null, sel = null, selT = 0, press = false, mute = false;
 
   // ---------- boîtes de dialogue (une à la fois, dans l'ordre)
@@ -25,7 +31,7 @@
   function dropDialogs() { queue.length = 0; if (current) { current = null; dlg.close(); } }
   function nextDialog() {
     if (current || cine || !queue.length) return; current = queue.shift(); wake();
-    $('#dlgT').textContent = current.title; const b = $('#dlgB'); b.innerHTML = current.body || ''; if (current.text) { const p = document.createElement('p'); p.textContent = fr(current.text); b.prepend(p); }
+    $('#dlgT').textContent = fr(current.title); const b = $('#dlgB'); b.innerHTML = nb(current.body || ''); if (current.text) { const p = document.createElement('p'); p.textContent = fr(current.text); b.prepend(p); }
     $('#dlgA').innerHTML = (current.buttons || [{ t: 'Continuer' }]).map((x, i) => `<button class="btn ${x.cls || ''}" data-dlg="${i}">${esc(x.t)}</button>`).join('');
     if (!dlg.open) dlg.showModal(); const all = dlg.querySelectorAll('#dlgA .btn'); if (all.length) all[all.length - 1].focus({ preventScroll: true }); dlg.scrollTop = 0;
   }
@@ -39,14 +45,14 @@
   function toast(t, col) { const d = document.createElement('div'); d.className = 'toast'; if (col) d.style.setProperty('--c', col); d.textContent = fr(t); const box = $('#toasts'), same = t.startsWith('Il ') && [...box.children].find(x => x.textContent.startsWith('Il ')); if (same) same.remove(); box.append(d); while (box.children.length > 3) box.firstChild.remove(); setTimeout(() => d.classList.add('out'), 3200); setTimeout(() => d.remove(), 3600); }
   const floats = Array.from({ length: 14 }, () => { const d = document.createElement('b'); $('#floats').append(d); return d; }), lastFloat = {}; let fi = 0;
   function float(l, g, dur) {
-    if (l.w !== E.here() || document.hidden || cine || voyageOf) return; const t = performance.now(), every = dur < 1.4 ? 3600 + (l.id.charCodeAt(1) % 9) * 180 : 1400; if (t - (lastFloat[l.id] || 0) < every * 0.95) return;
+    if (l.w !== E.here() || document.hidden || cine || voyageOf || E.city.cat) return; const t = performance.now(), every = dur < 1.4 ? 3600 + (l.id.charCodeAt(1) % 9) * 180 : 1400; if (t - (lastFloat[l.id] || 0) < every * 0.95) return;
     const p = world.screen(l.id); if (!p) return; lastFloat[l.id] = t; const d = floats[fi++ % floats.length]; d.textContent = '+' + fmt(dur < 1.4 ? g / dur : g) + (dur < 1.4 ? '/s' : ''); d.style.left = p[0] + 'px'; d.style.top = p[1] + 'px'; d.style.setProperty('--c', l.col); d.classList.remove('go'); void d.offsetWidth; d.classList.add('go');
   }
 
   // ---------- ce que le moteur raconte
   function on(type, d = {}) {
     if (mute) return;
-    if (type !== 'paid') dirty = true;
+    if (type !== 'paid') dirty = true; if (M && M.on(type, d)) return;
     switch (type) {
       case 'paid': if (!E.auto(d.line)) A.sfx('cash'); float(d.line, d.gain, d.dur); break;
       case 'bought': {
@@ -145,7 +151,7 @@
   }
 
   // ---------- boutique et carrière : pages redessinées seulement quand leur contenu change
-  const pages = {}; function page(sel, html) { if (pages[sel] === html || press) return; pages[sel] = html; const el = $(sel), open = [...el.querySelectorAll('details[open]')].map(d => d.id); el.innerHTML = html; for (const id of open) { const d = el.querySelector('#' + id); if (d) d.open = true; } }
+  const pages = {}, nb = h => h.replace(/ ([:;?!»%])(?=[^<>]*<)/g, '\u00a0$1').replace(/« (?=[^<>]*<)/g, '«\u00a0'); function page(sel, html) { html = nb(html); if (pages[sel] === html || press) return; pages[sel] = html; const el = $(sel), open = [...el.querySelectorAll('details[open]')].map(d => d.id); el.innerHTML = html; for (const id of open) { const d = el.querySelector('#' + id); if (d) d.open = true; } }
   const row = (o) => `<article class="row${o.ok ? ' ok' : ''}${o.done ? ' done' : ''}" style="--c:${o.col || 'var(--accent)'}"><span class="tile">${icon(o.ic || 'star')}</span><span class="t"><b>${esc(o.n)}</b><small>${esc(o.d)}</small>${o.bar != null ? `<span class="bar"><i style="transform:scaleX(${o.bar})"></i></span>` : ''}</span>${o.done ? `<span class="tick">${icon('check')}</span>` : o.btn ? `<button class="btn small${o.ok ? '' : ' off'}" data-act="${o.act}" data-id="${o.id}">${esc(o.btn)}</button>` : ''}</article>`;
   function renderShop() {
     const k = E.here(), S = E.S; if (k !== 'E' && shopTab === 'research') shopTab = 'up'; const seg = [['up', 'Améliorations'], ...(k === 'E' ? [['research', 'Recherche']] : []), ['club', k === 'E' ? 'Club' : DATA[k].txt.club]];
@@ -189,6 +195,7 @@
     const Ac = DATA.achievements.filter(a => E.achOf(a.id) === k), got = Ac.filter(a => S.ach.includes(a.id)).length; h += `<h2>Succès <small>${got} / ${Ac.length} · +${Math.round(got * tune.achBonus * 100)} % de gains</small></h2><ul class="achs">${Ac.map(a => `<li class="${S.ach.includes(a.id) ? 'got' : ''}">${icon(S.ach.includes(a.id) ? 'star' : 'lock')}<span><b>${esc(a.n)}</b><small>${esc(a.d)}</small></span></li>`).join('')}</ul>`;
     h += archipel(k); page('#career', h);
   }
+  const renderCity = () => page('#city', M.render());
 
   // ---------- archipel : îles, album, vue à bord, photo
   const isleName = (k, i) => E.isleName(k, i) || Cites.name(k, i);
@@ -214,23 +221,23 @@
     const fx = E.FX.some(f => f.id === 'city'); if (fx && cityId && !world.party) world.festival(cityId); else if (!fx && world.party) { world.festival(null); cityId = null; }
     if (!world.crate && !E.cargoLeft() && E.S.seen[E.here()] > 1 && !world.opening) { const L = ['train', 'plane', 'boat'].filter(t => world.vehicles(t)); if (L.length) world.cargo(L[Math.floor(rng() * L.length)]); }
   }
-  let spotT = 0; const vehicleName = t => Reseau.NAMES[t][E.here()];
+  let spotT = 0; const vehicleName = t => (t === 'ufo' ? 'Votre soucoupe' : Reseau.NAMES[t][E.here()]);
   /** Étiquette de ce que l'on vient de toucher : véhicule, grand lieu, monument ou île. */
   function showSpot(s) {
-    const el = $('#spot'), k = E.here(); if (!s || mode || calm) { el.hidden = true; return; } sel = null; updatePlaque(); const m = s.type === 'monument' && DATA.monuments.find(x => x.id === s.id), [n, d, ic] = m ? [m.n, `${m.d} · +${Math.round(tune.monumentBonus * 100)} % de gains`, 'column'] : s.type === 'vehicle' ? [vehicleName(s.kind), 'En service', 'ride'] : s.type === 'site' ? [Cites.siteName(k, s.kind), isleName(k, s.isle), 'isle'] : [isleName(k, s.isle), `Île n° ${s.isle + 1}`, 'isle'];
+    const el = $('#spot'), k = E.here(); if (!s || mode || calm) { el.hidden = true; return; } if (s.type === 'walker') { el.hidden = true; M.person(s.j); return; } sel = null; updatePlaque(); const m = s.type === 'monument' && DATA.monuments.find(x => x.id === s.id), [n, d, ic] = s.type === 'big' ? M.big(s.isle) : m ? [m.n, `${m.d} · +${Math.round(tune.monumentBonus * 100)} % de gains`, 'column'] : s.type === 'vehicle' ? [vehicleName(s.kind), 'En service', 'ride'] : s.type === 'site' ? [Cites.siteName(k, s.kind), isleName(k, s.isle), 'isle'] : [isleName(k, s.isle), `Île n° ${s.isle + 1}`, 'isle'];
     el.innerHTML = `<span class="tile">${icon(ic)}</span><span class="t"><b>${esc(n)}</b><small>${esc(d)}</small></span>${s.type === 'vehicle' ? `<button class="btn small" data-act="ride" data-id="${s.kind}:${s.i}">Monter à bord</button>` : ''}`; el.hidden = false; spotT = 6;
   }
   function setMode(m) { mode = m; for (const c of ['ride', 'photo']) document.body.classList.toggle(c, m === c); $('#spot').hidden = true; sel = null; wake(); }
-  const rideKinds = () => ['car', 'train', 'plane', 'boat'].filter(t => world.vehicles(t));
+  const rideKinds = () => ['car', 'train', 'plane', 'boat', 'ufo'].filter(t => world.vehicles(t));
   /** Monte dans un véhicule : « train:2 », « car » ou rien (le plus intéressant du moment). */
   function board(id) {
     const L = rideKinds(); if (!L.length) { toast('Aucun véhicule ici pour l\'instant : la capsule arrive avec la 2e île'); return; } const [t, i] = String(id || '').split(':'), kind = L.includes(t) ? t : L.includes('train') ? 'train' : L[0];
-    if (!world.ride(kind, +i || 0)) return; if (mode !== 'ride') { closeVoyage(); setMode('ride'); } $('#rideT').textContent = vehicleName(kind); $('#rideK').innerHTML = L.length > 1 ? L.map(x => `<button data-act="ride" data-id="${x}" aria-selected="${x === kind}">${esc(vehicleName(x))}</button>`).join('') : ''; $('#rideK').hidden = L.length < 2;
+    if (!world.ride(kind, +i || 0)) return; E.city.did('ride'); if (mode !== 'ride') { closeVoyage(); setMode('ride'); } $('#rideT').textContent = vehicleName(kind); $('#rideK').innerHTML = L.length > 1 ? L.map(x => `<button data-act="ride" data-id="${x}" aria-selected="${x === kind}">${esc(vehicleName(x))}</button>`).join('') : ''; $('#rideK').hidden = L.length < 2;
   }
   function openPhoto() { setMode('photo'); shotHour = null; shotSky = null; $('#photoH').hidden = !world.cycle; $('#photoH input').value = world.hour; skyLabel(); }
   const skies = () => Meteo.LIST[E.here()].map(x => x[0]), skyLabel = () => { $('#photoW').hidden = skies().length < 2; $('#photoW').textContent = shotSky && shotSky !== 'clair' ? Meteo.NAMES[shotSky] : shotSky ? 'Temps clair' : 'Météo auto'; };
   async function shoot() {
-    const f = $('#flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); A.sfx('shot'); const blob = await world.photo(); if (!blob) { toast('La photo n\'a pas pu être enregistrée'); return; } E.S.photos++;
+    const f = $('#flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); A.sfx('shot'); const blob = await world.photo(); if (!blob) { toast('La photo n\'a pas pu être enregistrée'); return; } E.S.photos++; E.city.did('photo');
     const name = `idle-ia-${new Date().toLocaleString('sv').replace(/[: ]/g, '-')}.png`, file = new File([blob], name, { type: 'image/png' }); if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 20000); toast('Photo enregistrée');
   }
@@ -248,7 +255,7 @@
     put($('#place'), k === 'E' ? estab() : `${DATA[k].name} · ${DATA[k].grades[E.S[k].gr]}`); const rep = k === 'E' ? E.repFree() : E.ppFree(k); $('#rep').hidden = !rep; put($('#repN'), rep ? `${fmt(rep)} pts` : '');
     $('#travel').hidden = !(E.S.M && E.S.M.ph === 'mars'); $('#boost').hidden = !E.boostOwned(); for (const b of document.querySelectorAll('#qty button')) cls(b, 'on', b.dataset.id === E.S.qty); put($('#per'), prefs.perMin ? '/min' : '/tâche');
     const fx = E.FX.map(f => `<span style="--c:${f.col}">${esc(f.n)} <b>${f.k === 'auto' ? 'auto' : '×' + String(f.x).replace('.', ',')}</b> ${Math.ceil(f.left)} s</span>`).join(''); if ($('#fx')._h !== fx) $('#fx').innerHTML = $('#fx')._h = fx;
-    const up = E.upgradesOpen(k).some(u => E.cash(k) >= u.cost), rs = k === 'E' && !E.S.rs && !!E.researchNext(); cls($('#tShop'), 'dot', up || rs); cls($('#tCareer'), 'dot', (k === 'E' ? E.repGain() > Math.max(4, E.S.rep * 0.5) : E.ppGain(k) > 0) || (k === 'E' && E.dailyInfo().done && !E.dailyInfo().claimed));
+    const up = E.upgradesOpen(k).some(u => E.cash(k) >= u.cost), rs = k === 'E' && !E.S.rs && !!E.researchNext(); cls($('#tShop'), 'dot', up || rs); cls($('#tCity'), 'dot', M.dot()); cls($('#tCareer'), 'dot', (k === 'E' ? E.repGain() > Math.max(4, E.S.rep * 0.5) : E.ppGain(k) > 0) || (k === 'E' && E.dailyInfo().done && !E.dailyInfo().claimed));
     put($('#playN'), { E: 'Startup', M: 'Colonie', G: 'Base', D: 'Station' }[k]); updatePlaque();
   }
   function updatePlaque() {
@@ -259,14 +266,14 @@
   function pick(id) { if (calm || mode) return; $('#spot').hidden = true; const l = E.line(id); sel = id; selT = 7; if (E.level(l)) { if (E.run(id)) A.sfx('buy'); else world.focus(id); } updatePlaque(); const c = cards[id]; if (c && tab === 'play' && !wide) { const box = $('#scroll'), a = c.el.getBoundingClientRect(), b = box.getBoundingClientRect(); if (a.top < b.top || a.bottom > b.bottom) box.scrollBy({ top: a.top - b.top - 40, behavior: 'smooth' }); c.el.classList.remove('flash'); void c.el.offsetWidth; c.el.classList.add('flash'); } }
 
   // ---------- actions
-  function setTab(t) { tab = t; for (const [id, n] of [['#list', 'play'], ['#shop', 'shop'], ['#career', 'career']]) $(id).hidden = t !== n; $('#bar').hidden = t !== 'play'; for (const b of document.querySelectorAll('nav button')) b.setAttribute('aria-current', b.dataset.id === t ? 'page' : 'false'); $('#scroll').scrollTop = 0; dirty = true; refresh(); }
+  function setTab(t) { tab = t; for (const [id, n] of [['#list', 'play'], ['#shop', 'shop'], ['#city', 'city'], ['#career', 'career']]) $(id).hidden = t !== n; $('#bar').hidden = t !== 'play'; for (const b of document.querySelectorAll('nav button')) b.setAttribute('aria-current', b.dataset.id === t ? 'page' : 'false'); $('#scroll').scrollTop = 0; dirty = true; refresh(); }
   function openSpec() { ask({ title: 'Ouvrir une équipe spécialisée', text: 'Vos data scientists restent en poste. Choisissez la spécialité de la nouvelle équipe : le choix vaut jusqu\'à la revente de la startup.', body: Object.entries(DATA.earth.specs).map(([id, s]) => `<button class="opt" data-act="setspec" data-id="${id}" style="--c:${s.col}"><span class="tile">${icon(s.ic)}</span><span class="t"><b>${s.full}</b><small>${s.d}</small><em>${s.fx}</em></span></button>`).join(''), buttons: [{ t: 'Plus tard', cls: 'ghost' }] }); }
   function openTravel() {
     const S = E.S, k = E.here(), L = [['earth', 'E', 'Terre', 'globe', '#2a7de1', `${estab()} · votre empire d'IA`], ['mars', 'M', 'Mars', 'dome', '#e0703a'], ['gan', 'G', 'Ganymède', 'drop', '#3fb6d8'], ['ssa', 'D', 'Station SSA', 'sat', '#ffb02e']].filter(d => d[1] === 'E' || S[d[1]]);
     ask({ title: 'Voyage', text: 'Choisissez votre destination.', body: L.map(([loc, w, n, ic, col, t]) => { const ok = E.open(w), cur = w === k; return `<button class="opt" data-act="goto" data-id="${loc}" style="--c:${col}"${cur || !ok ? ' disabled' : ''}><span class="tile">${icon(ic)}</span><span class="t"><b>${n}</b><small>${esc(t || (ok ? `Grade ${S[w].gr}/10 · ${DATA[w].grades[S[w].gr]}` : 'Pas encore atteinte'))}</small>${cur ? '<em>Vous êtes ici</em>' : ''}</span></button>`; }).join(''), buttons: [{ t: 'Rester ici', cls: 'ghost' }] });
   }
   const GFX = { auto: 'automatiques', high: 'complets', light: 'légers' }, sw = (id, n, v) => `<button class="set" data-act="pref" data-id="${id}"><span>${n}</span><b>${v}</b></button>`, yes = v => (v ? 'oui' : 'non');
-  const settingsBody = () => sw('sound', 'Sons', yes(prefs.sound)) + sw('music', 'Musique', yes(prefs.music)) + sw('gfx', 'Graphismes', GFX[prefs.gfx]) + sw('sleep', 'Mode contemplation après 30 s', yes(prefs.sleep)) + sw('sci', 'Grands nombres', prefs.sci ? '1,2e15' : '1,2 Bn') + (C ? `<button class="set" data-act="account"><span>Compte</span><b class="cut">${C.user ? esc(C.user.email) : store.get(KNOWN_KEY) ? 'se connecter' : 'créer ou se connecter'}</b></button>` : '') + '<button class="set" data-act="backup"><span>Exporter ou importer la partie</span></button>' + (kept().length ? `<button class="set" data-act="kept"><span>Parties remplacées</span><b>${kept().length}</b></button>` : '') + '<button class="set" data-act="tuto"><span>Revoir le tutoriel</span></button><button class="set danger" data-act="wipe"><span>Effacer toute la progression</span></button>' + `<p class="foot">Partie sauvegardée sur cet appareil${C && C.user ? ' et sur votre compte' : ''}. Version ${esc(window.BUILD)}.</p>`;
+  const settingsBody = () => sw('sound', 'Sons', yes(prefs.sound)) + sw('music', 'Musique', yes(prefs.music)) + sw('gfx', 'Graphismes', GFX[prefs.gfx]) + sw('sleep', 'Mode contemplation après 30 s', yes(prefs.sleep)) + sw('cats', 'Catastrophes', E.S.c.calm ? 'non' : 'oui') + sw('sci', 'Grands nombres', prefs.sci ? '1,2e15' : '1,2 Bn') + (C ? `<button class="set" data-act="account"><span>Compte</span><b class="cut">${C.user ? esc(C.user.email) : store.get(KNOWN_KEY) ? 'se connecter' : 'créer ou se connecter'}</b></button>` : '') + '<button class="set" data-act="backup"><span>Exporter ou importer la partie</span></button>' + (kept().length ? `<button class="set" data-act="kept"><span>Parties remplacées</span><b>${kept().length}</b></button>` : '') + '<button class="set" data-act="tuto"><span>Revoir le tutoriel</span></button><button class="set danger" data-act="wipe"><span>Effacer toute la progression</span></button>' + `<p class="foot">Partie sauvegardée sur cet appareil${C && C.user ? ' et sur votre compte' : ''}. Version ${esc(window.BUILD)}.</p>`;
   const openSettings = () => ask({ id: 'settings', title: 'Paramètres', body: settingsBody(), buttons: [{ t: 'Fermer', cls: 'ghost' }] });
   function openBackup() { ask({ title: 'Exporter ou importer', text: 'Copiez ce texte pour garder votre partie ailleurs, ou collez-en un autre puis importez-le. Une partie d\'Idle IA (l\'ancienne version) fonctionne aussi.', body: `<textarea id="saveText" rows="5" spellcheck="false" aria-label="Texte de la sauvegarde">${esc(btoa(unescape(encodeURIComponent(E.save()))))}</textarea>`, buttons: [{ t: 'Fermer', cls: 'ghost' }, { t: 'Copier', fn: () => { const t = $('#saveText').value; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Partie copiée'), () => toast('Copie refusée par le navigateur : sélectionnez le texte à la main')); } }, { t: 'Importer', fn: () => importSave($('#saveText').value.trim()) }] }); }
   function importSave(t) {
@@ -277,6 +284,7 @@
   const tutorial = () => DATA.tuto.forEach(([title, text], i) => ask({ title, text: text.replace('Touchez une équipe', 'Touchez un bâtiment ou sa ligne'), buttons: [...(!i && C && !C.user && E.S.life < 1 ? [{ t: 'J\'ai déjà un compte', cls: 'ghost plain', fn: () => openAccount('in', true) }] : []), { t: i < DATA.tuto.length - 1 ? 'Suivant' : 'Jouer' }] }));
   function applyGfx() { const cheap = Q.get('render') === 'cheap'; world.quality(!cheap && prefs.gfx !== 'light'); slow = 0; }
   const ACT = {
+    ...M.act,
     run: id => { if (!E.level(E.line(id))) { ACT.buy(id); return; } if (E.run(id)) A.sfx('buy'); }, buy: id => { const l = E.line(id); if (!E.buy(id) && !E.lock(l)) { A.sfx('cd'); toast(`Il manque ${val(E.cost(l, E.quantity(l)) - E.cash(l.w), l.w)}`); } if (sel === id) selT = 7; },
     upgrade: id => { if (!E.upgrade(id)) toast('Pas encore assez pour cette amélioration'); }, buyall: () => E.buyAll(E.here()), research: () => E.research(), club: id => { if (!E.buyClub(id)) toast('Pas assez de points de réputation'); }, hire: id => { if (!E.hire(id)) toast('Pas assez de points de réputation'); }, perk: id => { if (!E.buyPerk(E.here(), id)) toast('Pas assez de points'); },
     spec: openSpec, setspec: id => { closeDialog(-1); E.chooseSpec(id); }, seriesA: () => E.seriesA() || toast(`Il faut ${val(tune.seriesA, 'E')}`), noReturn: () => { if (!E.noReturn()) toast(E.researched('r5') ? `Il faut ${val(tune.noReturn, 'E')}` : 'Une recherche manque encore'); },
@@ -288,7 +296,7 @@
     ride: board, ridenext: () => { const r = world.riding; if (r) board(`${r.kind}:${r.i + 1}`); }, rideoff: () => { world.ride(null); setMode(''); }, photo: openPhoto, photooff: () => { setMode(''); world.light(); }, shoot: () => shoot(), photosky: () => { const L = skies(); shotSky = L[(L.indexOf(shotSky) + 1) % L.length]; skyLabel(); },
     rename: i => christen(+i), seeisle: i => { world.goIsle(+i); if (innerWidth < 900) $('#scroll').scrollTop = 0; },
     travel: openTravel, goto: loc => { closeDialog(-1); E.travel(loc); }, settings: openSettings, wide: () => setWide(!wide), boost: () => boost(),
-    pref: id => { if (id === 'gfx') { prefs.gfx = { auto: 'high', high: 'light', light: 'auto' }[prefs.gfx]; applyGfx(); } else prefs[id] = !prefs[id]; A.sound = prefs.sound; A.music = prefs.music; fmt.scientific(prefs.sci); savePrefs(); $('#dlgB').innerHTML = settingsBody(); dirty = true; listKey = ''; },
+    pref: id => { if (id === 'gfx') { prefs.gfx = { auto: 'high', high: 'light', light: 'auto' }[prefs.gfx]; applyGfx(); } else if (id === 'cats') E.S.c.calm = E.S.c.calm ? 0 : 1; else prefs[id] = !prefs[id]; A.sound = prefs.sound; A.music = prefs.music; fmt.scientific(prefs.sci); savePrefs(); $('#dlgB').innerHTML = settingsBody(); dirty = true; listKey = ''; },
     account: () => { closeDialog(-1); openAccount(); }, accmode: id => { const m = $('#acc [name=email]').value; closeDialog(-1); openAccount(id, true, m); }, cloudsave: () => { closeDialog(-1); hold = false; sync(true); }, signout: () => { closeDialog(-1); signOut(); }, unaccount: () => { closeDialog(-1); removeAccount(); },
     backup: () => { closeDialog(-1); openBackup(); }, kept: () => { closeDialog(-1); openKept(); }, takeback: id => { closeDialog(-1); takeBack(+id); }, tuto: () => { closeDialog(-1); tutorial(); }, wipe: () => { closeDialog(-1); ask({ title: 'Effacer toute la progression ?', text: 'Budget, équipes, modèles, réputation et statistiques de cette version seront supprimés de cet appareil' + (C && C.user ? ' et de votre compte' : '') + '. Cette action est définitive.', buttons: [{ t: 'Annuler', cls: 'ghost' }, { t: 'Tout effacer', cls: 'danger', fn: () => { E.reset(); save(); resume(); tutorial(); } }] }); },
   };
@@ -358,15 +366,16 @@
   function signOut() { ask({ title: 'Se déconnecter ?', text: 'Votre partie reste sur cet appareil et sur votre compte, mais elle ne sera plus enregistrée en ligne.', buttons: [{ t: 'Annuler', cls: 'ghost' }, { t: 'Se déconnecter', fn: async () => { if (!hold) await cloudSave(); await C.signOut(); hold = false; toast('Déconnexion faite'); } }] }); }
   function removeAccount() { ask({ title: 'Supprimer le compte ?', text: 'Le compte et sa partie en ligne seront effacés pour toujours. La partie de cet appareil est gardée.', buttons: [{ t: 'Annuler', cls: 'ghost' }, { t: 'Supprimer', cls: 'danger', fn: async () => { try { await C.remove(); toast('Compte supprimé'); } catch (e) { cloudError(e, true); } } }] }); }
 
-  function refresh() { applyMood(); renderList(); updateList(); updateHud(); if (tab === 'shop') renderShop(); if (tab === 'career') renderCareer(); }
+  function refresh() { applyMood(); renderList(); updateList(); updateHud(); if (tab === 'shop') renderShop(); if (tab === 'career') renderCareer(); if (tab === 'city') renderCity(); }
   function resume() { listKey = ''; sel = null; closeVoyage(); eventBanner(null); world.sync(E); refresh(); }
   function welcomeBack(r) {
     const g = r.gains.E || 0, any = Object.values(r.gains).some(v => v > 0); if (!any) return; const more = [['M', 'Sur Mars, la colonie a produit'], ['G', 'Sur Ganymède, la base a extrait'], ['D', 'La station a produit']].filter(([k]) => r.gains[k] > 0).map(([k, t]) => ` ${t} ${val(r.gains[k], k)}.`).join(''), dbl = g > 0 && E.canDouble();
-    ask({ title: 'Pendant votre absence', text: `Vos équipes et vos modèles ont tourné pendant ${hours(r.paid)}${g > 0 ? ` et rapporté ${val(g, 'E')}` : ''} (coffre : ${hours(E.vault())} au plus).${more}${dbl ? ' Une fois par jour, vous pouvez doubler ce montant.' : ''}`, buttons: dbl ? [{ t: 'Encaisser', cls: 'ghost' }, { t: 'Doubler ×2', fn: () => { E.doubleAway(g); A.sfx('ach'); world.confetti(60); toast(`+${val(g, 'E')} supplémentaires`); } }] : [{ t: 'Encaisser' }] });
+    const away = `Vos équipes ont travaillé ${hours(r.paid)}${g > 0 ? ` et rapporté <b>${val(g, 'E')}</b>` : ''} (coffre : ${hours(E.vault())} au plus).${more}`;
+    M.openPaper(r, fr(away), dbl ? [{ t: 'Encaisser', cls: 'ghost' }, { t: 'Doubler ×2', fn: () => { E.doubleAway(g); A.sfx('ach'); world.confetti(60); toast(`+${val(g, 'E')} supplémentaires`); } }] : [{ t: 'Encaisser' }], Date.now() - r.sec * 1000 - 432e5);
   }
   let last = performance.now(), wall = Date.now(), tUi = 0, tSec = 0, tSave = 0, slow = 0, seen = 0;
   function step(dt) {
-    if (!cine) E.tick(dt); tSec += dt; tSave += dt; if (tSec >= 1) { tSec = 0; E.check(); if (!cine) world.sync(E); watchIsles(); watchCity(); if (mode === 'ride' && !world.riding) setMode(''); if (tab === 'career') dirty = true; } if (tSave >= 10) { tSave = 0; save(); } if ((tCloud += dt) >= tune.cloudEvery) { tCloud = 0; cloudSave(); }
+    if (!cine) E.tick(dt); tSec += dt; tSave += dt; if (tSec >= 1) { tSec = 0; E.check(); if (!cine) world.sync(E); watchIsles(); watchCity(); M.watch(); if (tab === 'city') dirty = true; if (mode === 'ride' && !world.riding) setMode(''); if (tab === 'career') dirty = true; } if (tSave >= 10) { tSave = 0; save(); } if ((tCloud += dt) >= tune.cloudEvery) { tCloud = 0; cloudSave(); }
     if (sel && (selT -= dt) <= 0) sel = null; if (spotT > 0 && (spotT -= dt) <= 0) $('#spot').hidden = true;
     if (prefs.sleep && !manual && !demo && !dlg.open && !cine && !voyageOf && !mode && !world.opening && (idle += dt) > tune.sleepAfter && !calm) { calm = true; document.body.classList.add('calm'); }
   }
@@ -396,6 +405,6 @@
     if (!demo && fresh) tutorial(); sync(); document.body.classList.add('ready'); if (manual) draw(0); requestAnimationFrame(frame);
   }
   /** Prises pour les vérifications automatiques. */
-  window.game = { get mode() { return mode; }, get scene() { return cine ? 'launch' : voyageOf ? 'trip' : current ? 'dialog' : tab; }, get state() { return E.S; }, engine: E, world, press: a => { const [act, id] = String(a).split(':'); if (act === 'ok') closeDialog((current && current.buttons ? current.buttons.length : 1) - 1); else ACT[act](id); dirty = true; }, hold() {}, step: s => { for (let r = s; r > 0; r -= 0.05) draw(Math.min(0.05, r)); }, get dialog() { return current && current.title; } };
+  window.game = { get mode() { return mode; }, get scene() { return cine ? 'launch' : voyageOf ? 'trip' : current ? 'dialog' : tab; }, get state() { return E.S; }, engine: E, world, press: a => { const [act, ...rest] = String(a).split(':'), id = rest.length ? rest.join(':') : undefined; if (act === 'choose') closeDialog(+id); else if (act === 'ok') closeDialog((current && current.buttons ? current.buttons.length : 1) - 1); else ACT[act](id); dirty = true; }, hold() {}, step: s => { for (let r = s; r > 0; r -= 0.05) draw(Math.min(0.05, r)); }, get dialog() { return current && current.title; } };
   boot();
 })();

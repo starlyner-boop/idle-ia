@@ -25,7 +25,8 @@
     }
     /** Avance d'une image. c : {w monde, sec secondes, view caméra, dist recul, calmSky : vrai si le ciel vient d'être refait}. Renvoie l'assombrissement (0 à 1) et l'éclair. */
     function step(dt, time, c) {
-      const q = forced ? { kind: forced, f: 1 } : weatherAt(c.w, c.sec, io.slot()); if (q.kind !== now) { now = q.kind; build(now); }
+      const q = forced ? { kind: forced, f: 1 } : weatherAt(c.w, c.sec, io.slot()); if (c.snow && (q.kind === 'pluie' || q.kind === 'orage')) q.kind = 'neige'; // l'hiver, il neige au lieu de pleuvoir
+      if (q.kind !== now) { now = q.kind; build(now); }
       f += (q.f - f) * Math.min(1, dt * 2); const K = kinds[now]; G.visible = !!K && f > 0.02;
       if (aurora && (now !== 'aurore' || aurora.parent !== io.sky)) { for (const m of aurora.children) m.geometry.dispose(); if (aurora.parent) aurora.parent.remove(aurora); aurora = null; } if (now === 'aurore') { if (!aurora) lights(); const u = aurora.userData.mat.uniforms; u.t.value = io.still ? 0 : time; u.f.value = f; }
       if (G.visible) { const s = Math.max(0.5, Math.min(4, c.dist / 70)); G.position.set(c.view.tx, -3, c.view.tz); G.scale.setScalar(s); drops.material.opacity = K.a * f; if (!io.still) { if (now === 'sable') drops.position.set((time * K.dx / s) % (2 * S), Math.sin(time) * 0.6, 0); else drops.position.set(Math.sin(time * 0.5) * (now === 'neige' ? 2 : 0), -((time * K.v / s) % H), 0); } }

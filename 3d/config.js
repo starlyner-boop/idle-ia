@@ -50,6 +50,45 @@
     cityEvery: { value: 420, min: 60, max: 1800, step: 30 },          // secondes entre deux évènements en ville
     cityX: { value: 1.25, min: 1, max: 3, step: 0.05 },               // gains pendant l'évènement
     citySeconds: { value: 120, min: 20, max: 600, step: 10 },
+    // --- vie en ville : lois, commerce, grands projets, habitants, fêtes, catastrophes, soucoupe, Iris
+    lawTasks: { value: 60, min: 0, max: 1000, step: 10 },             // tâches terminées avant de pouvoir voter une loi
+    lawEvery: { value: 14400, min: 60, max: 86400, step: 60 },        // secondes entre deux votes sur la même île
+    tradeCost: { value: 900, min: 60, max: 7200, step: 60 },          // prix d'une route, en secondes de gains, multiplié par son futur niveau
+    tradeEvery: { value: 1800, min: 60, max: 14400, step: 60 },       // secondes entre deux arrivages
+    tradeHold: { value: 3, min: 1, max: 20, step: 1 },                // caisses qui attendent au plus, en plus du niveau
+    tradeMax: { value: 5, min: 1, max: 20, step: 1 },                 // niveau maximum d'une route
+    tradeBonus: { value: 0.03, min: 0, max: 0.2, step: 0.01 },        // gains des deux mondes par niveau de route
+    crateSell: { value: 90, min: 10, max: 900, step: 10 },            // secondes de gains d'une caisse vendue
+    crateHours: { value: 1, min: 0.25, max: 12, step: 0.25 },         // heures gagnées par une caisse livrée à un grand projet
+    bigHours: { value: 48, min: 0.01, max: 240, step: 1 },            // durée réelle d'un grand projet, en heures
+    bigCost: { value: 1800, min: 60, max: 14400, step: 60 },          // son prix, en secondes de gains
+    bigBonus: { value: 0.05, min: 0, max: 0.3, step: 0.01 },          // gains du monde par grand projet terminé
+    walkers: { value: 26, min: 0, max: 80, step: 2 },                 // passants visibles
+    askMax: { value: 3, min: 1, max: 10, step: 1 },                   // demandes d'habitants en même temps
+    askSeconds: { value: 120, min: 10, max: 900, step: 10 },          // secondes de gains d'une demande réalisée
+    parkCost: { value: 60, min: 0, max: 900, step: 10 },              // prix d'un petit parc, en secondes de gains
+    friendMax: { value: 40, min: 5, max: 200, step: 5 },              // habitants aidés dont on se souvient
+    friendEvery: { value: 7200, min: 60, max: 86400, step: 60 },      // secondes entre deux cadeaux du même habitant
+    friendSeconds: { value: 20, min: 0, max: 300, step: 5 },          // secondes de gains de ce cadeau
+    festEvery: { value: 40, min: 5, max: 600, step: 5 },              // secondes entre deux objets cachés pendant une fête
+    festGoal: { value: 12, min: 1, max: 100, step: 1 },               // objets à trouver pour gagner le monument
+    festSeconds: { value: 8, min: 0, max: 120, step: 1 },             // secondes de gains par objet
+    catEvery: { value: 1100, min: 60, max: 7200, step: 20 },          // secondes de jeu entre deux catastrophes
+    catTasks: { value: 300, min: 0, max: 5000, step: 50 },            // tâches terminées avant la première
+    catSeconds: { value: 45, min: 10, max: 180, step: 5 },            // temps pour se défendre
+    catWin: { value: 1.5, min: 1, max: 5, step: 0.1 },                // gains après une victoire
+    catWinSeconds: { value: 180, min: 10, max: 900, step: 10 },
+    catOut: { value: 1.2, min: 1, max: 5, step: 0.1 },                // gains si l'on n'a rien fait : la reconstruction donne du travail
+    catOutSeconds: { value: 60, min: 10, max: 900, step: 10 },
+    beauMax: { value: 24, min: 0, max: 60, step: 1 },                 // embellissements gardés par monde
+    trapAfter: { value: 5, min: 1, max: 50, step: 1 },                // enlèvements avant l'idée du piège
+    trapCost: { value: 1200, min: 60, max: 14400, step: 60 },         // prix du piège, en secondes de gains
+    trapMinutes: { value: 20, min: 0.1, max: 600, step: 1 },          // durée réelle de sa construction
+    iaFirst: { value: 45, min: 0, max: 3600, step: 5 },               // secondes entre la Singularité et les premiers mots d'Iris
+    iaEvery: { value: 300, min: 10, max: 7200, step: 10 },            // secondes entre deux conversations
+    iaSay: { value: 260, min: 30, max: 3600, step: 10 },              // secondes entre deux remarques
+    allyX: { value: 2, min: 1, max: 10, step: 0.5 },                  // gains après la fin « L'Alliance »
+    freeX: { value: 1.5, min: 1, max: 10, step: 0.1 },                // vitesse après la fin « Le Départ »
     // --- image
     sleepAfter: { value: 30, min: 10, max: 300, step: 5 },            // secondes sans toucher avant la contemplation
     bloom: { value: 0.55, min: 0, max: 2, step: 0.05 },               // halo des lumières

@@ -20,8 +20,8 @@
   const centre = i => [ISLES[i][0] * STEP * PITCH, (ISLES[i][1] * STEP - 1) * PITCH];
   /** Nom d'une rue : son milieu, en demi-quartiers, et son sens (v = 1 : le long de z). */
   const edge = (x, z, v) => Math.round(x / PITCH * 2) + '_' + Math.round(z / PITCH * 2) + '_' + (v ? 1 : 0);
-  const MON = [[1, 1], [-1, 1], [-2, 1]]; // îlots des monuments, de part et d'autre du pas de tir
-  /** Emplacements des monuments déjà gagnés (12 au plus). */
+  const MON = [[1, 1], [-1, 1], [-2, 1], [-2, 0]]; // îlots des monuments, de part et d'autre du pas de tir
+  /** Emplacements des monuments déjà gagnés (16 au plus). */
   const monumentCells = n => MON.flatMap(([c, r]) => CELLS.map(([a, d]) => [c * PITCH + a, r * PITCH + d])).slice(0, n);
 
   /**

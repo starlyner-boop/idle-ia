@@ -52,7 +52,7 @@
         n.ship.position.set(n.x + n.cx * d, y, n.z + n.cz * d); n.ship.rotation.z = -n.s * ((1 - inn) * 0.35 + o2 * 0.5); for (const a of n.ship.userData.anims) a.f(a.o, time, 1);
         const on = clamp((q - 0.29) / 0.04, 0, 1) * clamp((0.73 - q) / 0.04, 0, 1); n.beam.visible = n.disc.visible = on > 0; beamMat.opacity = on * (0.24 + 0.05 * Math.sin(time * 9)); n.beam.scale.set(on, 1, on); n.disc.scale.setScalar(Math.max(0.001, on));
         const u = clamp((q - 0.38) / 0.28, 0, 1), up = u * u * (1.6 - 0.6 * u), p = n.prey, scale = (n.who === 'car' ? 1.4 : 1.75) * lerp(1, 0.3, clamp((u - 0.45) / 0.55, 0, 1)) * clamp(n.t * 4, 0.01, 1); p.visible = u < 1; p.position.y = 0.07 + up * (HOVER - 2) + (u ? 0 : Math.abs(Math.sin(time * 5)) * 0.12 * on); p.scale.setScalar(scale); p.rotation.x = Math.sin(u * 9) * 0.35 * u; p.rotation.z = u * 2.2;
-        if (n.who === 'cow') cue(n, 'moo', LAST.ufo * 0.33, () => io.sfx('moo')); cue(n, 'abduct', LAST.ufo * 0.38, () => io.sfx('abduct')); cue(n, 'gone', LAST.ufo * 0.66, () => io.sparks.emit(n.x, HOVER - 1, n.z, 18, ['#c8ffe6', '#ffffff', '#8dffcf'], 'pop', 0.22, 1));
+        if (n.who === 'cow') cue(n, 'moo', LAST.ufo * 0.33, () => io.sfx('moo')); cue(n, 'abduct', LAST.ufo * 0.38, () => io.sfx('abduct')); cue(n, 'gone', LAST.ufo * 0.66, () => io.sparks.emit(n.x, HOVER - 1, n.z, 18, ['#c8ffe6', '#ffffff', '#8dffcf'], 'pop', 0.22, 1)); cue(n, 'taken', LAST.ufo * 0.67, () => io.taken && io.taken(n.who));
       } else if (n.type === 'rocket') { n.o.position.set(n.x, -78 + q * q * 90 + q * 8, -72); n.o.scale.setScalar(0.75); n.o.rotation.y = time; }
       else { const L = (n.type === 'star' ? 62 : 110) * q, dx = Math.cos(n.a) * n.s, dy = -Math.sin(n.a); n.o.position.set(n.x + dx * L - (n.type === 'comet' ? 25 * n.s : 0), n.y + dy * L, -88); n.o.rotation.z = Math.atan2(dy, dx) + (n.type === 'star' ? -PI / 2 : PI / 2); const f = Math.sin(clamp(q, 0, 1) * PI); n.o.scale.set(n.type === 'star' ? f : Math.min(1, f * 3), Math.max(0.01, n.type === 'star' ? f : Math.min(1, f * 3)), n.type === 'star' ? f : Math.min(1, f * 3)); }
     }
@@ -64,4 +64,5 @@
     }
     return { step, clear, go, get now() { return now; } };
   };
+  window.createCiel.saucer = saucer;
 })();

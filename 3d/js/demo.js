@@ -15,5 +15,7 @@ window.DEMO = function (E, scene, all) {
   if (['gan', 'ssa', 'fin'].includes(scene)) { planet('G', scene === 'gan' ? 8 : 10, [210, 150, 110, 80, 60, 40, 24, 12, 5, 2]); S.M.loc = 'gan'; }
   if (['ssa', 'fin'].includes(scene)) { planet('D', scene === 'fin' ? 10 : 6, [200, 140, 100, 70, 50, 30, 12, 9, 6, 3]); S.M.loc = 'ssa'; S.sing = 1; }
   if (all) for (const l of E.world(E.here()).lines) E.st(E.here()).lv[l.id] = all; // ?niveau=400 : tous les business du monde affiché à ce niveau
+  if (new URLSearchParams(location.search).has('vie')) { // ?vie : une ville déjà vivante, avec lois, parcs, chantiers et amis
+    const c = S.c, L = ['verte', 'marche', 'bus', 'savante', 'nuit']; for (const k of ['E', 'M', 'G', 'D']) { c.law[k] = Array.from({ length: 16 }, (_, i) => (k === 'G' || k === 'D' ? L[i % 4] : L[i % 5])); c.lawAt[k] = c.law[k].map(() => 0); c.big[k] = [-1, -1, -1, -1, -1, 9e4]; c.park[k] = 4; c.beau[k] = 5; c.g[k] = 3; } c.fr = [8, 12, 20, 9, 14, 11].map(id => ({ id, m: 0, t: 0 })); c.ask = [{ id: 16, w: 'emploi', n: 12 }]; c.ufo = 3; if (S.M && S.M.ph === 'mars') c.tr = { EM: { lv: 2, a: 9e5 } }; S.gardes = 2400; E.city.clear(); }
   for (const k of ['E', 'M', 'G', 'D']) if (S[k] || k === 'E') for (const l of E.world(k).lines) { const P = E.st(k); if (P.lv[l.id] && E.auto(l)) { P.run[l.id] = true; P.p[l.id] = E.duration(E.line(l.id)) * ((l.id.charCodeAt(1) * 7) % 10) / 10; } }
 };

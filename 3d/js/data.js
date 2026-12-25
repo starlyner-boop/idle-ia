@@ -532,7 +532,12 @@ const DATA = {
     {"id":"cerveau","n":"Grand Cerveau","d":"Terminer 8 recherches"},
     {"id":"pyramide","n":"Pyramide de la Fortune","d":"Gagner 1 Md € en carrière"},
     {"id":"records","n":"Colonne des Records","d":"Débloquer 30 succès"},
-    {"id":"rose","n":"Rose des Vents","d":"Régner sur un archipel de 5 îles"}
+    {"id":"rose","n":"Rose des Vents","d":"Régner sur un archipel de 5 îles"},
+    // monuments des fêtes : gagnés dans js/ville.js, pendant les jours de la fête
+    {"id":"sapin","n":"Grand Sapin","d":"Trouver 12 cadeaux au marché de Noël (décembre)","fest":1},
+    {"id":"cerisier","n":"Cerisier millénaire","d":"Trouver 12 œufs peints à la fête des cerisiers (20 mars au 20 avril)","fest":1},
+    {"id":"cocarde","n":"Colonne de Juillet","d":"Trouver 12 cocardes à la fête du 14 Juillet (7 au 21 juillet)","fest":1},
+    {"id":"citrouille","n":"Reine des Citrouilles","d":"Trouver 12 citrouilles à la nuit des citrouilles (octobre)","fest":1}
   ],
   // évènements en ville, dès la 2e île : le bonus et la durée sont dans config.js
   cityEvents: [

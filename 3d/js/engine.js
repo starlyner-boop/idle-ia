@@ -28,6 +28,7 @@
       }
     }
     function world(k) { return k === 'E' ? DATA.earth : DATA[k]; }
+    const VILLE = root.Ville || require('./ville.js'), city = VILLE.createVille({ R: root.RECITS || require('./recits.js'), TUNE, now, random, emit, S: () => S, rate: (k, a) => rate(k, a), earn: (k, g) => earn(k, g), cash: k => cash(k), pay: (k, c) => pay(k, c), open: k => open(k), here: () => here(), addFx: (...a) => addFx(...a), today: () => (io.today && io.today()) || dateKey(), night: io.night || (() => false), busy: io.busy || (() => false), isles: k => S.seen[k], monument: id => DATA.monuments.find(m => m.id === id) });
 
     let S = fresh(), FX = [], pend = null, nextEv = 40, nextCity = TUNE.cityEvery * 0.4, tapR = 0, boostM = 1;
 
@@ -38,7 +39,7 @@
         p: {}, run: {}, up: [], spec: null, dir: false, agi: false, gardes: 0, t0: t, last: t, qty: '1', spent: 0, pu: [],
         ach: [], r0: t, sing: 0, day: null, best: 0, dbl: '', mg: [], rd: [], rs: null, parts: 0, fus: 0,
         hist: [], runs: [], M: null, G: null, D: null,
-        mon: [], seen: { E: 1, M: 1, G: 1, D: 1 }, names: { E: [], M: [], G: [], D: [] }, cg: 0, photos: 0 }; // monuments, îles déjà inaugurées, noms donnés, dernière cargaison
+        mon: [], seen: { E: 1, M: 1, G: 1, D: 1 }, names: { E: [], M: [], G: [], D: [] }, cg: 0, photos: 0, c: VILLE.fresh() }; // monuments, îles déjà inaugurées, noms donnés, dernière cargaison
     }
     const freshPlanet = (k, base) => ({ ph: 'rk', base, rk: 0, ra: null, tp: 0,
       lv: Object.fromEntries(DATA[k].lines.map(l => [l.id, 0])), p: {}, run: {}, up: [], mc: 0, tot: 0, life: 0,
@@ -119,7 +120,7 @@
         m = TUNE.gradeX ** S[k].gr * gradesX(k) * (1 + TUNE.ppBonus * ppFree(k)) * perkX(k, 'mul') * (1 + TUNE.achBonus * achCount(k));
       }
       for (const u of BYLINE[k + l.id]) if (u.kind === 'mul' && owned(k).has(u.id)) m *= u.x;
-      return m * (1 + TUNE.monumentBonus * S.mon.length) * fxX('mul');
+      return m * (1 + TUNE.monumentBonus * S.mon.length) * city.X[k].mul * fxX('mul');
     }
     function speed(l) {
       const k = l.w; let m = boostM * speedX(level(l));
@@ -129,7 +130,7 @@
         if (perk('ops')) m *= 1.25;
       } else m *= perkX(k, 'spd');
       for (const u of BYLINE[k + l.id]) if (u.kind === 'spd' && owned(k).has(u.id)) m *= u.x;
-      return m * fxX('spd');
+      return m * city.X[k].spd * fxX('spd');
     }
     const autoBought = l => has((l.w === 'E' ? '' : l.w) + l.id + '-a');
     const auto = l => autoBought(l) || FX.some(f => f.k === 'auto');
@@ -158,7 +159,7 @@
       const why = lock(l); if (why) { emit('locked', { line: l, why, grade: DATA.earth.embargo[id] }); return false; }
       const n = quantity(l), c = cost(l, n); if (cash(l.w) < c) return false;
       const was = level(l); pay(l.w, c); st(l.w).lv[id] = was + n;
-      if (l.w === 'E') dayInc('l', n);
+      if (l.w === 'E') dayInc('l', n); city.did('level', n);
       const lv = was + n, tier = staff(lv) > staff(was), fast = speedX(lv) > speedX(was);
       if (tier || !was) st(l.w).ms = id;
       emit('bought', { line: l, was, lv, first: !was, tier, fast, staff: staff(lv), speed: speedX(lv) });
@@ -169,7 +170,7 @@
     function run(id) {
       const l = line(id); if (!l || !st(l.w) || !avail(l) || !level(l)) return false;
       const P = st(l.w); if (P.run[id]) return false;
-      P.run[id] = true; P.p[id] = P.p[id] || 0; emit('run', { line: l }); return true;
+      P.run[id] = true; P.p[id] = P.p[id] || 0; emit('run', { line: l }); city.did('run'); return true;
     }
     function upVisible(u) {
       if (u.w !== 'E') return avail(LINE[u.line]);
@@ -179,14 +180,14 @@
     function takeUpgrade(u) { pay(u.w, u.cost); st(u.w).up.push(u.id); if (u.kind === 'auto') st(u.w).run[u.line] = true; }
     function upgrade(id) {
       const u = UP[id]; if (!u || !st(u.w) || has(id) || !upVisible(u) || cash(u.w) < u.cost) return false;
-      takeUpgrade(u); if (u.w === 'E') dayInc('u'); emit('upgraded', { up: u }); return true;
+      takeUpgrade(u); if (u.w === 'E') dayInc('u'); emit('upgraded', { up: u }); city.did('up'); return true;
     }
     const canBuyAll = k => (k === 'E' ? hasClub('p-all') : hasPerk(k, k.toLowerCase() + 'k-all'));
     function buyAll(k) {
       if (!canBuyAll(k)) return 0; let n = 0;
       for (const u of upgradesOpen(k)) if (cash(k) >= u.cost) { takeUpgrade(u); n++; }
       if (n && k === 'E') dayInc('u', n);
-      emit('boughtAll', { n }); return n;
+      emit('boughtAll', { n }); if (n) city.did('up', n); return n;
     }
     function chooseSpec(id) { if (S.spec || S.lv.ds < TUNE.specLevel || !DATA.earth.specs[id]) return false; S.spec = id; emit('spec', { id }); return true; }
     const canSeriesA = () => !S.dir && S.lv.spc > 0 && S.money >= TUNE.seriesA;
@@ -200,10 +201,10 @@
     // ---------- réputation, conglomérat, club, managers, recherche
     const repGain = () => (S.total < TUNE.repFloor ? 0 : Math.floor(Math.log10(S.total / TUNE.repFloor) ** 2 * researchX('rep')));
     const repNextAt = () => TUNE.repFloor * 10 ** Math.sqrt((repGain() + 1) / researchX('rep'));
-    const KEEP_ALWAYS = ['M', 'G', 'D', 'rd', 'rs', 'hist', 'runs', 'best', 'day', 'dbl', 'ach', 'life', 'gardes', 't0', 'qty', 'sing', 'mon', 'seen', 'names', 'cg', 'photos'];
+    const KEEP_ALWAYS = ['M', 'G', 'D', 'rd', 'rs', 'hist', 'runs', 'best', 'day', 'dbl', 'ach', 'life', 'gardes', 't0', 'qty', 'sing', 'mon', 'seen', 'names', 'cg', 'photos', 'c'];
     function restart(keep, extra) {
       const b = fresh(); for (const k of [...KEEP_ALWAYS, ...keep]) b[k] = S[k];
-      S = Object.assign(b, extra); FX = []; pend = null; emit('event', null);
+      S = Object.assign(b, extra); FX = []; pend = null; city.clear(); emit('event', null);
     }
     /** Revend la startup : la Terre repart de zéro contre de la réputation. */
     function prestige() {
@@ -300,7 +301,7 @@
       emit('event', { e, gain: e.k === 'cash' ? Math.max(20, rate('E', false)) * e.x : 0 });
     }
     function takeEvent() {
-      if (!pend) return false; const e = pend.e; pend = null; dayInc('e'); emit('event', null);
+      if (!pend) return false; const e = pend.e; pend = null; dayInc('e'); emit('event', null); city.did('event');
       if (e.k === 'dil') { emit('dilemma', { id: e.id, ...DATA.dilemmas[e.id] }); return true; }
       if (e.k === 'cash') emit('eventTaken', { e, gain: windfall(e.x) });
       else { addFx(e.id, e.n, e.k, e.x, e.s, e.col); emit('eventTaken', { e }); }
@@ -325,12 +326,14 @@
     const cargoLeft = () => Math.max(0, TUNE.cargoEvery - Math.max(0, now() - S.cg) / 1000);
     const CARGO = { train: 'cargoTrain', plane: 'cargoPlane', boat: 'cargoBoat' };
     /** Encaisse la cargaison d'un train, d'un avion ou d'un bateau : quelques secondes de gains du monde affiché. */
-    function takeCargo(kind) { const k = here(); if (!CARGO[kind] || S.seen[k] < 2 || cargoLeft() > 0) return 0; S.cg = now(); const g = Math.max(k === 'E' ? 20 : 1, rate(k, false)) * TUNE[CARGO[kind]]; earn(k, g); emit('cargo', { kind, k, gain: g }); return g; }
+    function takeCargo(kind) { const k = here(); if (!CARGO[kind] || S.seen[k] < 2 || cargoLeft() > 0) return 0; S.cg = now(); const g = Math.max(k === 'E' ? 20 : 1, rate(k, false)) * TUNE[CARGO[kind]] * city.X[k].cargo; earn(k, g); emit('cargo', { kind, k, gain: g }); city.did('cargo'); return g; }
     function cityEvent(id) { const e = DATA.cityEvents.find(x => x.id === id) || DATA.cityEvents[Math.floor(random() * DATA.cityEvents.length)]; addFx('city', e.n, 'mul', TUNE.cityX, TUNE.citySeconds, e.col); emit('city', { e }); return e; }
     const MON = {
       fondateur: () => DATA.earth.lines.filter(l => S.lv[l.id] > 0).length >= 4, arc: () => S.pres >= 1, eveil: () => !!S.agi, mars: () => open('M'), glace: () => open('G'), soleil: () => open('D'),
       archipel: () => Math.max(...Object.values(S.seen)) >= 2, colosse: () => anyLv(250), cerveau: () => S.rd.length >= 8, pyramide: () => S.life >= 1e9, records: () => S.ach.length >= 30, rose: () => Math.max(...Object.values(S.seen)) >= 5,
     };
+    const FEST = Object.fromEntries(DATA.monuments.filter(m => m.fest).map(m => [m.id, () => false])); // ceux-là se gagnent pendant les fêtes
+    Object.assign(MON, FEST);
     function eventTick(dt) {
       if (S.seen[here()] > 1 && (nextCity -= dt) <= 0) { nextCity = TUNE.cityEvery * (0.75 + random() * 0.5); cityEvent(); }
       for (const f of FX) f.left -= dt; if (FX.some(f => f.left <= 0)) FX = FX.filter(f => f.left > 0);
@@ -381,13 +384,13 @@
     function tick(dt) {
       if (S.rs) S.rs.p += dt;
       tapR *= Math.exp(-dt); boostM = boostOwned() ? 1 + TUNE.boostMax * Math.min(1, tapR / TUNE.boostTaps) : 1;
-      eventTick(dt); work('E', dt); for (const k of PLANETS) planetTick(k, dt);
+      eventTick(dt); city.tick(dt); work('E', dt); for (const k of PLANETS) planetTick(k, dt);
     }
     /** Rattrape une absence : la recherche et les chantiers avancent sans limite, les gains jusqu'à la taille du coffre. */
     function away(sec) {
       sec = Math.max(0, sec); const t = Math.min(sec, vault()), out = { sec, paid: t, gains: {} };
       if (S.rs) S.rs.p += sec;
-      const r = {}; for (const k of ['E', ...PLANETS]) r[k] = rate(k, true);
+      out.city = city.away(sec); const r = {}; for (const k of ['E', ...PLANETS]) r[k] = rate(k, true);
       for (const k of PLANETS) { const P = S[k]; if (!P) continue; if (P.ph === 'rk') { if (P.ra) P.ra.p += sec; } else if (P.ph === 'trip') P.tp += sec; else if (P.pj) P.pj.p += sec; }
       for (const k of ['E', ...PLANETS]) if (r[k] > 0) { out.gains[k] = r[k] * t; earn(k, out.gains[k]); }
       return out;
@@ -422,20 +425,21 @@
       if (!b.M) b.G = b.D = null;
       b.mon = [...new Set(arr(keep.mon))].filter(id => MON[id]); b.cg = Math.min(now(), Math.max(0, num(keep.cg))); b.photos = Math.max(0, num(keep.photos));
       for (const k of ['E', ...PLANETS]) { b.seen[k] = Math.min(99, Math.max(1, Math.floor(num(keep.seen && keep.seen[k], 1)))); b.names[k] = arr(keep.names && keep.names[k]).slice(0, 99).map(n => (typeof n === 'string' ? n.slice(0, NAME_MAX) : '')); }
+      b.c = city.load(keep.c);
       // l'ancien jeu oubliait la Singularité à chaque revente et la rejouait aussitôt
       if (b.D && b.D.done && b.best) b.sing = 1;
-      S = b; FX = []; pend = null; hLife = null; return true;
+      S = b; FX = []; pend = null; hLife = null; city.clear(); return true;
     }
     const save = () => { S.last = now(); return JSON.stringify(S); };
 
     return {
-      DATA, TUNE, PLANETS, FROM, PHASE, LOC_KEY, get S() { return S; }, get FX() { return FX; }, get pend() { return pend; }, get boost() { return boostM; },
+      city, DATA, TUNE, PLANETS, FROM, PHASE, LOC_KEY, get S() { return S; }, get FX() { return FX; }, get pend() { return pend; }, get boost() { return boostM; },
       world, st, cash, earn, open, here, has, level, staff, speedX, line, avail, lock, auto, autoBought, gain, duration, rate, quantity, cost, buy, run,
       upgradesOpen, upgrade, canBuyAll, buyAll, chooseSpec, canSeriesA, seriesA, canNoReturn, noReturn, researched, researchNext, research, vault,
       repGain, repNextAt, repFree, prestige, partsGain, canMerge, merge, hasClub, buyClub, hire, earthX, achCount, achOf,
       projectCost, projectTime, projectProgress, project, shipCost, shipStep, launch, startMission, sunCover, ppGain, ppNextAt, ppFree, hasPerk, buyPerk, planetPrestige, travel,
       isles, nameIsle, isleName, NAME_MAX, cargoLeft, takeCargo, cityEvent, dailyInfo, claimDaily, spawnEvent, takeEvent, decide, addFx, check, boostOwned, tap, tick, away, canDouble, doubleAway, load, save,
-      reset() { S = fresh(); FX = []; pend = null; hLife = null; },
+      reset() { S = fresh(); FX = []; pend = null; hLife = null; city.clear(); },
     };
   }
 
