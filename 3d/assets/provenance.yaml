@@ -16,3 +16,9 @@
   source: {project: Idle IA, file: apple-touch-icon.png}
   date: 2026-12-25
   ships: true
+- path: assets/partage.jpg
+  origin: generated
+  source: {project: Idle IA 3D, file: "capture du jeu (?scene=or&vie=1&heure=11&nu) avec un titre posé par script"}
+  tool: "Pillow"
+  date: 2026-12-25
+  ships: true

@@ -89,15 +89,27 @@
     iaSay: { value: 260, min: 30, max: 3600, step: 10 },              // secondes entre deux remarques
     allyX: { value: 2, min: 1, max: 10, step: 0.5 },                  // gains après la fin « L'Alliance »
     freeX: { value: 1.5, min: 1, max: 10, step: 0.1 },                // vitesse après la fin « Le Départ »
+    // --- chantiers des planètes : plus courts et plus chers que dans l'ancien jeu, pour que jouer compte plus qu'attendre
+    workTime: { value: 0.5, min: 0.05, max: 5, step: 0.05 },          // facteur sur la durée des chantiers
+    workCostM: { value: 3, min: 1, max: 50, step: 0.5 },              // facteur sur la hausse du prix à chaque grade, Mars
+    workCostG: { value: 3.5, min: 1, max: 50, step: 0.5 },            // Ganymède
+    workCostD: { value: 5,   min: 1, max: 50, step: 0.5 },            // station solaire
     // --- bureau
     breakEvery: { value: 180, min: 10, max: 3600, step: 10 },         // secondes de jeu entre deux percées de recherche
     breakPart: { value: 0.02, min: 0, max: 0.5, step: 0.005 },        // part de la recherche gagnée par percée
+    breakGain: { value: 600, min: 0, max: 7200, step: 30 },           // sans recherche en cours : secondes de gains du monde affiché
     breakMin: { value: 60, min: 0, max: 3600, step: 10 },             // et au moins autant de secondes
     quizEvery: { value: 600, min: 0, max: 86400, step: 60 },          // secondes entre deux concours récompensés
     quizSeconds: { value: 8, min: 0, max: 120, step: 1 },             // secondes de gains par bonne réponse
     runsAfter: { value: 2, min: 0, max: 50, step: 1 },                // reventes avant les défis de départ
     giftMinutes: { value: 45, min: 1, max: 600, step: 5 },            // minutes de gains : carte de 7 tampons, capsule
     capsuleDays: { value: 7, min: 0.001, max: 365, step: 1 },         // jours avant d'ouvrir la capsule
+    daySeconds: { value: 40, min: 0, max: 600, step: 5 },             // secondes de gains par bonne réponse au concours du jour
+    memoSeconds: { value: 25, min: 0, max: 600, step: 5 },            // secondes de gains par mélodie répétée
+    museumEvery: { value: 3, min: 1, max: 20, step: 1 },              // points de curiosité par pièce du musée
+    museumBonus: { value: 0.02, min: 0, max: 0.5, step: 0.01 },       // gains en plus par pièce visitée
+    nightCrate: { value: 600, min: 10, max: 7200, step: 30 },         // secondes de gains par cargaison de nuit
+    foreGrade: { value: 3, min: 0, max: 10, step: 1 },                // grade sur Mars qui ouvre les contremaîtres
     // --- galaxie (après la sphère de Dyson)
     starTiers: { value: [10, 25, 50, 100, 150, 200, 300], min: 0, max: 0, step: 0 }, // niveaux où une sphère double
     sunRate: { value: 1, min: 0.1, max: 100, step: 0.1 },             // énergie du Soleil par seconde
@@ -110,7 +122,7 @@
     starLevel: { value: 60, min: 1, max: 1e6, step: 10 },             // prix du premier niveau de la première sphère
     starGrow: { value: 1.13, min: 1.02, max: 2, step: 0.01 },         // hausse du prix à chaque niveau
     starRate: { value: 0.5, min: 0.01, max: 100, step: 0.1 },         // énergie par niveau de la première sphère
-    starRateX: { value: 6.4, min: 1, max: 50, step: 0.1 },            // d'une étoile à la suivante, énergie ×
+    starRateX: { value: 5.7, min: 1, max: 50, step: 0.1 },            // d'une étoile à la suivante, énergie ×
     starHome: { value: 1.25, min: 1, max: 10, step: 0.05 },           // gains des quatre mondes par sphère au premier palier
     linkLevel: { value: 25, min: 1, max: 500, step: 5 },              // niveau des deux sphères pour les relier
     linkCost: { value: 60, min: 1, max: 1e6, step: 10 },              // prix d'un lien, en premiers niveaux des deux étoiles
@@ -118,11 +130,24 @@
     groupX: { value: 2, min: 1, max: 10, step: 0.5 },                 // énergie d'une constellation complète
     holeCost: { value: 4000, min: 1, max: 1e9, step: 100 },           // prix de la première étape du trou noir
     holeCostX: { value: 4, min: 1, max: 100, step: 1 },
-    holeTime: { value: 1, min: 0.01, max: 20, step: 0.1 },            // facteur sur la durée des étapes
-    uniX: { value: 1, min: 0, max: 20, step: 0.5 },                   // énergie en plus par univers déjà allumé
+    holeTime: { value: 0.5, min: 0.01, max: 20, step: 0.1 },            // facteur sur la durée des étapes
+    endUni: { value: 3, min: 1, max: 20, step: 1 },                   // la fin arrive au trou noir de cet univers
+    uniCost: { value: 3, min: 1, max: 100, step: 0.5 },               // prix des sphères et du trou noir, × par univers
+    uniX: { value: 0.5,min: 0, max: 20, step: 0.5 },                   // énergie en plus par univers déjà allumé
     shards: { value: 3, min: 1, max: 20, step: 1 },                   // éclats gagnés en allumant un univers
+    starAway: { value: 0.3, min: 0, max: 1, step: 0.05 },             // part de l'énergie produite pendant une absence
     starComet: { value: 90, min: 5, max: 3600, step: 5 },             // secondes entre deux comètes
-    starCometS: { value: 30, min: 0, max: 600, step: 5 },             // secondes d'énergie par comète
+    starCometS: { value: 180, min: 0, max: 1200, step: 10 },            // secondes d'énergie par comète
+    // --- expéditions et voisins
+    tripMinutes: { value: 20, min: 0.1, max: 600, step: 1 },          // première expédition d'une région, en minutes (× facteur de la région)
+    tripStep: { value: 0.6, min: 0, max: 5, step: 0.1 },              // part de durée en plus à chaque objet trouvé
+    findBonus: { value: 0.01, min: 0, max: 0.2, step: 0.005 },        // gains en plus par objet
+    regionBonus: { value: 0.1, min: 0, max: 2, step: 0.05 },          // gains en plus par région complète
+    friendEvery: { value: 70, min: 1, max: 1000, step: 5 },           // niveaux de sphères entre deux visites de voisins
+    friendLate: { value: 1.3, min: 0.5, max: 5, step: 0.05 },         // le même écart, × à partir du troisième univers
+    friendBonus: { value: 0.03, min: 0, max: 1, step: 0.01 },         // énergie des étoiles en plus par épisode
+    dreamWithin: { value: 600, min: 10, max: 36000, step: 30 },       // secondes : un achat attendu et remboursé avant est jugé sur son gain
+    restAfter: { value: 45, min: 1, max: 600, step: 5 },              // minutes de jeu avant de proposer une pause
     // --- image
     sleepAfter: { value: 30, min: 10, max: 300, step: 5 },            // secondes sans toucher avant la contemplation
     bloom: { value: 0.55, min: 0, max: 2, step: 0.05 },               // halo des lumières

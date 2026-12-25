@@ -8,7 +8,7 @@
 
   /** @param {{gal:object, still:boolean, pick:(id:string)=>void, comet:()=>void}} io gal : règles (js/galaxie.js) ; pick : étoile, « sun » ou « hole » touché */
   window.createCarte = function (io) {
-    const G = io.gal, A = G.A, s = new THREE.Scene(), tex = halo(), view = { x: 8, z: 8, gx: 8, gz: 8, zoom: 1, gzoom: 1, az: 0.35, gaz: 0.35, dist: 40 }, cam = new THREE.PerspectiveCamera(34, 1, 0.5, 400); s.background = new THREE.Color('#050717');
+    const G = io.gal, A = G.A, s = new THREE.Scene(), tex = halo(), view = { x: 8, z: 8, gx: 8, gz: 8, zoom: 1, gzoom: 1, az: 0.35, gaz: 0.35, dist: 40 }, cam = new THREE.PerspectiveCamera(34, 1, 0.5, 400); s.background = new THREE.Color('#050717'); const tint = () => { s.background.set('#050717'); if (G.theme) s.background.lerp(new THREE.Color(G.theme.col), 0.13); }; tint();
     const add = (g, m, x = 0, y = 0, z = 0, to = s) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); to.add(o); return o; }, basic = (c, o) => new THREE.MeshBasicMaterial({ color: c, ...o }), glow = (c, size, op, x, y, z) => { const o = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: c, transparent: true, opacity: op, depthWrite: false, blending: THREE.AdditiveBlending })); o.scale.setScalar(size); o.position.set(x, y, z); s.add(o); return o; };
     s.add(new THREE.HemisphereLight('#aab8ff', '#1a1030', 1.6)); const lamp = new THREE.DirectionalLight('#fff0d8', 2.4); lamp.position.set(6, 14, 10); s.add(lamp);
 
@@ -47,6 +47,7 @@
     const screen = (x, y, z) => { V.set(x, y, z).project(cam); return [(V.x + 1) / 2 * W, (1 - V.y) / 2 * H, V.z]; };
 
     function sync() {
+      tint();
       const x = G; for (const id in D) { const d = D[id], sun = id === 'sun', lv = sun ? 999 : G.level(id), seen = sun || G.seen(id); cover(d, sun ? N : lv ? Math.max(4, Math.round(N * Math.min(1, lv / 100))) : 0); d.body.material.color.set(sun ? '#ffe08a' : A.stars[G.IDX[id]].col).multiplyScalar(lv ? 1.15 : seen ? 0.8 : 0.32); d.h.material.opacity = lv ? 0.8 : seen ? 0.42 : 0.1; d.ring.visible = id === sel; }
       for (const l of links) { const on = x.linked(l.p); l.on = on; l.m.material.opacity = on ? 0.85 : x.canLink(l.p) ? 0.28 : 0.05; }
     }

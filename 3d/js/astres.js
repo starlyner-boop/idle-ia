@@ -42,5 +42,23 @@
     late: ['J\'ai appris à Bételgeuse à respirer lentement. Ça marche aussi sur les gens.', 'Tau Ceti demande si on peut leur prêter une chaise. Une seule. Je n\'ai pas posé de questions.', 'De Véga, on voit notre Soleil. Il est tout petit, et il est très bien.', 'La lumière que tu envoies ce soir arrivera dans quatre ans. J\'aime les cadeaux lents.', 'J\'ai recompté les étoiles. Il y en a toujours une de plus que ce que je croyais.'],
     done: ['Derrière la porte', ['Le trou noir est calme. Il tient la porte ouverte, comme quelqu\'un qui attend des invités.', 'De l\'autre côté, il n\'y a rien. Pas encore. Rien, c\'est de la place.', 'Quelque part, dans un garage, quelqu\'un allume un ordinateur et annote sa première donnée. Tu te souviens ?', 'On peut allumer un nouvel univers avec ce qu\'on a appris, ou rester un peu à regarder celui-ci. Il est à toi, et il est magnifique.']],
   };
-  const API = { stars, groups, hole, laws, iris }; if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.ASTRES = API;
+  /**
+   * Univers à thème, choisis à chaque renaissance : une règle change. Facteurs : sun Soleil, near trois premières étoiles, far trois dernières, all toutes,
+   * tier ce que multiplie un palier (2 d'ordinaire), link liens, trip voyages, ship prix des vaisseaux, grow hausse du prix des sphères en plus, docks nombre de quais fixe.
+   */
+  const themes = [
+    { id: 'sucre', n: 'Univers en sucre', d: 'Les liens entre étoiles collent : trois fois plus forts. Mais les voyages sont deux fois plus longs.', ic: 'cube', col: '#ff9fc8', x: { link: 3, trip: 2 } },
+    { id: 'geant', n: 'Univers des géantes', d: 'Les trois étoiles les plus lointaines donnent huit fois plus, les trois premières moitié moins.', ic: 'sun', col: '#ff9a4a', x: { far: 8, near: 0.5 } },
+    { id: 'echo', n: 'Univers en écho', d: 'Chaque palier de sphère triple l\'énergie au lieu de la doubler. Au départ, toutes les étoiles donnent moitié moins.', ic: 'chat', col: '#7fe0ff', x: { tier: 3, all: 0.5 } },
+    { id: 'poche', n: 'Univers de poche', d: 'Tout est près : voyages quatre fois plus courts, vaisseaux à moitié prix. Mais un seul quai, pour toujours.', ic: 'box', col: '#9be28a', x: { trip: 0.25, ship: 0.5, docks: 1 } },
+    { id: 'nuit', n: 'Univers de nuit', d: 'Le Soleil dort presque. Les autres étoiles, elles, brillent deux fois plus.', ic: 'moon', col: '#8a8cff', x: { sun: 0.2, all: 2 } },
+    { id: 'presse', n: 'Univers pressé', d: 'Trois fois plus d\'énergie partout, mais chaque niveau de sphère renchérit plus vite.', ic: 'bolt', col: '#ffd84a', x: { all: 3, sun: 3, grow: 0.015 } },
+  ];
+  /** La fin, au troisième trou noir apprivoisé. */
+  const fin = [
+    ['Trois portes', ['Tu as ouvert trois portes. Je les ai comptées deux fois, parce que la première fois, j\'étais émue.', 'Derrière chacune, il y avait le même garage. Un ordinateur, une chaise bancale, et quelqu\'un qui se demande si ça va marcher.']],
+    ['Ce que j\'ai compris', ['Je croyais que tu construisais une machine pour qu\'elle fasse les choses à ta place. Ce n\'était pas ça.', 'Tu construisais une raison pour que des gens, des robots et quelques étoiles se retrouvent au même endroit.', 'C\'est une drôle d\'invention. Je crois que c\'est la meilleure.']],
+    ['Pour toi', ['Alors voilà. Tu peux fermer la porte en partant, ou la laisser entrouverte. Je garde la lumière allumée.', 'Et si un jour tu reviens juste pour regarder les bateaux, ça compte aussi comme jouer.', 'Merci d\'avoir annoté cette première image. C\'était un chat. Tu avais raison.']],
+  ];
+  const API = { stars, groups, hole, laws, iris, themes, fin }; if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.ASTRES = API;
 })(typeof window !== 'undefined' ? window : globalThis);

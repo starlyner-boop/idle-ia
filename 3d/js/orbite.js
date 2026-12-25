@@ -11,7 +11,7 @@
 
     // ---------- pages
     function etoiles() {
-      const x = X(), fly = G.flying(), free = G.docks() - fly; let h = G.toFind().map(id => `<article class="step" style="--c:${STAR[id].col}"><span class="tile">${icon('star')}</span><div class="t"><h3>${esc(STAR[id].find[0])}</h3><p>Une découverte autour de ${esc(STAR[id].n)}. Que fait-on ?</p></div><button class="btn wide" data-act="starfind" data-id="${id}">Décider</button></article>`).join('');
+      const x = X(), fly = G.flying(), free = G.docks() - fly; let h = (G.theme ? `<p class="note theme" style="--c:${G.theme.col}">${icon(G.theme.ic)}<span><b>${esc(G.theme.n)}</b><br>${esc(G.theme.d)}</span></p>` : '') + G.toFind().map(id => `<article class="step" style="--c:${STAR[id].col}"><span class="tile">${icon('star')}</span><div class="t"><h3>${esc(STAR[id].find[0])}</h3><p>Une découverte autour de ${esc(STAR[id].n)}. Que fait-on ?</p></div><button class="btn wide" data-act="starfind" data-id="${id}">Décider</button></article>`).join('');
       h += `<p class="lead">${fly ? `${fly} vaisseau${fly > 1 ? 'x' : ''} en route. ` : ''}${free > 0 ? `${free} quai${free > 1 ? 's libres' : ' libre'}.` : 'Tous les quais sont occupés.'} Un quai de plus toutes les ${tune.starDock} étoiles atteintes.</p>`;
       const seen = L.stars.filter(s => G.seen(s.id)), order = [...seen.filter(s => G.here(s.id)).reverse(), ...seen.filter(s => G.going(s.id)), ...seen.filter(s => !x.st[s.id])]; const first = order.find(s => !x.st[s.id]); if (first) { order.splice(order.indexOf(first), 1); order.unshift(first); }
       return h + order.map(s => { const lv = G.level(s.id), on = sel === s.id; let info, btn = '', extra = '';
@@ -40,6 +40,10 @@
     function decide(id) { const s = STAR[id], [t, d, a, b] = s.find; ask({ title: t, body: p(d) + [a, b].map((c, i) => `<button class="opt" data-act="starpick" data-id="${id}:${i}" style="--c:${s.col}"><span class="t"><b>${esc(c[0])}</b><em class="plus">${EFFECT[c[1]](c[2])}</em></span></button>`).join(''), buttons: [{ t: 'Plus tard', cls: 'ghost' }] }); }
     const says = id => { const t = G.once(id); if (t) u.say(t); };
 
+    /** La vraie fin : trois lettres d'Iris, puis le générique. Le jeu continue après. */
+    function ending(i = 0) { const F = L.fin; if (!F[i]) { credits(); return; } A.sfx('ach'); ask({ title: F[i][0], body: `<div class="talk">${orb}${F[i][1].map(p).join('')}</div>`, buttons: [{ t: i < F.length - 1 ? 'Continuer' : 'Merci, Iris', fn: () => ending(i + 1) }] }); }
+    function credits() { const S = E.S, D = E.desk, bots = S.y.met.map(id => D.BOT[id]), n = (a, b) => `<p><b>${a}</b><br>${b}</p>`; A.sfx('pres'); world.confetti(200); ask({ title: 'Générique', body: `<div class="credits"><div>${n('Idle IA 3D', 'une histoire de garage')}${n(esc(u.company()), 'fondation et direction')}${bots.map(b => n(esc(b.n), esc(b.job))).join('')}${n(fmt(S.gardes), 'tâches terminées')}${n(S.c.fr.length, 'habitants aidés')}${n('Douze étoiles', 'lumière')}${n(esc(L.hole.n), 'dans son propre rôle')}${n('Iris', 'elle-même')}${n('Et vous', 'merci d\'avoir joué')}</div></div>`, buttons: [{ t: 'Fermer', cls: 'ghost' }, { t: 'Garder un souvenir', fn: () => u.endCard() }] }); }
+
     /** Évènements de la galaxie ; renvoie faux si celui-ci n'en est pas un. */
     function on(type, d) {
       const inside = u.mode() === 'gal'; if (inside && world.carte) setTimeout(() => world.carte && world.carte.sync(), 0);
@@ -54,6 +58,7 @@
         case 'holeDone': A.sfx('pres'); toast(`${L.hole.steps[d.i][0]} : terminé`, '#ff9a4a'); if (d.tamed) u.later(() => iris(...L.iris.done, 'Regarder encore un peu')); break;
         case 'universe': A.sfx('pres'); if (inside) { world.carte.bang(); $('#flash').classList.remove('go'); void $('#flash').offsetWidth; $('#flash').classList.add('go'); see('alp', 1); } sub = 'lois'; toast(`Univers n° ${d.n + 1} : ${d.shards} éclats à dépenser`, '#c9a6ff'); u.save(); break;
         case 'starLaw': A.sfx('lvl'); toast(`${d.law.n} : ${d.law.d.toLowerCase()}`, d.law.col); break;
+        case 'lastDoor': u.later(ending); break;
         case 'comet': A.sfx('cash'); toast(`Comète attrapée : +${sol(d.gain)}`, '#bfe9ff'); break;
         default: return false;
       } return true;
@@ -65,7 +70,7 @@
       galaxy: open, galoff: close, orbit: id => { sub = id; if (id === 'centre') world.carte.focus('hole', 1.1); }, starsee: id => see(id), starsend: id => { if (G.send(id)) see(id, 1); else if (G.flying() >= G.docks()) toast('Tous les quais sont occupés'); else lack(G.shipCost(id)); },
       starbuild: id => { const n = G.quantity(id, E.S.qty); if (!G.build(id, n)) lack(G.cost(id, n)); if (sel !== id) see(id); }, starfind: decide, starpick: v => { const [id, i] = v.split(':'); u.closeDialog(-1); const t = G.find(id, +i); if (t) ask({ title: STAR[id].find[0], text: t, buttons: [{ t: 'Continuer' }] }); u.save(); },
       starlink: l => { if (!G.link(l)) lack(G.linkCost(l)); }, starhole: () => { if (!G.hole()) lack(G.holeCost()); }, starlaw: id => { if (!G.buyLaw(id)) toast('Pas assez d\'éclats'); },
-      starbang: () => ask({ title: 'Allumer un nouvel univers ?', text: `Les étoiles, les sphères et les liens repartent de zéro. Vous gagnez ${G.shards()} éclats, et +${Math.round(tune.uniX * 100)} % d'énergie pour toujours. Vos quatre mondes ne changent pas.`, buttons: [{ t: 'Pas encore', cls: 'ghost' }, { t: 'Que la lumière soit', fn: () => G.rebirth() }] }),
+      starbang: () => { if (!G.tamed()) return; ask({ title: 'Quel univers allumer ?', body: p(`Les étoiles repartent de zéro. Vous gagnez ${G.shards()} éclats et +${Math.round(tune.uniX * 100)} % d'énergie pour toujours. Vos quatre mondes ne changent pas. Chaque univers a sa règle à lui.`) + G.offers().map(t => `<button class="opt" data-act="startheme" data-id="${t.id}" style="--c:${t.col}"><span class="tile">${icon(t.ic)}</span><span class="t"><b>${esc(t.n)}</b><small>${esc(t.d)}</small></span></button>`).join(''), buttons: [{ t: 'Pas encore', cls: 'ghost' }] }); }, startheme: id => { u.closeDialog(-1); G.rebirth(id); },
     };
     return { render, on, watch, act, names, sol, dot: () => X().on && Object.values(dots()).some(Boolean), hud: () => [fmt(X().e), 'soleils', `${sol(G.rate())}/s`, X().uni ? `Galaxie · univers n° ${X().uni + 1}` : 'La galaxie'], set sub(v) { sub = v; } };
   };

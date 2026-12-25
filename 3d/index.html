@@ -9,11 +9,20 @@
 <meta name="apple-mobile-web-app-title" content="Idle IA 3D">
 <meta name="theme-color" content="#8fd0e6">
 <meta name="description" content="Du garage à la sphère de Dyson : bâtissez votre empire d'intelligence artificielle dans une ville miniature en 3D.">
+<meta property="og:title" content="Idle IA 3D">
+<meta property="og:description" content="Du garage aux étoiles : bâtissez une ville miniature qui fabrique de l'intelligence artificielle.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:url" content="https://starlyner-boop.github.io/idle-ia/3d/">
+<meta property="og:image" content="https://starlyner-boop.github.io/idle-ia/3d/assets/partage.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="icon" href="assets/icon-512.png">
 <title>Idle IA 3D</title>
 <script>
-const BUILD='2026-12-25.060124';
+const BUILD='2026-12-25.064039';
 window.BUILD=BUILD;
 </script>
 <link rel="stylesheet" href="style.css">
@@ -43,6 +52,7 @@ window.BUILD=BUILD;
     <div id="spot" hidden></div>
     <button id="iris" data-act="iris" hidden><span class="orb" aria-hidden="true"></span><span></span></button>
     <div id="rideBox"><p id="rideT"></p><div class="seg" id="rideK"></div><div class="duo"><button class="btn ghost" data-act="ridenext">Suivant</button><button class="btn" data-act="rideoff">Descendre</button></div></div>
+    <div id="tourBox"><div><b id="tourT"></b><p id="tourP"></p></div><button class="btn ghost" data-act="touroff">Finir la visite</button></div>
     <div id="photoBox"><label id="photoH">Heure <input type="range" min="0" max="24" step="0.25" aria-label="Heure de la photo"></label><div class="duo"><button class="btn ghost" data-act="photooff">Fermer</button><button class="btn ghost" id="photoW" data-act="photosky"></button><button class="btn" data-act="shoot">Photographier</button></div></div>
     <div id="flash" aria-hidden="true"></div>
     <div id="fx"></div>
@@ -72,7 +82,7 @@ window.BUILD=BUILD;
 <noscript>Ce jeu a besoin de JavaScript.</noscript>
 <script>
 // Un seul paquet de fichiers, dans l'ordre ; la version dans l'adresse évite de garder un vieux fichier en mémoire après une mise à jour.
-['vendor/three.js','config.js','js/data.js','js/icons.js','js/story.js','js/recits.js','js/ville.js','js/astres.js','js/galaxie.js','js/carnet.js','js/bureau.js','js/engine.js','js/kit.js','js/buildings.js','js/plan.js','js/cites.js','js/trajets.js','js/vie.js','js/sites.js','js/reseau.js','js/fetes.js','js/meteo.js','js/ciel.js','js/decor.js','js/carte.js','js/parade.js','js/world.js','js/audio.js','js/demo.js','js/cloud.js','js/journal.js','js/mairie.js','js/orbite.js','js/affiche.js','js/pupitre.js','js/ui.js'].forEach(f=>{
+['vendor/three.js','config.js','js/data.js','js/icons.js','js/story.js','js/recits.js','js/ville.js','js/astres.js','js/galaxie.js','js/carnet.js','js/bureau.js','js/trouvailles.js','js/ailleurs.js','js/engine.js','js/kit.js','js/buildings.js','js/plan.js','js/cites.js','js/trajets.js','js/vie.js','js/sites.js','js/reseau.js','js/fetes.js','js/meteo.js','js/ciel.js','js/decor.js','js/carte.js','js/parade.js','js/world.js','js/audio.js','js/demo.js','js/cloud.js','js/journal.js','js/mairie.js','js/orbite.js','js/affiche.js','js/pupitre.js','js/moments.js','js/confort.js','js/cap.js','js/escale.js','js/ui.js'].forEach(f=>{
   const s=document.createElement('script');s.src=location.protocol==='file:'?f:f+'?v='+BUILD;s.async=false;document.body.append(s);
 });
 // Mise à jour automatique, uniquement en ligne : version.json est écrit par le script de publication.
