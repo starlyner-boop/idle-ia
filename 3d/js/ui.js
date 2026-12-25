@@ -321,7 +321,7 @@
   // ---------- démarrage
   function boot() {
     A.sound = prefs.sound; A.music = prefs.music; $('#qty').innerHTML = QTY.map(([id, n]) => `<button data-act="qty" data-id="${id}">${n}</button>`).join(''); let fresh = true;
-    if (demo) { mute = true; window.DEMO(E, Q.get('scene')); E.check(); mute = false; }
+    if (demo) { mute = true; window.DEMO(E, Q.get('scene'), +Q.get('niveau') || 0); E.check(); mute = false; }
     else {
       const read = k => { try { return JSON.parse(store.get(k)); } catch (e) { return null; } }, mine = read(KEY), old = mine ? null : read(OLD_KEY);
       if (mine ? E.load(mine) : old && E.load(old)) { fresh = E.S.life < 1; const gone = (Date.now() - E.S.last) / 1000; if (old) ask({ title: 'Votre partie est là', text: 'Votre progression d\'Idle IA a été reprise dans cette version 3D. L\'ancienne sauvegarde n\'a pas été modifiée.', buttons: [{ t: 'Continuer' }] }); if (gone > 60) welcomeBack(E.away(gone)); else if (gone > 0) E.tick(gone); } else if (store.get(KEY)) { store.set(KEY + '-illisible', store.get(KEY)); toast('Sauvegarde illisible : une copie est gardée, nouvelle partie'); }

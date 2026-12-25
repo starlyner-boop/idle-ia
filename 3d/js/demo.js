@@ -1,7 +1,7 @@
 // PROTOTYPE - NOT FOR PRODUCTION
 // Parties toutes prêtes pour les captures et les vérifications : index.html?scene=terre|or|nuit|mars|gan|ssa|fin|lancement|voyage
 // Une page ouverte ainsi n'enregistre jamais rien.
-window.DEMO = function (E, scene) {
+window.DEMO = function (E, scene, all) {
   'use strict';
   const D = E.DATA, S = E.S, set = (o, L, n) => L.forEach((l, i) => { const v = n[i]; if (v) o.lv[l.id] = v; }), autos = k => E.world(k).ups.filter(u => u.kind === 'auto' || u.kind === 'boost').map(u => u.id);
   const planet = (k, gr, lv) => { if (!S[k]) { S.agi = S.dir = true; E.startMission(k); } const P = S[k]; P.ph = E.PHASE[k]; P.gr = gr; P.done = gr >= 10; set(P, D[k].lines, lv); P.up = autos(k); P.mc = 1e12; P.life = P.tot = 5e12; };
@@ -14,5 +14,6 @@ window.DEMO = function (E, scene) {
   if (['mars', 'gan', 'ssa', 'fin'].includes(scene)) { planet('M', scene === 'mars' ? 7 : 10, [220, 160, 120, 95, 70, 40, 22, 8, 0, 0].map((v, i) => (scene === 'mars' ? v : v + 60 - i * 3))); S.M.loc = 'mars'; if (scene === 'mars') S.M.pj = { p: 5000 }; }
   if (['gan', 'ssa', 'fin'].includes(scene)) { planet('G', scene === 'gan' ? 8 : 10, [210, 150, 110, 80, 60, 40, 24, 12, 5, 2]); S.M.loc = 'gan'; }
   if (['ssa', 'fin'].includes(scene)) { planet('D', scene === 'fin' ? 10 : 6, [200, 140, 100, 70, 50, 30, 12, 9, 6, 3]); S.M.loc = 'ssa'; S.sing = 1; }
+  if (all) for (const l of E.world(E.here()).lines) E.st(E.here()).lv[l.id] = all; // ?niveau=400 : tous les business du monde affiché à ce niveau
   for (const k of ['E', 'M', 'G', 'D']) if (S[k] || k === 'E') for (const l of E.world(k).lines) { const P = E.st(k); if (P.lv[l.id] && E.auto(l)) { P.run[l.id] = true; P.p[l.id] = E.duration(E.line(l.id)) * ((l.id.charCodeAt(1) * 7) % 10) / 10; } }
 };

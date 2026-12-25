@@ -15,7 +15,7 @@
 
   class Kit {
     /** @param {number} seed graine des petites variations de couleur et des fenêtres allumées */
-    constructor(seed = 1) { this.L = { solid: { p: [], c: [] }, glow: { p: [], c: [] }, glass: { p: [], c: [] } }; this.parts = []; this.seed = seed * 7919 + 13; this.ao = true; this.o = null; }
+    constructor(seed = 1) { this.L = { solid: { p: [], c: [] }, glow: { p: [], c: [] }, glass: { p: [], c: [] } }; this.parts = []; this.seed = seed * 7919 + 13; this.ao = true; this.o = null; this.lite = false; }
     /** Déplace, agrandit (s) et tourne (q quarts de tour) tout ce qui est dessiné ensuite ; sans argument : retour au centre. */
     at(x, z, s = 1, q = 0) { this.o = x === undefined ? null : { x, z, s, q, c: [1, 0, -1, 0][q], n: [0, 1, 0, -1][q] }; return this; }
     rnd() { this.seed = (this.seed * 16807) % 2147483647; return this.seed / 2147483647; }
@@ -31,16 +31,16 @@
       return this;
     }
     /** Boîte posée sur y. */
-    box(w, h, d, x, y, z, col, o) { return this.add(geo('box', () => new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0)), x, y, z, w, h, d, col, o); }
+    box(w, h, d, x, y, z, col, o) { if (this.lite) return this.add(geo('box5', () => { const g = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0).toNonIndexed(), a = Array.from(g.getAttribute('position').array); a.splice(54, 18); /* sans le dessous, jamais vu */ return new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(a, 3)); }), x, y, z, w, h, d, col, o); return this.add(geo('box', () => new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0)), x, y, z, w, h, d, col, o); }
     /** Cylindre posé sur y ; o.top = rayon du haut par rapport au bas, o.seg = nombre de côtés. */
-    cyl(r, h, x, y, z, col, o = {}) { const s = o.seg || 12, t = o.top === undefined ? 1 : o.top; return this.add(geo(`c${s}_${t}`, () => new THREE.CylinderGeometry(t, 1, 1, s).translate(0, 0.5, 0)), x, y, z, r, h, r, col, o); }
+    cyl(r, h, x, y, z, col, o = {}) { const s = this.lite ? Math.min(o.seg || 12, 8) : o.seg || 12, t = o.top === undefined ? 1 : o.top; if (this.lite && t < 0.03) return this.add(geo('k' + s, () => new THREE.ConeGeometry(1, 1, s, 1, true).translate(0, 0.5, 0)), x, y, z, r, h, r, col, o); return this.add(geo(`c${s}_${t}`, () => new THREE.CylinderGeometry(t, 1, 1, s).translate(0, 0.5, 0)), x, y, z, r, h, r, col, o); }
     cone(r, h, x, y, z, col, o = {}) { return this.cyl(r, h, x, y, z, col, { ...o, top: 0.001 }); }
     /** Boule centrée sur y. */
-    ball(r, x, y, z, col, o = {}) { const d = o.det === undefined ? 1 : o.det; return this.add(geo('i' + d, () => new THREE.IcosahedronGeometry(1, d)), x, y, z, r * (o.sx || 1), r * (o.sy || 1), r * (o.sz || 1), col, o); }
+    ball(r, x, y, z, col, o = {}) { const d = this.lite ? 0 : o.det === undefined ? 1 : o.det; return this.add(geo('i' + d, () => new THREE.IcosahedronGeometry(1, d)), x, y, z, r * (o.sx || 1), r * (o.sy || 1), r * (o.sz || 1), col, o); }
     /** Demi-sphère posée sur y. */
-    dome(r, x, y, z, col, o = {}) { return this.add(geo('dome', () => new THREE.SphereGeometry(1, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2)), x, y, z, r, r * (o.sy || 1), r, col, o); }
+    dome(r, x, y, z, col, o = {}) { if (this.lite) return this.add(geo('dome8', () => new THREE.SphereGeometry(1, 8, 3, 0, Math.PI * 2, 0, Math.PI / 2)), x, y, z, r, r * (o.sy || 1), r, col, o); return this.add(geo('dome', () => new THREE.SphereGeometry(1, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2)), x, y, z, r, r * (o.sy || 1), r, col, o); }
     /** Anneau couché ; o.up le dresse en arche. */
-    ring(R, r, x, y, z, col, o = {}) { const k = Math.round(r / R * 100) / 100; return this.add(geo('t' + k + (o.arc || '') + (o.up ? 'u' : ''), () => { const g = new THREE.TorusGeometry(1, k, 6, 22, o.arc || Math.PI * 2); return o.up ? g : g.rotateX(Math.PI / 2); }), x, y, z, R, R, R, col, o); }
+    ring(R, r, x, y, z, col, o = {}) { const k = Math.round(r / R * 100) / 100, n = this.lite ? 12 : 22, m = this.lite ? 3 : 6; return this.add(geo('t' + n + k + (o.arc || '') + (o.up ? 'u' : ''), () => { const g = new THREE.TorusGeometry(1, k, m, n, o.arc || Math.PI * 2); return o.up ? g : g.rotateX(Math.PI / 2); }), x, y, z, R, R, R, col, o); }
     /** Panneau mince face à la direction ry. */
     pane(w, h, x, y, z, ry, col, o = {}) { return this.add(geo('pane', () => new THREE.PlaneGeometry(1, 1)), x, y, z, w, h, 1, col, { g: 'glow', ...o, ry }); }
     /** Fenêtres sur les quatre faces d'un volume. */
@@ -48,6 +48,7 @@
       const step = o.step || 0.62, rows = Math.max(1, Math.floor((h - 0.3) / step)), lit = o.lit === undefined ? 0.7 : o.lit;
       for (const [len, off, ry] of [[w, d / 2, 0], [d, w / 2, Math.PI / 2], [w, d / 2, Math.PI], [d, w / 2, -Math.PI / 2]]) {
         const cols = Math.max(1, Math.floor((len - 0.2) / 0.55)), sx = Math.cos(ry), sz = -Math.sin(ry), nx = Math.sin(ry), nz = Math.cos(ry);
+        if (this.lite) { for (let r = 0; r < rows; r++) for (const s of [-1, 1]) { const on = this.rnd() < lit; this.pane(len * 0.4, 0.3, x + sx * s * len * 0.22 + nx * (off + 0.02), y + 0.42 + r * step, z + sz * s * len * 0.22 + nz * (off + 0.02), ry, on ? col : '#26344a', on ? {} : { g: 'solid', flat: true }); } continue; }
         for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
           const u = (c - (cols - 1) / 2) * (len / cols), on = this.rnd() < lit;
           this.pane(0.3, 0.32, x + sx * u + nx * (off + 0.012), y + 0.42 + r * step, z + sz * u + nz * (off + 0.012), ry, on ? col : '#26344a', on ? {} : { g: 'solid', flat: true });
@@ -63,11 +64,13 @@
     /** Coupole de verre et ses armatures. */
     glassDome(r, x, y, z, tint, o = {}) {
       this.dome(r, x, y, z, tint, { g: 'glass', sy: o.sy || 0.9 }); this.ring(r, 0.05 * r > 0.09 ? 0.09 : 0.05 * r, x, y + 0.05, z, o.frame || '#eef3f6');
-      const n = 6; for (let i = 0; i < n / 2; i++) this.ring(r * 0.995, r * 0.02, x, y, z, o.frame || '#eef3f6', { ry: i * Math.PI / (n / 2), arc: Math.PI, up: true });
+      const n = this.lite ? 4 : 6; for (let i = 0; i < n / 2; i++) this.ring(r * 0.995, r * 0.02, x, y, z, o.frame || '#eef3f6', { ry: i * Math.PI / (n / 2), arc: Math.PI, up: true });
       return this;
     }
     /** Pièce mobile : build(kit) la dessine autour de (0,0,0), anim(objet, t, activité 0..1) la bouge. */
-    part(x, y, z, build, anim) { const k = new Kit(this.seed % 997); k.ao = false; build(k); this.parts.push({ k, x, y, z, anim, o: this.o }); return this; }
+    part(x, y, z, build, anim) { const k = new Kit(this.seed % 997); k.ao = false; k.lite = this.lite; build(k); if (this.lite) { this.weld(k, x, y, z); return this; } this.parts.push({ k, x, y, z, anim, o: this.o }); return this; }
+    /** Fond un autre kit dans celui-ci, posé en (x, y, z). */
+    weld(k, x, y, z) { const T = this.o || { x: 0, z: 0, s: 1, c: 1, n: 0 }; for (const g in k.L) { const p = k.L[g].p; for (let i = 0; i < p.length; i += 3) { const a = p[i] + x, b = p[i + 2] + z; this.L[g].p.push((a * T.c + b * T.n) * T.s + T.x, (p[i + 1] + y) * T.s, (b * T.c - a * T.n) * T.s + T.z); } for (const c of k.L[g].c) this.L[g].c.push(c); } }
     /** Assemble le tout. Les animations sont dans group.userData.anims. */
     mesh() {
       const G = new THREE.Group(); G.userData.anims = [];
@@ -81,7 +84,7 @@
     }
   }
   /** Libère les géométries d'un groupe retiré de la scène. */
-  function dispose(o) { o.traverse(m => { if (m.geometry) m.geometry.dispose(); }); if (o.parent) o.parent.remove(o); }
+  function dispose(o) { o.traverse(m => { if (m.isInstancedMesh) m.dispose(); if (m.geometry && !m.geometry.userData.shared) m.geometry.dispose(); }); if (o.parent) o.parent.remove(o); }
 
   /** Astre à facettes : color(x, y, z) donne la couleur d'un point de la sphère unité. */
   function planet(r, color, det = 5, basic = false) {
