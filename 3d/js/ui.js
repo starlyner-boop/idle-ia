@@ -12,13 +12,16 @@
   const rng = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), plural = (n, w) => `${fmt(n)} ${w}${n > 1 ? 's' : ''}`;
   const E = createEngine(DATA, { random: rng, emit: on, tune }), P = k => E.st(k), unit = k => E.world(k).unit, val = (n, k) => `${fmt(n)}\u00a0${unit(k)}`;
-  let world; try { world = createWorld($('#view'), { pick, touch, tune }); } catch (e) { document.body.classList.add('ready'); $('#list').innerHTML = '<p class="empty">Ce navigateur ne peut pas afficher la 3D (WebGL est absent ou désactivé). Essayez un autre navigateur ou activez l\'accélération graphique.</p>'; throw e; }
+  /** Heure du monde : fixe dans les scènes de démonstration (?heure=0 à 24), sinon calée sur la création de la partie. */
+  function hour() { if (Q.has('heure')) return +Q.get('heure') % 24; if (demo) return { terre: 10, or: 15, nuit: 22, lancement: 21 }[Q.get('scene')] || 12; return Plan.hourAt(Date.now(), E.S.t0, tune.dayMinutes); }
+  let world; try { world = createWorld($('#view'), { pick, touch, tune, hour, sky: d => { document.documentElement.dataset.sky = d ? 'dark' : 'light'; }, grew: (l, n) => { A.sfx('ach'); toast(`${l.n} s'agrandit : ${n} cases`, l.col); } }); } catch (e) { document.body.classList.add('ready'); $('#list').innerHTML = '<p class="empty">Ce navigateur ne peut pas afficher la 3D (WebGL est absent ou désactivé). Essayez un autre navigateur ou activez l\'accélération graphique.</p>'; throw e; }
   let tab = 'play', shopTab = 'up', dirty = true, listKey = '', idle = 0, calm = false, wide = false, cine = null, voyageOf = null, sel = null, selT = 0, press = false, mute = false;
 
   // ---------- boîtes de dialogue (une à la fois, dans l'ordre)
   const queue = []; let current = null; const dlg = $('#dlg');
   /** Ajoute une boîte : {title, body (HTML), text, buttons:[{t, cls, fn, keep}]}. */
-  function ask(d) { queue.push(d); nextDialog(); }
+  function ask(d, first) { if (first) queue.unshift(d); else queue.push(d); nextDialog(); }
+  function dropDialogs() { queue.length = 0; if (current) { current = null; dlg.close(); } }
   function nextDialog() {
     if (current || cine || !queue.length) return; current = queue.shift(); wake();
     $('#dlgT').textContent = current.title; const b = $('#dlgB'); b.innerHTML = current.body || ''; if (current.text) { const p = document.createElement('p'); p.textContent = fr(current.text); b.prepend(p); }
@@ -186,7 +189,7 @@
   // ---------- bandeau du haut, fiche du bâtiment touché
   const QTY = [['1', '×1'], ['10', '×10'], ['100', '×100'], ['next', 'Palier'], ['max', 'Max']];
   function updateHud() {
-    const k = E.here(), r = E.rate(k, true); put($('#money'), fmt(E.cash(k))); put($('#unit'), unit(k)); put($('#rate'), r > 0 ? `${val(r, k)}/s` : 'Touchez un bâtiment');
+    const k = E.here(), r = E.rate(k, true); put($('#money'), fmt(E.cash(k))); put($('#unit'), unit(k)); put($('#rate'), r > 0 ? `${val(r, k)}/s` : 'Touchez un bâtiment'); const hh = world.hour; $('#clock').hidden = !world.cycle; if (world.cycle) put($('#clock'), `${String(Math.floor(hh)).padStart(2, '0')}:${String(Math.floor(hh * 6 % 6) * 10).padStart(2, '0')}`);
     put($('#place'), k === 'E' ? estab() : `${DATA[k].name} · ${DATA[k].grades[E.S[k].gr]}`); const rep = k === 'E' ? E.repFree() : E.ppFree(k); $('#rep').hidden = !rep; put($('#repN'), rep ? `${fmt(rep)} pts` : '');
     $('#travel').hidden = !(E.S.M && E.S.M.ph === 'mars'); $('#boost').hidden = !E.boostOwned(); for (const b of document.querySelectorAll('#qty button')) cls(b, 'on', b.dataset.id === E.S.qty); put($('#per'), prefs.perMin ? '/min' : '/tâche');
     const fx = E.FX.map(f => `<span style="--c:${f.col}">${esc(f.n)} <b>${f.k === 'auto' ? 'auto' : '×' + f.x}</b> ${Math.ceil(f.left)} s</span>`).join(''); if ($('#fx')._h !== fx) $('#fx').innerHTML = $('#fx')._h = fx;
@@ -208,7 +211,7 @@
     ask({ title: 'Voyage', text: 'Choisissez votre destination.', body: L.map(([loc, w, n, ic, col, t]) => { const ok = E.open(w), cur = w === k; return `<button class="opt" data-act="goto" data-id="${loc}" style="--c:${col}"${cur || !ok ? ' disabled' : ''}><span class="tile">${icon(ic)}</span><span class="t"><b>${n}</b><small>${esc(t || (ok ? `Grade ${S[w].gr}/10 · ${DATA[w].grades[S[w].gr]}` : 'Pas encore atteinte'))}</small>${cur ? '<em>Vous êtes ici</em>' : ''}</span></button>`; }).join(''), buttons: [{ t: 'Rester ici', cls: 'ghost' }] });
   }
   const GFX = { auto: 'automatiques', high: 'complets', light: 'légers' }, sw = (id, n, v) => `<button class="set" data-act="pref" data-id="${id}"><span>${n}</span><b>${v}</b></button>`, yes = v => (v ? 'oui' : 'non');
-  const settingsBody = () => sw('sound', 'Sons', yes(prefs.sound)) + sw('music', 'Musique', yes(prefs.music)) + sw('gfx', 'Graphismes', GFX[prefs.gfx]) + sw('sleep', 'Mode contemplation après 30 s', yes(prefs.sleep)) + sw('sci', 'Grands nombres', prefs.sci ? '1,2e15' : '1,2 Bn') + '<button class="set" data-act="backup"><span>Exporter ou importer la partie</span></button><button class="set" data-act="tuto"><span>Revoir le tutoriel</span></button><button class="set danger" data-act="wipe"><span>Effacer toute la progression</span></button>' + `<p class="foot">Partie sauvegardée sur cet appareil. Version ${esc(window.BUILD)}.</p>`;
+  const settingsBody = () => sw('sound', 'Sons', yes(prefs.sound)) + sw('music', 'Musique', yes(prefs.music)) + sw('gfx', 'Graphismes', GFX[prefs.gfx]) + sw('sleep', 'Mode contemplation après 30 s', yes(prefs.sleep)) + sw('sci', 'Grands nombres', prefs.sci ? '1,2e15' : '1,2 Bn') + (C ? `<button class="set" data-act="account"><span>Compte</span><b class="cut">${C.user ? esc(C.user.email) : 'se connecter'}</b></button>` : '') + '<button class="set" data-act="backup"><span>Exporter ou importer la partie</span></button><button class="set" data-act="tuto"><span>Revoir le tutoriel</span></button><button class="set danger" data-act="wipe"><span>Effacer toute la progression</span></button>' + `<p class="foot">Partie sauvegardée sur cet appareil${C && C.user ? ' et sur votre compte' : ''}. Version ${esc(window.BUILD)}.</p>`;
   const openSettings = () => ask({ id: 'settings', title: 'Paramètres', body: settingsBody(), buttons: [{ t: 'Fermer', cls: 'ghost' }] });
   function openBackup() { ask({ title: 'Exporter ou importer', text: 'Copiez ce texte pour garder votre partie ailleurs, ou collez-en un autre puis importez-le. Une partie d\'Idle IA (l\'ancienne version) fonctionne aussi.', body: `<textarea id="saveText" rows="5" spellcheck="false" aria-label="Texte de la sauvegarde">${esc(btoa(unescape(encodeURIComponent(E.save()))))}</textarea>`, buttons: [{ t: 'Fermer', cls: 'ghost' }, { t: 'Copier', fn: () => { const t = $('#saveText').value; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Partie copiée'), () => toast('Copie refusée par le navigateur : sélectionnez le texte à la main')); } }, { t: 'Importer', fn: () => importSave($('#saveText').value.trim()) }] }); }
   function importSave(t) {
@@ -216,7 +219,7 @@
     if (!d || !E.load(d)) { toast('Ce texte n\'est pas une partie lisible. Rien n\'a changé.'); return; } const S = E.S, sum = `${val(S.money, 'E')}, ${plural(S.rep, 'point')} de réputation, ${plural(S.pres, 'revente')}`; E.load(JSON.parse(back));
     ask({ title: 'Remplacer votre partie ?', text: `La partie importée : ${sum}. Votre partie actuelle sera remplacée.`, buttons: [{ t: 'Annuler', cls: 'ghost' }, { t: 'Remplacer', fn: () => { E.load(d); resume(); save(); toast('Partie importée'); } }] });
   }
-  const tutorial = () => DATA.tuto.forEach(([title, text], i) => ask({ title, text: text.replace('Touchez une équipe', 'Touchez un bâtiment ou sa ligne'), buttons: [{ t: i < DATA.tuto.length - 1 ? 'Suivant' : 'Jouer' }] }));
+  const tutorial = () => DATA.tuto.forEach(([title, text], i) => ask({ title, text: text.replace('Touchez une équipe', 'Touchez un bâtiment ou sa ligne'), buttons: [...(!i && C && !C.user && E.S.life < 1 ? [{ t: 'J\'ai déjà un compte', cls: 'ghost plain', fn: () => openAccount('in', true) }] : []), { t: i < DATA.tuto.length - 1 ? 'Suivant' : 'Jouer' }] }));
   function applyGfx() { const cheap = Q.get('render') === 'cheap'; world.quality(!cheap && prefs.gfx !== 'light'); slow = 0; }
   const ACT = {
     run: id => { if (!E.level(E.line(id))) { ACT.buy(id); return; } if (E.run(id)) A.sfx('buy'); }, buy: id => { const l = E.line(id); if (!E.buy(id) && !E.lock(l)) { A.sfx('cd'); toast(`Il manque ${val(E.cost(l, E.quantity(l)) - E.cash(l.w), l.w)}`); } if (sel === id) selT = 7; },
@@ -229,7 +232,8 @@
     daily: () => E.claimDaily(), event: () => E.takeEvent(), tab: id => { if (wide) setWide(false); setTab(id); }, shop: id => { shopTab = id; renderShop(); }, qty: id => { E.S.qty = id; updateList(); updateHud(); }, per: () => { prefs.perMin = !prefs.perMin; savePrefs(); updateList(); updateHud(); },
     travel: openTravel, goto: loc => { closeDialog(-1); E.travel(loc); }, settings: openSettings, wide: () => setWide(!wide), boost: () => boost(),
     pref: id => { if (id === 'gfx') { prefs.gfx = { auto: 'high', high: 'light', light: 'auto' }[prefs.gfx]; applyGfx(); } else prefs[id] = !prefs[id]; A.sound = prefs.sound; A.music = prefs.music; fmt.scientific(prefs.sci); savePrefs(); $('#dlgB').innerHTML = settingsBody(); dirty = true; listKey = ''; },
-    backup: () => { closeDialog(-1); openBackup(); }, tuto: () => { closeDialog(-1); tutorial(); }, wipe: () => { closeDialog(-1); ask({ title: 'Effacer toute la progression ?', text: 'Budget, équipes, modèles, réputation et statistiques de cette version seront supprimés de cet appareil. Cette action est définitive.', buttons: [{ t: 'Annuler', cls: 'ghost' }, { t: 'Tout effacer', cls: 'danger', fn: () => { E.reset(); save(); resume(); tutorial(); } }] }); },
+    account: () => { closeDialog(-1); openAccount('in'); }, accmode: id => { const m = $('#acc [name=email]').value; closeDialog(-1); openAccount(id, true, m); }, cloudsave: () => { closeDialog(-1); hold = false; sync(true); }, signout: () => { closeDialog(-1); signOut(); }, unaccount: () => { closeDialog(-1); removeAccount(); },
+    backup: () => { closeDialog(-1); openBackup(); }, tuto: () => { closeDialog(-1); tutorial(); }, wipe: () => { closeDialog(-1); ask({ title: 'Effacer toute la progression ?', text: 'Budget, équipes, modèles, réputation et statistiques de cette version seront supprimés de cet appareil' + (C && C.user ? ' et de votre compte' : '') + '. Cette action est définitive.', buttons: [{ t: 'Annuler', cls: 'ghost' }, { t: 'Tout effacer', cls: 'danger', fn: () => { E.reset(); save(); resume(); tutorial(); } }] }); },
   };
   document.addEventListener('click', ev => { const d = ev.target.closest('[data-dlg]'); if (d) { closeDialog(+d.dataset.dlg); return; } const b = ev.target.closest('[data-act]'); if (!b || b.disabled) return; ACT[b.dataset.act](b.dataset.id); dirty = true; refresh(); });
   function setWide(v) { wide = v; document.body.classList.toggle('wide', v); $('#expand').setAttribute('aria-pressed', v); }
@@ -248,6 +252,46 @@
 
   // ---------- sauvegarde et boucle
   function save() { if (demo) return; if (!store.set(KEY, E.save()) && !save.warned) { save.warned = true; toast('Le navigateur refuse d\'enregistrer : exportez votre partie depuis les paramètres'); } }
+
+  // ---------- compte et partie en ligne
+  const C = !demo && CONFIG.online && CONFIG.online.url ? IdleCloud.createCloud({ ...CONFIG.online, store, fetch: (...a) => fetch(...a), id: () => Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join(''), lock: navigator.locks ? f => navigator.locks.request('idle-ia-3d-compte', f) : null }) : null;
+  let busy = false, hold = false, tCloud = 0, hideT = 0;
+  const cloudError = (e, loud) => { if (!e.code) throw e; if (loud || e.code === 'session') toast(e.message); };
+  /** Résumé d'une partie, pour choisir entre deux. */
+  const brief = d => { const far = [['D', 'Station SSA'], ['G', 'Ganymède'], ['M', 'Mars']].find(([k]) => d[k] && d[k].ph === E.PHASE[k]), n = v => fmt(+v || 0); return [`${n(d.money)} €`, d.rep ? `${n(d.rep)} pts de réputation` : '', d.pres ? `${n(d.pres)} revente${d.pres > 1 ? 's' : ''}` : '', far ? `${far[1]} grade ${+d[far[0]].gr || 0}/10` : ''].filter(Boolean).join(' · '); };
+  const when = t => new Date(t).toLocaleString('fr-FR', { weekday: 'long', hour: '2-digit', minute: '2-digit' });
+  /** Remplace la partie de cet appareil par celle du compte. */
+  function adopt(row) {
+    const back = E.save(); if (!E.load(row.data)) { hold = true; toast('La partie du compte est illisible. Celle de cet appareil est gardée.'); return; }
+    store.set(KEY + '-avant', back); C.adopt(row.rev); dropDialogs(); const gone = Math.max(0, (Date.now() - E.S.last) / 1000), r = gone > 1 ? E.away(gone) : null; E.check(); save(); resume(); toast('Partie de votre compte chargée'); if (gone > 60) welcomeBack(r);
+  }
+  async function upload(force) { save(); return C.push(E.S, { force }); }
+  /** Compare la partie d'ici et celle du compte, puis envoie, charge ou demande. */
+  async function sync(loud) {
+    if (!C || !C.user || busy || hold || cine) return; busy = true; const mine = { last: E.S.last, life: E.S.life }; let again = false;
+    try {
+      const row = await C.pull(), what = IdleCloud.decide(row, { device: C.device, rev: C.user.rev }, mine);
+      if (what === 'push') { if (row) C.adopt(row.rev); again = !await upload(); if (loud && !again) toast('Partie enregistrée sur votre compte'); }
+      else if (what === 'load') adopt(row);
+      else {
+        hold = true; ask({ title: 'Quelle partie garder ?', text: 'Celle de cet appareil et celle de votre compte sont différentes. L\'autre sera remplacée.', body: `<dl class="two"><div><dt>Cet appareil</dt><dd>${esc(brief(E.S))}</dd></div><div><dt>Votre compte</dt><dd>${esc(brief(row.data))}<small>Enregistrée ${esc(when(row.updated_at))}</small></dd></div></dl>`, buttons: [{ t: 'Plus tard', cls: 'ghost' }, { t: 'Garder cet appareil', fn: async () => { hold = false; store.set(KEY + '-avant', JSON.stringify(row.data)); try { await upload(true); toast('Partie enregistrée sur votre compte'); } catch (e) { cloudError(e, true); } } }, { t: 'Garder le compte', fn: () => { hold = false; adopt(row); } }] }, true);
+      }
+    } catch (e) { cloudError(e, loud); } finally { busy = false; } if (again) sync(loud);
+  }
+  async function cloudSave() { if (!C || !C.user || busy || hold || cine) return; busy = true; let ok = true; try { ok = await upload(); } catch (e) { cloudError(e); } finally { busy = false; } if (!ok) sync(); }
+  function leave() { save(); if (!C || !C.user || hold || busy || Date.now() - hideT < 2000) return; hideT = Date.now(); C.push(E.S, { keepalive: true }).catch(() => {}); }
+  function openAccount(mode, first, mail = '') {
+    const u = C.user;
+    if (u) { ask({ title: 'Votre compte', text: `Connecté avec ${u.email}. ${u.at ? `Dernier enregistrement en ligne : ${when(u.at)}.` : 'Partie pas encore enregistrée en ligne.'}`, body: '<button class="set" data-act="cloudsave"><span>Enregistrer maintenant</span></button><button class="set" data-act="signout"><span>Se déconnecter</span></button><button class="set danger" data-act="unaccount"><span>Supprimer le compte</span></button>', buttons: [{ t: 'Fermer', cls: 'ghost' }] }, first); return; }
+    const up = mode === 'up'; ask({ title: up ? 'Créer un compte' : 'Se connecter', text: up ? 'Votre partie sera gardée en ligne et vous suivra sur tous vos appareils. Notez bien le mot de passe : il ne peut pas encore être récupéré.' : 'Retrouvez votre partie sur tous vos appareils.', body: `<form id="acc" data-mode="${mode}"><label>E-mail<input type="email" name="email" required maxlength="200" autocomplete="email" inputmode="email" value="${esc(mail)}"></label><label>Mot de passe<input type="password" name="password" required minlength="${up ? 8 : 1}" maxlength="72" autocomplete="${up ? 'new' : 'current'}-password">${up ? '<small>8 caractères au moins</small>' : ''}</label><p class="err" role="alert" hidden></p><button class="btn wide">${up ? 'Créer le compte' : 'Se connecter'}</button><button type="button" class="link" data-act="accmode" data-id="${up ? 'in' : 'up'}">${up ? 'J\'ai déjà un compte' : 'Créer un compte'}</button></form>`, buttons: [{ t: 'Jouer sans compte', cls: 'ghost' }] }, first);
+  }
+  document.addEventListener('submit', async ev => {
+    if (ev.target.id !== 'acc') return; ev.preventDefault(); const f = ev.target, up = f.dataset.mode === 'up', b = f.querySelector('.btn'), err = f.querySelector('.err'); if (b.disabled) return; b.disabled = true; err.hidden = true; const mail = f.email.value.trim();
+    try { const ok = await (up ? C.signUp(mail, f.password.value) : C.signIn(mail, f.password.value)); if (!ok) { closeDialog(-1); ask({ title: 'Confirmez votre adresse', text: `Un e-mail vient de partir vers ${mail}. Ouvrez le lien qu'il contient, puis revenez vous connecter.` }, true); return; } if (f.isConnected) closeDialog(-1); toast(up ? 'Compte créé' : 'Connexion réussie'); hold = false; save(); sync(true); } catch (e) { if (!e.code) throw e; err.textContent = fr(e.message); err.hidden = false; b.disabled = false; }
+  });
+  function signOut() { ask({ title: 'Se déconnecter ?', text: 'Votre partie reste sur cet appareil et sur votre compte, mais elle ne sera plus enregistrée en ligne.', buttons: [{ t: 'Annuler', cls: 'ghost' }, { t: 'Se déconnecter', fn: async () => { if (!hold) await cloudSave(); await C.signOut(); hold = false; toast('Déconnexion faite'); } }] }); }
+  function removeAccount() { ask({ title: 'Supprimer le compte ?', text: 'Le compte et sa partie en ligne seront effacés pour toujours. La partie de cet appareil est gardée.', buttons: [{ t: 'Annuler', cls: 'ghost' }, { t: 'Supprimer', cls: 'danger', fn: async () => { try { await C.remove(); toast('Compte supprimé'); } catch (e) { cloudError(e, true); } } }] }); }
+
   function refresh() { applyMood(); renderList(); updateList(); updateHud(); if (tab === 'shop') renderShop(); if (tab === 'career') renderCareer(); }
   function resume() { listKey = ''; sel = null; closeVoyage(); eventBanner(null); world.sync(E); refresh(); }
   function welcomeBack(r) {
@@ -256,7 +300,7 @@
   }
   let last = performance.now(), wall = Date.now(), tUi = 0, tSec = 0, tSave = 0, slow = 0, seen = 0;
   function step(dt) {
-    if (!cine) E.tick(dt); tSec += dt; tSave += dt; if (tSec >= 1) { tSec = 0; E.check(); if (!cine) world.sync(E); if (tab === 'career') dirty = true; } if (tSave >= 10) { tSave = 0; save(); }
+    if (!cine) E.tick(dt); tSec += dt; tSave += dt; if (tSec >= 1) { tSec = 0; E.check(); if (!cine) world.sync(E); if (tab === 'career') dirty = true; } if (tSave >= 10) { tSave = 0; save(); } if ((tCloud += dt) >= tune.cloudEvery) { tCloud = 0; cloudSave(); }
     if (sel && (selT -= dt) <= 0) sel = null;
     if (prefs.sleep && !manual && !demo && !dlg.open && !cine && !voyageOf && (idle += dt) > tune.sleepAfter && !calm) { calm = true; document.body.classList.add('calm'); }
   }
@@ -271,7 +315,7 @@
     world.frame(dt, calm);
   }
   function watch(dt) { if (prefs.gfx !== 'auto' || !world.high || dt > 0.5 || document.hidden) return; seen += dt; if (seen < 4) return; slow = Math.max(0, slow + (dt > 1 / 28 ? dt : -dt * 0.7)); if (slow > 3) { world.quality(false); toast('Graphismes allégés pour garder un jeu fluide'); } }
-  document.addEventListener('visibilitychange', () => { A.pause(document.hidden); if (document.hidden) save(); else seen = 0; }); addEventListener('pagehide', save);
+  document.addEventListener('visibilitychange', () => { A.pause(document.hidden); if (document.hidden) leave(); else { seen = 0; if (!current || current.title !== 'Quelle partie garder ?') { hold = false; sync(); } } }); addEventListener('pagehide', leave);
 
   // ---------- démarrage
   function boot() {
@@ -282,7 +326,7 @@
       if (mine ? E.load(mine) : old && E.load(old)) { fresh = E.S.life < 1; const gone = (Date.now() - E.S.last) / 1000; if (old) ask({ title: 'Votre partie est là', text: 'Votre progression d\'Idle IA a été reprise dans cette version 3D. L\'ancienne sauvegarde n\'a pas été modifiée.', buttons: [{ t: 'Continuer' }] }); if (gone > 60) welcomeBack(E.away(gone)); else if (gone > 0) E.tick(gone); } else if (store.get(KEY)) { store.set(KEY + '-illisible', store.get(KEY)); toast('Sauvegarde illisible : une copie est gardée, nouvelle partie'); }
     }
     applyGfx(); applyMood(); world.sync(E); setTab('play'); if (demo && ['lancement', 'voyage'].includes(Q.get('scene'))) { if (Q.get('scene') === 'voyage') openVoyage('M'); else E.launch('M'); } else if (Q.get('tab')) { if (Q.get('sub')) shopTab = Q.get('sub'); setTab(Q.get('tab')); }
-    if (!demo && fresh) tutorial(); document.body.classList.add('ready'); if (manual) draw(0); requestAnimationFrame(frame);
+    if (!demo && fresh) tutorial(); sync(); document.body.classList.add('ready'); if (manual) draw(0); requestAnimationFrame(frame);
   }
   /** Prises pour les vérifications automatiques. */
   window.game = { get scene() { return cine ? 'launch' : voyageOf ? 'trip' : current ? 'dialog' : tab; }, get state() { return E.S; }, engine: E, world, press: a => { const [act, id] = String(a).split(':'); if (act === 'ok') closeDialog((current && current.buttons ? current.buttons.length : 1) - 1); else ACT[act](id); dirty = true; }, hold() {}, step: s => { for (let r = s; r > 0; r -= 0.05) draw(Math.min(0.05, r)); }, get dialog() { return current && current.title; } };

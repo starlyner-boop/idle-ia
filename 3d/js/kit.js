@@ -15,14 +15,16 @@
 
   class Kit {
     /** @param {number} seed graine des petites variations de couleur et des fenêtres allumées */
-    constructor(seed = 1) { this.L = { solid: { p: [], c: [] }, glow: { p: [], c: [] }, glass: { p: [], c: [] } }; this.parts = []; this.seed = seed * 7919 + 13; this.ao = true; }
+    constructor(seed = 1) { this.L = { solid: { p: [], c: [] }, glow: { p: [], c: [] }, glass: { p: [], c: [] } }; this.parts = []; this.seed = seed * 7919 + 13; this.ao = true; this.o = null; }
+    /** Déplace, agrandit (s) et tourne (q quarts de tour) tout ce qui est dessiné ensuite ; sans argument : retour au centre. */
+    at(x, z, s = 1, q = 0) { this.o = x === undefined ? null : { x, z, s, q, c: [1, 0, -1, 0][q], n: [0, 1, 0, -1][q] }; return this; }
     rnd() { this.seed = (this.seed * 16807) % 2147483647; return this.seed / 2147483647; }
     add(arr, x, y, z, sx, sy, sz, col, o = {}) {
       E.set(o.rx || 0, o.ry || 0, o.rz || 0); M4.compose(V.set(x, y, z), Q.setFromEuler(E), SC.set(sx, sy, sz));
-      const L = this.L[o.g || 'solid'], solid = !o.g; COL.set(col);
+      const L = this.L[o.g || 'solid'], solid = !o.g, T = this.o; COL.set(col);
       const j = solid && !o.flat ? 0.96 + this.rnd() * 0.08 : 1, r = COL.r * j, g = COL.g * j, b = COL.b * j;
       for (let i = 0; i < arr.length; i += 3) {
-        V.set(arr[i], arr[i + 1], arr[i + 2]).applyMatrix4(M4); L.p.push(V.x, V.y, V.z);
+        V.set(arr[i], arr[i + 1], arr[i + 2]).applyMatrix4(M4); if (T) V.set((V.x * T.c + V.z * T.n) * T.s + T.x, V.y * T.s, (V.z * T.c - V.x * T.n) * T.s + T.z); L.p.push(V.x, V.y, V.z);
         const a = solid && this.ao ? 0.74 + 0.26 * Math.min(1, Math.max(0, V.y / 1.4)) : 1; // pied des murs assombri
         L.c.push(r * a, g * a, b * a);
       }
@@ -65,7 +67,7 @@
       return this;
     }
     /** Pièce mobile : build(kit) la dessine autour de (0,0,0), anim(objet, t, activité 0..1) la bouge. */
-    part(x, y, z, build, anim) { const k = new Kit(this.seed % 997); k.ao = false; build(k); this.parts.push({ k, x, y, z, anim }); return this; }
+    part(x, y, z, build, anim) { const k = new Kit(this.seed % 997); k.ao = false; build(k); this.parts.push({ k, x, y, z, anim, o: this.o }); return this; }
     /** Assemble le tout. Les animations sont dans group.userData.anims. */
     mesh() {
       const G = new THREE.Group(); G.userData.anims = [];
@@ -74,7 +76,7 @@
         b.setAttribute('position', new THREE.Float32BufferAttribute(L.p, 3)); b.setAttribute('color', new THREE.Float32BufferAttribute(L.c, 3)); b.computeVertexNormals();
         const m = new THREE.Mesh(b, MAT[n]); m.castShadow = n === 'solid'; m.receiveShadow = n === 'solid'; if (n === 'glass') m.renderOrder = 2; G.add(m);
       }
-      for (const p of this.parts) { const o = p.k.mesh(); o.position.set(p.x, p.y, p.z); o.userData.home = o.position.clone(); G.add(o); G.userData.anims.push(...o.userData.anims); if (p.anim) G.userData.anims.push({ o, f: p.anim }); }
+      for (const p of this.parts) { const o = p.k.mesh(); o.position.set(p.x, p.y, p.z); o.userData.home = o.position.clone(); if (p.o) { const h = new THREE.Group(); h.position.set(p.o.x, 0, p.o.z); h.scale.setScalar(p.o.s); h.rotation.y = p.o.q * Math.PI / 2; h.add(o); G.add(h); } else G.add(o); G.userData.anims.push(...o.userData.anims); if (p.anim) G.userData.anims.push({ o, f: p.anim }); }
       return G;
     }
   }

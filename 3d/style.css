@@ -202,3 +202,18 @@ body:not(.ready) #app{opacity:0}
 @media (max-width:899px){#plaque,#fx{bottom:26px}#boost{bottom:28px}#plaque:not([hidden])~#fx{bottom:98px}#plaque b{font-size:14px}#plaque small{white-space:nowrap}#plaque .buy{width:92px}#stage:has(#boost[hidden]) #plaque{right:12px}#floats b{font-size:12.5px;padding:0 7px}}
 @media (orientation:landscape) and (max-height:520px){#cash{font-size:28px}#hud{padding:10px 12px 0 16px}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}#floats .go{animation-duration:1.2s!important}}
+/* compte */
+.set .cut{max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#acc label{display:block;font-size:13.5px;font-weight:650;margin-bottom:12px}
+#acc input{display:block;width:100%;min-height:46px;margin-top:5px;padding:0 12px;font:16px/1.2 inherit;font-family:inherit;border-radius:10px;border:1px solid var(--soft);background:var(--card);color:var(--ink);user-select:text;-webkit-user-select:text}
+#acc small{display:block;font-weight:400;color:var(--soft);margin-top:4px}
+#acc .err{color:#c62828;font-weight:650;margin:0 0 4px}
+:root:is([data-mood=night],[data-mood=M],[data-mood=G],[data-mood=D]) #acc .err{color:#ff8d8d}
+#acc .btn:disabled{opacity:.6}
+.link{display:block;width:100%;min-height:44px;margin-top:4px;color:var(--accent);font-weight:700;text-align:center}
+.two div{background:var(--card);border-radius:var(--r);padding:11px 13px;margin-bottom:8px}
+.two dt{font-size:13px;color:var(--soft)}.two dd{margin:2px 0 0;font-weight:700}.two small{display:block;font-weight:400;font-size:12.5px;color:var(--soft);margin-top:2px}
+/* nuit sur la Terre des premières époques : le texte posé sur le ciel passe en clair */
+:root[data-sky=dark]:not([data-mood=night]):not([data-mood=M]):not([data-mood=G]):not([data-mood=D]){--hud:#fff;--halo:#0b0f2bb0}
+#hud{transition:color .6s}
+#clock{font-size:13px;font-weight:600;opacity:.85;margin-left:10px}

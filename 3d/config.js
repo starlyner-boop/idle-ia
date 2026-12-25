@@ -24,6 +24,14 @@
     eventMin: { value: 60, min: 10, max: 300, step: 5 },              // attente entre deux évènements
     eventSpread: { value: 90, min: 0, max: 300, step: 5 },
     dailySeconds: { value: 900, min: 60, max: 3600, step: 60 },
+    // --- compte et partie en ligne (adresse et clé publiques du projet Supabase ; url vide = pas de compte)
+    online: { url: 'https://uiniuqknfxhqgvqedgkn.supabase.co', key: 'sb_publishable_bsHHJaaC90766X28I3Scig_ITDHrXA2' },
+    cloudEvery: { value: 60, min: 20, max: 600, step: 10 },           // secondes entre deux envois de la partie
+    // --- îles
+    cell2: { value: 50, min: 2, max: 1000, step: 1 },                 // niveau où un business prend 2 cases
+    cell3: { value: 100, min: 2, max: 1000, step: 1 },                // … 3 cases
+    cell4: { value: 250, min: 2, max: 1000, step: 1 },                // … 4 cases
+    dayMinutes: { value: 20, min: 1, max: 120, step: 1 },             // durée réelle de 24 h sur la Terre et sur Mars
     // --- image
     sleepAfter: { value: 30, min: 10, max: 300, step: 5 },            // secondes sans toucher avant la contemplation
     bloom: { value: 0.55, min: 0, max: 2, step: 0.05 },               // halo des lumières

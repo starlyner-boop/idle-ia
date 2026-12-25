@@ -13,7 +13,7 @@
 <link rel="icon" href="assets/icon-512.png">
 <title>Idle IA 3D</title>
 <script>
-const BUILD='2026-12-25.033202';
+const BUILD='2026-12-25.035904';
 window.BUILD=BUILD;
 </script>
 <link rel="stylesheet" href="style.css">
@@ -27,7 +27,7 @@ window.BUILD=BUILD;
       <div>
         <div><span id="place"></span><span id="rep" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg><span id="repN"></span></span></div>
         <div id="cash"><span id="money">0</span><span id="unit">€</span></div>
-        <div id="rate"></div>
+        <div class="rate"><span id="rate"></span><span id="clock" aria-label="Heure locale"></span></div>
       </div>
       <div class="tools">
         <button class="round" id="travel" data-act="travel" aria-label="Voyager vers un autre monde" hidden><svg class="ic" viewBox="0 0 24 24"><use href="#i-globe"/></svg></button>
@@ -59,7 +59,7 @@ window.BUILD=BUILD;
 <noscript>Ce jeu a besoin de JavaScript.</noscript>
 <script>
 // Un seul paquet de fichiers, dans l'ordre ; la version dans l'adresse évite de garder un vieux fichier en mémoire après une mise à jour.
-['vendor/three.js','config.js','js/data.js','js/icons.js','js/story.js','js/engine.js','js/kit.js','js/buildings.js','js/world.js','js/audio.js','js/demo.js','js/ui.js'].forEach(f=>{
+['vendor/three.js','config.js','js/data.js','js/icons.js','js/story.js','js/engine.js','js/kit.js','js/buildings.js','js/plan.js','js/vie.js','js/world.js','js/audio.js','js/demo.js','js/cloud.js','js/ui.js'].forEach(f=>{
   const s=document.createElement('script');s.src=location.protocol==='file:'?f:f+'?v='+BUILD;s.async=false;document.body.append(s);
 });
 // Mise à jour automatique, uniquement en ligne : version.json est écrit par le script de publication.
