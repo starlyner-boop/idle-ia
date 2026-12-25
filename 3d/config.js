@@ -26,6 +26,7 @@
     dailySeconds: { value: 900, min: 60, max: 3600, step: 60 },
     // --- compte et partie en ligne (adresse et clé publiques du projet Supabase ; url vide = pas de compte)
     online: { url: 'https://uiniuqknfxhqgvqedgkn.supabase.co', key: 'sb_publishable_bsHHJaaC90766X28I3Scig_ITDHrXA2' },
+    keptGames: { value: 5, min: 1, max: 20, step: 1 },                // parties remplacées gardées sur l'appareil
     cloudEvery: { value: 60, min: 20, max: 600, step: 10 },           // secondes entre deux envois de la partie
     // --- îles
     cell2: { value: 50, min: 2, max: 1000, step: 1 },                 // niveau où un business prend 2 cases

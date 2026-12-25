@@ -67,5 +67,12 @@
     if (!row) return 'push'; if (row.rev === me.rev || row.device === me.device) return 'push'; if (mine.life < 1) return 'load';
     const seen = Number((row.seen || {})[me.device]); return seen && mine.last - seen <= 15000 ? 'load' : 'ask'; // appareil jamais vu : toujours demander
   }
-  const pub = { createCloud, decide }; if (typeof module !== 'undefined' && module.exports) module.exports = pub; else root.IdleCloud = pub;
+  /** Parties mises de côté, lues depuis leur texte. L'ancien format ne contenait qu'une partie. */
+  function readKept(text) { let d = null; try { d = JSON.parse(text); } catch (e) { /* illisible */ } return Array.isArray(d) ? d.filter(x => x && x.data) : d && d.lv ? [{ at: +d.last || 0, data: d }] : []; }
+  /** Ajoute une partie remplacée, la plus récente en premier. Une partie vide n'est pas gardée ; au-delà de max, la moins avancée des anciennes part. */
+  function keepOld(list, data, at, max) {
+    const life = x => +x.data.life || 0, out = list.filter(x => life(x) >= 1); if (!data || !((+data.life || 0) >= 1)) return out;
+    out.unshift({ at, data }); while (out.length > max) { let low = 1; for (let i = 2; i < out.length; i++) if (life(out[i]) <= life(out[low])) low = i; out.splice(low, 1); } return out;
+  }
+  const pub = { createCloud, decide, readKept, keepOld }; if (typeof module !== 'undefined' && module.exports) module.exports = pub; else root.IdleCloud = pub;
 })(typeof window !== 'undefined' ? window : globalThis);
