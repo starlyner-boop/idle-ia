@@ -390,11 +390,11 @@
     // ---------- temps qui passe
     const boostOwned = () => (here() === 'E' ? has('boost') : has(here() + '-boost'));
     function tap() { if (!boostOwned()) return false; tapR = Math.min(tapR + 1, 8); return true; }
-    /** Avance la partie de dt secondes. */
-    function tick(dt) {
-      if (S.rs) S.rs.p += dt;
+    /** Avance la partie de dt secondes. fast : nombre de fois où le temps passe ; les évènements, les catastrophes et le boost gardent leur durée réelle. */
+    function tick(dt, fast = 1) {
       tapR *= Math.exp(-dt); boostM = boostOwned() ? 1 + TUNE.boostMax * Math.min(1, tapR / TUNE.boostTaps) : 1;
-      eventTick(dt); city.tick(dt); stars.tick(dt); desk.tick(dt); far.tick(dt); work('E', dt); for (const k of PLANETS) planetTick(k, dt);
+      eventTick(dt);
+      for (let i = 0; i < fast; i++) { if (S.rs) S.rs.p += dt; city.tick(dt, i ? 0 : dt); stars.tick(dt); desk.tick(dt); far.tick(dt); work('E', dt); for (const k of PLANETS) planetTick(k, dt); }
     }
     /** Rattrape une absence : la recherche et les chantiers avancent sans limite, les gains jusqu'à la taille du coffre. */
     function away(sec) {

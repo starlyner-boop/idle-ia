@@ -126,10 +126,11 @@
 
     // ---------- temps qui passe
     /** Avance la vie en ville. Les chantiers et les routes avancent aussi pendant l'absence, voir away(). */
-    function tick(dt) {
+    /** real : durée vraiment écoulée, pour ce que la personne doit avoir le temps de lire ou de toucher. */
+    function tick(dt, real = dt) {
       const c = C(); if ((fxT += dt) >= 1) { fxT = 0; refresh(); } for (const p in c.tr) c.tr[p].a = Math.min(hold(p) * TUNE.tradeEvery, c.tr[p].a + dt); for (const k of W) if (bigNow(k) >= 0) bigAdd(k, dt * X[k].build); trapAdd(dt);
-      if (awake() && !c.ia.end) c.ia.at += dt; if (awake() && (nextSay -= dt) <= 0) { nextSay = TUNE.iaSay * (0.7 + io.random() * 0.6); const t = remark('idle'); if (t) emit('iris', { t }); }
-      if (cat) { cat.left -= dt; if (cat.left <= 0) endCat(false); } else if (!c.calm && io.S().gardes >= TUNE.catTasks && (!io.ready || io.ready()) && (nextCat -= dt) <= 0 && !io.busy()) disaster();
+      if (awake() && !c.ia.end) c.ia.at += dt; if (awake() && (nextSay -= real) <= 0) { nextSay = TUNE.iaSay * (0.7 + io.random() * 0.6); const t = remark('idle'); if (t) emit('iris', { t }); }
+      if (cat) { cat.left -= real; if (cat.left <= 0) endCat(false); } else if (!c.calm && io.S().gardes >= TUNE.catTasks && (!io.ready || io.ready()) && (nextCat -= real) <= 0 && !io.busy()) disaster();
     }
     /** Rattrape une absence ; renvoie les projets finis et les caisses arrivées. */
     function away(s) { const c = C(), out = { big: [], crates: 0 }; for (const p in c.tr) { const n = landed(p); c.tr[p].a = Math.min(hold(p) * TUNE.tradeEvery, c.tr[p].a + s); out.crates += landed(p) - n; } for (const k of W) { const i = bigAdd(k, s * X[k].build, true); if (i >= 0) out.big.push({ k, i, n: bigName(k, i) }); } trapAdd(s); if (awake() && !c.ia.end) c.ia.at += s; return out; }

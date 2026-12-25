@@ -38,6 +38,7 @@
     openEvery: { value: 25, min: 0, max: 600, step: 5 },              // secondes entre deux annonces
     // --- compte et partie en ligne (adresse et clé publiques du projet Supabase ; url vide = pas de compte)
     online: { url: 'https://uiniuqknfxhqgvqedgkn.supabase.co', key: 'sb_publishable_bsHHJaaC90766X28I3Scig_ITDHrXA2' },
+    adminSpeed: { value: 10, min: 2, max: 20, step: 1 },              // vitesse du jeu quand un administrateur l'active
     keptGames: { value: 5, min: 1, max: 20, step: 1 },                // parties remplacées gardées sur l'appareil
     cloudEvery: { value: 60, min: 20, max: 600, step: 10 },           // secondes entre deux envois de la partie
     // --- îles

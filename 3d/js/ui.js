@@ -310,6 +310,7 @@
     daily: () => E.claimDaily(), event: () => E.takeEvent(), tab: id => { if (wide) setWide(false); setTab(id); }, shop: id => { shopTab = id; renderShop(); }, qty: id => { E.S.qty = id; updateList(); updateHud(); },
     views: openViews, view: a => { closeDialog(-1); ACT[a](); }, ride: board, ridenext: () => { const r = world.riding; if (r) board(`${r.kind}:${r.i + 1}`); }, rideoff: () => { world.ride(null); setMode(''); }, photo: openPhoto, photooff: () => { setMode(''); world.light(); }, shoot: () => shoot(), photosky: () => { const L = skies(); shotSky = L[(L.indexOf(shotSky) + 1) % L.length]; skyLabel(); },
     rename: i => christen(+i), seeisle: i => { world.goIsle(+i); if (innerWidth < 900) $('#scroll').scrollTop = 0; },
+    fast: () => { if (!admin) return; prefs.fast = !prefs.fast; savePrefs(); fastLabel(); toast(prefs.fast ? `Vitesse ×${tune.adminSpeed} activée` : 'Vitesse normale'); },
     travel: openTravel, goto: loc => { closeDialog(-1); E.travel(loc); }, settings: openSettings, wide: () => setWide(!wide), boost: () => boost(),
     pref: id => { if (Cf.pref(id)) { /* fait */ } else if (id === 'gfx') { prefs.gfx = { auto: 'high', high: 'light', light: 'auto' }[prefs.gfx]; applyGfx(); } else if (id === 'eco') { prefs.eco = !prefs.eco; applyGfx(); } else if (id === 'style') { const L = styles(); E.desk.style(L[(L.findIndex(x => x.id === E.S.y.style) + 1) % L.length].id); } else if (id === 'cats') E.S.c.calm = E.S.c.calm ? 0 : 1; else prefs[id] = !prefs[id]; A.sound = prefs.sound; A.music = prefs.music; fmt.scientific(prefs.sci); savePrefs(); if (current && current.id === 'settings') $('#dlgB').innerHTML = settingsBody(); dirty = true; listKey = ''; },
     account: () => { closeDialog(-1); openAccount(); }, accmode: id => { const m = $('#acc [name=email]').value; closeDialog(-1); openAccount(id, true, m); }, cloudsave: () => { closeDialog(-1); hold = false; sync(true); }, signout: () => { closeDialog(-1); signOut(); }, unaccount: () => { closeDialog(-1); removeAccount(); },
@@ -344,6 +345,13 @@
   // ---------- compte et partie en ligne
   const C = !demo && CONFIG.online && CONFIG.online.url ? IdleCloud.createCloud({ ...CONFIG.online, store, fetch: (...a) => fetch(...a), id: () => Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join(''), lock: navigator.locks ? f => navigator.locks.request('idle-ia-3d-compte', f) : null }) : null;
   let busy = false, hold = false, tCloud = 0, hideT = 0;
+  // Administrateur : le serveur le dit une fois par connexion. asked : compte déjà vérifié ; nouvel essai après une minute si le réseau a manqué.
+  let admin = false, asked = null, askT = 0;
+  const fastLabel = () => { const b = $('#fast'); b.hidden = !admin; put(b, `×${tune.adminSpeed}`); b.setAttribute('aria-pressed', String(!!prefs.fast)); b.setAttribute('aria-label', `Vitesse ×${tune.adminSpeed}`); };
+  async function watchAdmin() {
+    const u = C && C.user, id = u ? u.id : null; if (id === asked || (id && Date.now() < askT)) return; admin = false; fastLabel(); if (!id) { asked = null; askT = 0; return; }
+    askT = Date.now() + 60000; try { const ok = await C.isAdmin(); if (!C.user || C.user.id !== id) { askT = 0; return; } asked = id; admin = ok; askT = 0; fastLabel(); } catch (e) { if (!e.code) throw e; /* nouvel essai plus tard */ }
+  }
   const cloudError = (e, loud) => { if (!e.code) throw e; if (loud || e.code === 'session') toast(e.message); };
   /** Résumé d'une partie, pour choisir entre deux. */
   const brief = d => { const far = [['D', 'Station SSA'], ['G', 'Ganymède'], ['M', 'Mars']].find(([k]) => d[k] && d[k].ph === E.PHASE[k]), n = v => fmt(+v || 0); return [`${n(d.money)} €`, d.rep ? `${n(d.rep)} pts de réputation` : '', d.pres ? `${n(d.pres)} revente${d.pres > 1 ? 's' : ''}` : '', far ? `${far[1]} grade ${+d[far[0]].gr || 0}/10` : ''].filter(Boolean).join(' · '); };
@@ -398,7 +406,7 @@
   }
   let galT = 0, last = performance.now(), wall = Date.now(), tUi = 0, tSec = 0, tSave = 0, slow = 0, seen = 0;
   function step(dt) {
-    if (!cine) E.tick(dt); tSec += dt; tSave += dt; if (tSec >= 1) { tSec = 0; E.check(); if (!cine) world.sync(E); watchIsles(); watchCity(); M.watch(); Ga.watch(); if (tab !== 'shop' || mode === 'gal') dirty = true; if (mode === 'ride' && !world.riding) setMode(''); if (tab === 'career') dirty = true; } if (tSave >= 10) { tSave = 0; save(); } if ((tCloud += dt) >= tune.cloudEvery) { tCloud = 0; cloudSave(); }
+    if (!cine) E.tick(dt, admin && prefs.fast ? tune.adminSpeed : 1); tSec += dt; tSave += dt; if (tSec >= 1) { tSec = 0; watchAdmin(); E.check(); if (!cine) world.sync(E); watchIsles(); watchCity(); M.watch(); Ga.watch(); if (tab !== 'shop' || mode === 'gal') dirty = true; if (mode === 'ride' && !world.riding) setMode(''); if (tab === 'career') dirty = true; } if (tSave >= 10) { tSave = 0; save(); } if ((tCloud += dt) >= tune.cloudEvery) { tCloud = 0; cloudSave(); }
     if (sel && (selT -= dt) <= 0) sel = null; if (spotT > 0 && (spotT -= dt) <= 0) $('#spot').hidden = true;
     if (prefs.sleep && !manual && !demo && !dlg.open && !cine && !voyageOf && !mode && !world.opening && (idle += dt) > tune.sleepAfter && !calm) { calm = true; document.body.classList.add('calm'); }
   }

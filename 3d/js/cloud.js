@@ -52,6 +52,8 @@
       },
       /** Note que la partie de cet appareil est bien la version `rev` du compte. */
       adopt(rev) { const s = read(); if (s) mark(s.id, rev); },
+      /** Vrai si le serveur range ce compte parmi les administrateurs. */
+      async isAdmin() { const L = await call('/rest/v1/admins?select=user_id', { method: 'GET', token: await token() }); return !!(L && L.length); },
       /** Supprime le compte et sa partie en ligne. */
       async remove() { await call('/rest/v1/rpc/delete_account', { token: await token(), body: {} }); write(null); },
     };
