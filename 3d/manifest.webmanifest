@@ -1,0 +1,12 @@
+{
+  "name": "Idle IA 3D",
+  "short_name": "Idle IA 3D",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#8fd0e6",
+  "theme_color": "#8fd0e6",
+  "icons": [
+    { "src": "assets/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

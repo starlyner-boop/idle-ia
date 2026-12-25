@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION -->
+<html lang="fr" data-mood="day">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Idle IA 3D">
+<meta name="theme-color" content="#8fd0e6">
+<meta name="description" content="Du garage à la sphère de Dyson : bâtissez votre empire d'intelligence artificielle dans une ville miniature en 3D.">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="icon" href="assets/icon-512.png">
+<title>Idle IA 3D</title>
+<script>
+const BUILD='2026-12-25.033202';
+window.BUILD=BUILD;
+</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <section id="stage" aria-label="Votre monde en 3D">
+    <canvas id="view" aria-label="Maquette du monde. Touchez un bâtiment pour lancer sa tâche, faites glisser pour tourner."></canvas>
+    <div id="floats" aria-hidden="true"></div>
+    <header id="hud">
+      <div>
+        <div><span id="place"></span><span id="rep" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg><span id="repN"></span></span></div>
+        <div id="cash"><span id="money">0</span><span id="unit">€</span></div>
+        <div id="rate"></div>
+      </div>
+      <div class="tools">
+        <button class="round" id="travel" data-act="travel" aria-label="Voyager vers un autre monde" hidden><svg class="ic" viewBox="0 0 24 24"><use href="#i-globe"/></svg></button>
+        <button class="round" id="expand" data-act="wide" aria-label="Agrandir la scène" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24"><use href="#i-expand"/></svg></button>
+        <button class="round" data-act="settings" aria-label="Paramètres"><svg class="ic" viewBox="0 0 24 24"><use href="#i-set"/></svg></button>
+      </div>
+    </header>
+    <div id="plaque" hidden></div>
+    <div id="fx"></div>
+    <button id="boost" data-act="boost" hidden aria-label="Boost : tapotez pour accélérer les tâches"><span><svg class="ic" viewBox="0 0 24 24"><use href="#i-bolt"/></svg><i id="boostN" style="font-style:normal">Boost</i></span></button>
+    <div id="count" aria-hidden="true"></div>
+    <button class="btn ghost" id="skip" data-act="skip">Passer</button>
+    <div id="tripBox"><h2 id="tripT"></h2><p id="tripL"></p><span class="bar"><i id="tripBar"></i></span><button class="btn" data-act="closevoyage">Revenir au jeu</button></div>
+  </section>
+  <section id="panel">
+    <div id="event" hidden></div>
+    <div id="bar"><div id="qty" role="group" aria-label="Quantité achetée"></div><button id="per" data-act="per" aria-label="Changer l'unité des gains">/tâche</button></div>
+    <main id="scroll"><div id="list"></div><div id="shop" hidden></div><div id="career" hidden></div></main>
+    <nav aria-label="Sections">
+      <button data-act="tab" data-id="play" aria-current="page"><svg class="ic" viewBox="0 0 24 24"><use href="#i-list"/></svg><span id="playN">Startup</span></button>
+      <button data-act="tab" data-id="shop" id="tShop"><svg class="ic" viewBox="0 0 24 24"><use href="#i-bag"/></svg>Boutique</button>
+      <button data-act="tab" data-id="career" id="tCareer"><svg class="ic" viewBox="0 0 24 24"><use href="#i-star"/></svg>Carrière</button>
+    </nav>
+  </section>
+</div>
+<div id="curtain"></div>
+<div id="toasts" role="status"></div>
+<dialog id="dlg" aria-labelledby="dlgT"><h2 id="dlgT"></h2><div id="dlgB"></div><div id="dlgA"></div></dialog>
+<noscript>Ce jeu a besoin de JavaScript.</noscript>
+<script>
+// Un seul paquet de fichiers, dans l'ordre ; la version dans l'adresse évite de garder un vieux fichier en mémoire après une mise à jour.
+['vendor/three.js','config.js','js/data.js','js/icons.js','js/story.js','js/engine.js','js/kit.js','js/buildings.js','js/world.js','js/audio.js','js/demo.js','js/ui.js'].forEach(f=>{
+  const s=document.createElement('script');s.src=location.protocol==='file:'?f:f+'?v='+BUILD;s.async=false;document.body.append(s);
+});
+// Mise à jour automatique, uniquement en ligne : version.json est écrit par le script de publication.
+if(/^https?:$/.test(location.protocol)){
+  document.head.insertAdjacentHTML('beforeend','<link rel="manifest" href="manifest.webmanifest">');
+  const look=async()=>{try{
+    const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;
+    if(!v||v===BUILD||sessionStorage.getItem('idle-ia-3d-upd')===v)return;sessionStorage.setItem('idle-ia-3d-upd',v);location.replace(location.pathname+'?v='+encodeURIComponent(v));
+  }catch(e){}};
+  setInterval(look,60000);setTimeout(look,3000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)look()});
+}
+</script>
+</body>
+</html>
