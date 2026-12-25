@@ -14,7 +14,7 @@
   const E = createEngine(DATA, { random: rng, emit: on, tune }), P = k => E.st(k), unit = k => E.world(k).unit, val = (n, k) => `${fmt(n)}\u00a0${unit(k)}`;
   /** Heure du monde : fixe dans les scènes de démonstration (?heure=0 à 24), sinon calée sur la création de la partie. */
   function hour() { if (Q.has('heure')) return +Q.get('heure') % 24; if (demo) return { terre: 10, or: 15, nuit: 22, lancement: 21 }[Q.get('scene')] || 12; return Plan.hourAt(Date.now(), E.S.t0, tune.dayMinutes); }
-  let world; try { world = createWorld($('#view'), { pick, touch, tune, hour, sky: d => { document.documentElement.dataset.sky = d ? 'dark' : 'light'; }, grew: (l, n) => { A.sfx('ach'); toast(`${l.n} s'agrandit : ${n} cases`, l.col); } }); } catch (e) { document.body.classList.add('ready'); $('#list').innerHTML = '<p class="empty">Ce navigateur ne peut pas afficher la 3D (WebGL est absent ou désactivé). Essayez un autre navigateur ou activez l\'accélération graphique.</p>'; throw e; }
+  let world; try { world = createWorld($('#view'), { pick, touch, tune, hour, sfx: s => A.sfx(s), sky: d => { document.documentElement.dataset.sky = d ? 'dark' : 'light'; }, grew: (l, n) => { A.sfx('ach'); toast(`${l.n} s'agrandit : ${n} cases`, l.col); } }); } catch (e) { document.body.classList.add('ready'); $('#list').innerHTML = '<p class="empty">Ce navigateur ne peut pas afficher la 3D (WebGL est absent ou désactivé). Essayez un autre navigateur ou activez l\'accélération graphique.</p>'; throw e; }
   let tab = 'play', shopTab = 'up', dirty = true, listKey = '', idle = 0, calm = false, wide = false, cine = null, voyageOf = null, sel = null, selT = 0, press = false, mute = false;
 
   // ---------- boîtes de dialogue (une à la fois, dans l'ordre)

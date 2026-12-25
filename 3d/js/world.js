@@ -30,7 +30,7 @@
 
   /**
    * @param {HTMLCanvasElement} canvas
-   * @param {{pick:(id:string)=>void, touch:()=>void, grew:(line:object, cells:number)=>void, sky:(dark:boolean)=>void, hour:()=>number, tune:object}} io
+   * @param {{pick:(id:string)=>void, touch:()=>void, grew:(line:object, cells:number)=>void, sky:(dark:boolean)=>void, sfx:(sound:string)=>void, hour:()=>number, tune:object}} io
    */
   function createWorld(canvas, io) {
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -41,6 +41,8 @@
     const root = new THREE.Group(), sky = new THREE.Group(), sparks = new Sparks(); scene.add(root, sky, sparks.m);
     let comp = null, bloom = null, high = false, wide = 0, W = 1, H1 = 1, k = null, moodK = null, plots = {}, map = null, state = null, dark = null, lightT = 9, stars0 = null, frameN = 0, time = 0, flight = null, trip = null, cover = null, pad = null, padKey = '';
     const view = { ox: 0, oz: 0, az: 0.5, el: 0.6, zoom: 1, tx: 0, ty: 1, tz: 0, r: 12, h: 8, gaz: 0.5, gel: 0.6, gzoom: 1, gx: 0, gy: 1, gz: 0, gr: 12, gh: 8, punch: 0 };
+
+    const ciel = createCiel({ root, sky, sparks, sfx: io.sfx, still: reduce }), scenery = calm => ({ k, map, calm, agi: !!state.S.agi, az: view.az, night: cur.night });
 
     // ---------- ciel et lumière
     function gradient(cols, t) { let c = t && t.image; if (!t) { c = document.createElement('canvas'); c.width = 4; c.height = 256; t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; } const g = c.getContext('2d'), l = g.createLinearGradient(0, 0, 0, 256); cols.forEach((x, i) => l.addColorStop([0, 0.52, 1][i], x)); g.fillStyle = l; g.fillRect(0, 0, 4, 256); t.needsUpdate = true; return t; }
@@ -66,7 +68,7 @@
     };
     let skyAnim = [];
     function buildSky(m) {
-      while (sky.children.length) dispose(sky.children[0]); skyAnim = []; cover = null;
+      ciel.clear(); while (sky.children.length) dispose(sky.children[0]); skyAnim = []; cover = null;
       const put = (o, x, y, z, f) => { o.position.set(x, y, z); sky.add(o); if (f) skyAnim.push(t => f(o, t)); return o; };
       stars0 = null; const arc = (o, isSun) => (_, t) => { const [p, s, up] = cur.arc || [0.5, 1, true]; o.visible = up === isSun; o.position.set(-46 + 92 * p, -37 + s * 25, -100); };
       if (CYCLE[m]) { stars0 = put(stars(500), 0, 0, 0); const s = planet(m === 'M' ? 3 : 4.5, () => (m === 'M' ? '#ffffff' : '#fff3c4'), 3, true); s.material.color.setScalar(1.35); put(s, 0, 0, 0, arc(s, true)); }
@@ -176,7 +178,7 @@
     /** Recalcule ce qui a changé dans la partie. */
     function sync(e) {
       state = e; const kk = e.here(), moved = kk !== k;
-      if (moved) { for (const id in plots) delete plots[id]; for (const c of [...root.children]) dispose(c); k = kk; cars = null; pad = null; padKey = ''; root.userData = {}; }
+      if (moved) { ciel.clear(); for (const id in plots) delete plots[id]; for (const c of [...root.children]) dispose(c); k = kk; cars = null; pad = null; padKey = ''; root.userData = {}; }
       const eraN = kk === 'E' ? era(e) : 0, U = root.userData, list = shown(e), S = steps(), key = eraN + list.map(b => b.id + Plan.cellsAt(b.lv, S) + (b.lv > 0 ? '' : '-')).join(); setMood(kk === 'E' ? ['day', 'gold', 'night'][eraN] : kk);
       if (U.map !== key) {
         const had = !!U.map; U.map = key; map = Plan.plan(list, S, k === 'E' ? { margin: 2 } : { margin: 2.6, wild: 2 }); for (const n of ['ground', 'city']) if (U[n]) dispose(U[n]); U.ground = ground(e).mesh(); U.city = living(e).mesh(); root.add(U.ground, U.city); U.grow = had && !moved ? 0 : 9; traffic(e); if (pad) { dispose(pad.g); pad = null; } padKey = '';
@@ -196,7 +198,7 @@
 
     // ---------- décollage et voyage
     /** Joue le décollage du vaisseau m, puis appelle done. */
-    function launch(m, done) { if (!pad || pad.m !== m) { done(); return; } flight = { t: 0, m, done }; Object.assign(view, { gx: pad.x, gz: pad.z, gy: 4.5, gr: 7.5, gh: 7.5, gzoom: 1, gel: 0.24 }); }
+    function launch(m, done) { if (!pad || pad.m !== m) { done(); return; } ciel.clear(); flight = { t: 0, m, done }; Object.assign(view, { gx: pad.x, gz: pad.z, gy: 4.5, gr: 7.5, gh: 7.5, gzoom: 1, gel: 0.24 }); }
     function fly(dt) {
       const f = flight, T = io.tune.launchSeconds; f.t += dt; const go = Math.max(0, f.t - 3), y = 0.35 * go ** 2.35; pad.ship.position.set(f.t > 1.5 && go < 1 ? Math.sin(f.t * 60) * 0.03 : 0, y, 0);
       if (f.t > 2) { sparks.emit(pad.x, 0.4 + y, pad.z, go ? 5 : 2, ['#ffe27a', '#ff8a2a', '#ffffff'], 'fire', 0.5, 0.5); if (y < 14) sparks.emit(pad.x, 0.3, pad.z, 3, ['#ffffff', '#d8d4cc', '#b9b4ae'], 'smoke', 0.9, 2.4); }
@@ -233,7 +235,7 @@
       for (const n of ['city', 'ground']) if (root.userData[n]) for (const a of root.userData[n].userData.anims) a.f(a.o, time, 1); if (pad) for (const c of pad.g.children) for (const a of c.userData.anims) a.f(a.o, time, 1);
       const U = root.userData; if (U.grow < 1.6) { U.grow += dt; const q = 1 - Math.exp(-U.grow * 4), c = map.outline.c, s = 0.93 + 0.07 * q; U.ground.scale.set(s, 1, s); U.ground.position.set(c[0] * (1 - s), 0, c[1] * (1 - s)); U.city.scale.y = 0.55 + 0.45 * (1 - Math.exp(-U.grow * 5) * Math.cos(U.grow * 13)); }
       if ((lightT += dt) > 0.4) { lightT = 0; light(); }
-      drive(time); for (const f of skyAnim) f(time); if (flight) fly(dt); sparks.step(dt);
+      drive(time); for (const f of skyAnim) f(time); if (flight) fly(dt); else ciel.step(dt, time, scenery(calm)); sparks.step(dt);
       const v = view, sway = reduce ? 0 : io.tune.cameraSway; if (calm && !reduce) v.gaz += dt * 0.05; for (const [a, b] of [['az', 'gaz'], ['el', 'gel'], ['zoom', 'gzoom'], ['ty', 'gy'], ['r', 'gr'], ['h', 'gh']]) v[a] += (v[b] - v[a]) * ease; v.tx += (v.gx + (flight ? 0 : v.ox) - v.tx) * ease; v.tz += (v.gz + (flight ? 0 : v.oz) - v.tz) * ease; v.punch *= Math.exp(-dt * 6); v.dist = 0;
       const az = v.az + Math.sin(time * 0.12) * sway, el = clamp(v.el, 0.12, 1.35), tan = Math.tan(cam.fov * PI / 360), dist = Math.max(v.r / (tan * cam.aspect), v.h / tan) * v.zoom * (1 - v.punch * 0.02);
       let ty = v.ty; if (flight) ty += Math.min(60, Math.max(0, pad.ship.position.y - 1) * 0.8); cam.position.set(v.tx + Math.sin(az) * Math.cos(el) * dist, ty + Math.sin(el) * dist, v.tz + Math.cos(az) * Math.cos(el) * dist); cam.lookAt(v.tx, ty, v.tz);
@@ -263,7 +265,7 @@
     function resize(force) { const b = canvas.parentElement.getBoundingClientRect(), w = Math.max(1, Math.round(b.width)), h = Math.max(1, Math.round(b.height)); if (!force && w === W && h === H1) return; W = w; H1 = h; const pr = Math.min(devicePixelRatio || 1, high ? 2 : 1.25); R.setPixelRatio(pr); R.setSize(w, h, false); if (comp) { comp.setPixelRatio(pr); comp.setSize(w, h); } cam.aspect = w / h; cam.updateProjectionMatrix(); }
     new ResizeObserver(() => resize()).observe(canvas.parentElement);
     function focus(id) { const p = plots[id]; if (p) { p.pop = Math.min(p.pop, 0.3); if (view.gzoom < 0.8) { view.ox = p.g.position.x + p.mx - view.gx; view.oz = p.g.position.z + p.mz - view.gz; } } }
-    return { sync, frame, quality, resize, bump, confetti, launch, skip: endFlight, voyage, screen, focus, view, light, get map() { return map; }, get hour() { return cur.hour; }, get cycle() { return !!CYCLE[moodK]; }, get flying() { return !!flight; }, get tripping() { return !!trip; }, info: () => R.info.render, get high() { return high; } };
+    return { sync, frame, quality, resize, bump, confetti, launch, skip: endFlight, voyage, screen, focus, view, light, pass: (type, who) => ciel.go(type, scenery(false), who), get passing() { return ciel.now && ciel.now.type; }, get map() { return map; }, get hour() { return cur.hour; }, get cycle() { return !!CYCLE[moodK]; }, get flying() { return !!flight; }, get tripping() { return !!trip; }, info: () => R.info.render, get high() { return high; } };
   }
   window.createWorld = createWorld;
 })();
