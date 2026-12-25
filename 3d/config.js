@@ -89,6 +89,31 @@
     iaSay: { value: 260, min: 30, max: 3600, step: 10 },              // secondes entre deux remarques
     allyX: { value: 2, min: 1, max: 10, step: 0.5 },                  // gains après la fin « L'Alliance »
     freeX: { value: 1.5, min: 1, max: 10, step: 0.1 },                // vitesse après la fin « Le Départ »
+    // --- galaxie (après la sphère de Dyson)
+    starTiers: { value: [10, 25, 50, 100, 150, 200, 300], min: 0, max: 0, step: 0 }, // niveaux où une sphère double
+    sunRate: { value: 1, min: 0.1, max: 100, step: 0.1 },             // énergie du Soleil par seconde
+    starShip: { value: 300, min: 1, max: 1e6, step: 10 },             // prix du premier vaisseau, en soleils
+    starShipX: { value: 9, min: 2, max: 50, step: 0.5 },              // d'une étoile à la suivante, prix ×
+    starTrip: { value: 4, min: 0.1, max: 600, step: 1 },              // minutes de voyage vers la première étoile
+    starTripX: { value: 2.2, min: 0, max: 20, step: 0.1 },            // allongement à chaque étoile suivante
+    starSee: { value: 3, min: 1, max: 12, step: 1 },                  // étoiles visibles d'avance
+    starDock: { value: 3, min: 1, max: 12, step: 1 },                 // étoiles atteintes par quai supplémentaire
+    starLevel: { value: 60, min: 1, max: 1e6, step: 10 },             // prix du premier niveau de la première sphère
+    starGrow: { value: 1.13, min: 1.02, max: 2, step: 0.01 },         // hausse du prix à chaque niveau
+    starRate: { value: 0.5, min: 0.01, max: 100, step: 0.1 },         // énergie par niveau de la première sphère
+    starRateX: { value: 6.4, min: 1, max: 50, step: 0.1 },            // d'une étoile à la suivante, énergie ×
+    starHome: { value: 1.25, min: 1, max: 10, step: 0.05 },           // gains des quatre mondes par sphère au premier palier
+    linkLevel: { value: 25, min: 1, max: 500, step: 5 },              // niveau des deux sphères pour les relier
+    linkCost: { value: 60, min: 1, max: 1e6, step: 10 },              // prix d'un lien, en premiers niveaux des deux étoiles
+    linkX: { value: 0.25, min: 0, max: 5, step: 0.05 },               // énergie en plus par lien
+    groupX: { value: 2, min: 1, max: 10, step: 0.5 },                 // énergie d'une constellation complète
+    holeCost: { value: 4000, min: 1, max: 1e9, step: 100 },           // prix de la première étape du trou noir
+    holeCostX: { value: 4, min: 1, max: 100, step: 1 },
+    holeTime: { value: 1, min: 0.01, max: 20, step: 0.1 },            // facteur sur la durée des étapes
+    uniX: { value: 1, min: 0, max: 20, step: 0.5 },                   // énergie en plus par univers déjà allumé
+    shards: { value: 3, min: 1, max: 20, step: 1 },                   // éclats gagnés en allumant un univers
+    starComet: { value: 90, min: 5, max: 3600, step: 5 },             // secondes entre deux comètes
+    starCometS: { value: 30, min: 0, max: 600, step: 5 },             // secondes d'énergie par comète
     // --- image
     sleepAfter: { value: 30, min: 10, max: 300, step: 5 },            // secondes sans toucher avant la contemplation
     bloom: { value: 0.55, min: 0, max: 2, step: 0.05 },               // halo des lumières

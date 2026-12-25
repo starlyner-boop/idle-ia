@@ -13,7 +13,7 @@
 <link rel="icon" href="assets/icon-512.png">
 <title>Idle IA 3D</title>
 <script>
-const BUILD='2026-12-25.054335';
+const BUILD='2026-12-25.055146';
 window.BUILD=BUILD;
 </script>
 <link rel="stylesheet" href="style.css">
@@ -32,6 +32,7 @@ window.BUILD=BUILD;
       </div>
       <div class="tools">
         <button class="round" id="travel" data-act="travel" aria-label="Voyager vers un autre monde" hidden><svg class="ic" viewBox="0 0 24 24"><use href="#i-globe"/></svg></button>
+        <button class="round" id="galaxyB" data-act="galaxy" aria-label="Carte de la galaxie" hidden><svg class="ic" viewBox="0 0 24 24"><use href="#i-dyson"/></svg></button>
         <button class="round" data-act="ride" aria-label="Monter à bord d'un véhicule" id="ride"><svg class="ic" viewBox="0 0 24 24"><use href="#i-ride"/></svg></button>
         <button class="round" data-act="photo" aria-label="Mode photo"><svg class="ic" viewBox="0 0 24 24"><use href="#i-photo"/></svg></button>
         <button class="round" id="expand" data-act="wide" aria-label="Agrandir la scène" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24"><use href="#i-expand"/></svg></button>
@@ -54,7 +55,8 @@ window.BUILD=BUILD;
     <div id="event" hidden></div>
     <div id="cat" hidden></div>
     <div id="bar"><div id="qty" role="group" aria-label="Quantité achetée"></div><button id="per" data-act="per" aria-label="Changer l'unité des gains">/tâche</button></div>
-    <main id="scroll"><div id="list"></div><div id="shop" hidden></div><div id="city" hidden></div><div id="career" hidden></div></main>
+    <main id="scroll"><div id="galaxy"></div><div id="list"></div><div id="shop" hidden></div><div id="city" hidden></div><div id="career" hidden></div></main>
+    <button class="btn" id="galOff" data-act="galoff">Revenir aux mondes</button>
     <nav aria-label="Sections">
       <button data-act="tab" data-id="play" aria-current="page"><svg class="ic" viewBox="0 0 24 24"><use href="#i-list"/></svg><span id="playN">Startup</span></button>
       <button data-act="tab" data-id="shop" id="tShop"><svg class="ic" viewBox="0 0 24 24"><use href="#i-bag"/></svg>Boutique</button>
@@ -69,7 +71,7 @@ window.BUILD=BUILD;
 <noscript>Ce jeu a besoin de JavaScript.</noscript>
 <script>
 // Un seul paquet de fichiers, dans l'ordre ; la version dans l'adresse évite de garder un vieux fichier en mémoire après une mise à jour.
-['vendor/three.js','config.js','js/data.js','js/icons.js','js/story.js','js/recits.js','js/ville.js','js/engine.js','js/kit.js','js/buildings.js','js/plan.js','js/cites.js','js/trajets.js','js/vie.js','js/sites.js','js/reseau.js','js/fetes.js','js/meteo.js','js/ciel.js','js/decor.js','js/world.js','js/audio.js','js/demo.js','js/cloud.js','js/journal.js','js/mairie.js','js/ui.js'].forEach(f=>{
+['vendor/three.js','config.js','js/data.js','js/icons.js','js/story.js','js/recits.js','js/ville.js','js/astres.js','js/galaxie.js','js/engine.js','js/kit.js','js/buildings.js','js/plan.js','js/cites.js','js/trajets.js','js/vie.js','js/sites.js','js/reseau.js','js/fetes.js','js/meteo.js','js/ciel.js','js/decor.js','js/carte.js','js/world.js','js/audio.js','js/demo.js','js/cloud.js','js/journal.js','js/mairie.js','js/orbite.js','js/ui.js'].forEach(f=>{
   const s=document.createElement('script');s.src=location.protocol==='file:'?f:f+'?v='+BUILD;s.async=false;document.body.append(s);
 });
 // Mise à jour automatique, uniquement en ligne : version.json est écrit par le script de publication.

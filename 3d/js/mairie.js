@@ -118,6 +118,6 @@
       city: id => { sub = id; }, laws: i => openLaws(+i), vote: s => { const [i, id] = s.split(':'); u.closeDialog(-1); C.vote(here(), +i, id); u.save(); }, big: i => { const k = here(); if (!C.bigStart(k, +i)) poor(k, C.bigCost(k)); u.save(); }, seebig: i => world.goBig(+i), supply: g => C.supply(here(), g),
       trade: q => { if (!C.trade(q)) poor(q[0], C.tradeCost(q)); }, unload: q => C.unload(q), sell: g => C.sell(g), person: id => person(+id), park: id => offer(+id), forget: id => C.forget(+id), trap: () => { if (!C.trap()) poor('E', C.trapCost()); }, defend: () => C.hit(), iris: openIris, paper: () => openPaper(null, '', [{ t: 'Refermer' }]),
     };
-    return { render, dot, on, watch, act, crowd, openPaper, person: j => person(C.passer(here(), j)), big: i => { const k = here(), q = C.bigPart(k, i); return [C.bigName(k, i), q >= 1 ? `Terminé · +${pct(tune.bigBonus)} de gains` : `En chantier · ${Math.floor(q * 100)} %`, 'cube']; }, ufo: () => { if (S().ufo !== 2) return false; return C.capture(); }, set sub(v) { sub = v; }, catBar };
+    return { say, render, dot, on, watch, act, crowd, openPaper, person: j => person(C.passer(here(), j)), big: i => { const k = here(), q = C.bigPart(k, i); return [C.bigName(k, i), q >= 1 ? `Terminé · +${pct(tune.bigBonus)} de gains` : `En chantier · ${Math.floor(q * 100)} %`, 'cube']; }, ufo: () => { if (S().ufo !== 2) return false; return C.capture(); }, set sub(v) { sub = v; }, catBar };
   };
 })();

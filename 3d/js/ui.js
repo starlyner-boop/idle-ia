@@ -22,6 +22,7 @@
   let mode = '', shotHour = null, shotSky = null, cityId = null; // mode : '', 'ride' (à bord) ou 'photo'
   let world; try { world = createWorld($('#view'), { pick, touch, tune, hour, seconds: () => Date.now() / 1000, tidy: () => mode === 'photo', weather: () => (mode === 'photo' && shotSky ? shotSky : Q.get('meteo') || (demo ? 'clair' : null)), spot: s => showSpot(s), cargo: () => { if (E.takeCargo(world.crate)) world.cargo(null); }, crowd: () => (M ? M.crowd() : []), taken: () => E.city.abducted(), hit: () => E.city.hit(), token: () => E.city.token(), ufo: () => M.ufo(), sfx: s => A.sfx(s), sky: d => { document.documentElement.dataset.sky = d ? 'dark' : 'light'; }, grew: (l, n) => { A.sfx('ach'); toast(`${l.n} s'agrandit : ${n} cases`, l.col); } }); } catch (e) { document.body.classList.add('ready'); $('#list').innerHTML = '<p class="empty">Ce navigateur ne peut pas afficher la 3D (WebGL est absent ou désactivé). Essayez un autre navigateur ou activez l\'accélération graphique.</p>'; throw e; }
   const M = createMairie({ E, world, $, esc, icon: n => icon(n), val, hours, ask, toast, row: o => row(o), isleName: (k, i) => isleName(k, i), A, save: () => save(), free: cityFree, closeDialog: i => closeDialog(i), dropDialogs: () => dropDialogs(), board: id => board(id), showCity: () => setTab('city') });
+  const Ga = createOrbite({ E, world, $, esc, icon: n => icon(n), fmt, hours, seconds, ask, toast, A, row: o => row(o), save: () => save(), mode: () => mode, setMode: m => setMode(m), dirty: () => { dirty = true; }, closeDialog: i => closeDialog(i), say: t => M.say(t), later: fn => setTimeout(fn, 900) });
   let tab = 'play', shopTab = 'up', dirty = true, listKey = '', idle = 0, calm = false, wide = false, cine = null, voyageOf = null, sel = null, selT = 0, press = false, mute = false;
 
   // ---------- boîtes de dialogue (une à la fois, dans l'ordre)
@@ -52,7 +53,7 @@
   // ---------- ce que le moteur raconte
   function on(type, d = {}) {
     if (mute) return;
-    if (type !== 'paid') dirty = true; if (M && M.on(type, d)) return;
+    if (type !== 'paid') dirty = true; if (M && (M.on(type, d) || Ga.on(type, d))) return;
     switch (type) {
       case 'paid': if (!E.auto(d.line)) A.sfx('cash'); float(d.line, d.gain, d.dur); break;
       case 'bought': {
@@ -195,6 +196,7 @@
     const Ac = DATA.achievements.filter(a => E.achOf(a.id) === k), got = Ac.filter(a => S.ach.includes(a.id)).length; h += `<h2>Succès <small>${got} / ${Ac.length} · +${Math.round(got * tune.achBonus * 100)} % de gains</small></h2><ul class="achs">${Ac.map(a => `<li class="${S.ach.includes(a.id) ? 'got' : ''}">${icon(S.ach.includes(a.id) ? 'star' : 'lock')}<span><b>${esc(a.n)}</b><small>${esc(a.d)}</small></span></li>`).join('')}</ul>`;
     h += archipel(k); page('#career', h);
   }
+  const renderGalaxy = () => page('#galaxy', Ga.render());
   const renderCity = () => page('#city', M.render());
 
   // ---------- archipel : îles, album, vue à bord, photo
@@ -227,7 +229,7 @@
     const el = $('#spot'), k = E.here(); if (!s || mode || calm) { el.hidden = true; return; } if (s.type === 'walker') { el.hidden = true; M.person(s.j); return; } sel = null; updatePlaque(); const m = s.type === 'monument' && DATA.monuments.find(x => x.id === s.id), [n, d, ic] = s.type === 'big' ? M.big(s.isle) : m ? [m.n, `${m.d} · +${Math.round(tune.monumentBonus * 100)} % de gains`, 'column'] : s.type === 'vehicle' ? [vehicleName(s.kind), 'En service', 'ride'] : s.type === 'site' ? [Cites.siteName(k, s.kind), isleName(k, s.isle), 'isle'] : [isleName(k, s.isle), `Île n° ${s.isle + 1}`, 'isle'];
     el.innerHTML = `<span class="tile">${icon(ic)}</span><span class="t"><b>${esc(n)}</b><small>${esc(d)}</small></span>${s.type === 'vehicle' ? `<button class="btn small" data-act="ride" data-id="${s.kind}:${s.i}">Monter à bord</button>` : ''}`; el.hidden = false; spotT = 6;
   }
-  function setMode(m) { mode = m; for (const c of ['ride', 'photo']) document.body.classList.toggle(c, m === c); $('#spot').hidden = true; sel = null; wake(); }
+  function setMode(m) { mode = m; for (const c of ['ride', 'photo', 'gal']) document.body.classList.toggle(c, m === c); $('#spot').hidden = true; sel = null; wake(); }
   const rideKinds = () => ['car', 'train', 'plane', 'boat', 'ufo'].filter(t => world.vehicles(t));
   /** Monte dans un véhicule : « train:2 », « car » ou rien (le plus intéressant du moment). */
   function board(id) {
@@ -244,6 +246,7 @@
   $('#photoH input').addEventListener('input', ev => { shotHour = +ev.target.value; world.light(); });
   /** Noms des îles au-dessus d'elles, quand la vue est assez reculée ; un nom qui en couvrirait un autre attend que l'on s'approche. */
   const tags = []; function drawNames() {
+    if (mode === 'gal') { const L = world.carte.names(), box = $('#names'); while (tags.length < L.length) { const d = document.createElement('span'); box.append(d); tags.push(d); } tags.forEach((d, i) => { const p = L[i]; if (d.hidden !== !p) d.hidden = !p; if (p) { put(d, Ga.names(p.id)); d.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) translate(-50%,-50%)`; } }); return; }
     const on = world.map && world.map.isles.length > 1 && world.view.zoom > 1.3 && !mode && !cine && !voyageOf && !calm, L = on ? world.isles() : [], box = $('#names'); while (tags.length < L.length) { const d = document.createElement('span'); box.append(d); tags.push(d); }
     const kept = []; tags.forEach((d, i) => { let p = L[i]; if (p) { const w = isleName(E.here(), i).length * 3.9 + 12; if (kept.some(q => Math.abs(q[0] - p[0]) < q[2] + w && Math.abs(q[1] - p[1]) < 24)) p = null; else kept.push([p[0], p[1], w]); } if (d.hidden !== !p) d.hidden = !p; if (p) { put(d, isleName(E.here(), i)); d.style.transform = `translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px) translate(-50%,-50%)`; } });
   }
@@ -251,7 +254,7 @@
   // ---------- bandeau du haut, fiche du bâtiment touché
   const QTY = [['1', '×1'], ['10', '×10'], ['100', '×100'], ['next', 'Palier'], ['max', 'Max']];
   function updateHud() {
-    const k = E.here(), r = E.rate(k, true); put($('#money'), fmt(E.cash(k))); put($('#unit'), unit(k)); put($('#rate'), r > 0 ? `${val(r, k)}/s` : 'Touchez un bâtiment'); const hh = world.hour, sky = world.meteo.name; $('#clock').hidden = !world.cycle && !sky; put($('#clock'), [world.cycle ? `${String(Math.floor(hh)).padStart(2, '0')}:${String(Math.floor(hh * 6 % 6) * 10).padStart(2, '0')}` : '', sky].filter(Boolean).join(' · ')); $('#ride').hidden = !rideKinds().length;
+    const k = E.here(), r = E.rate(k, true); $('#galaxyB').hidden = !E.S.x.on; cls($('#galaxyB'), 'dot', Ga.dot()); if (mode === 'gal') { const [a, b, c, d] = Ga.hud(); put($('#money'), a); put($('#unit'), b); put($('#rate'), c); put($('#place'), d); $('#rep').hidden = true; $('#clock').hidden = true; for (const q of document.querySelectorAll('#qty button')) cls(q, 'on', q.dataset.id === E.S.qty); return; } put($('#money'), fmt(E.cash(k))); put($('#unit'), unit(k)); put($('#rate'), r > 0 ? `${val(r, k)}/s` : 'Touchez un bâtiment'); const hh = world.hour, sky = world.meteo.name; $('#clock').hidden = !world.cycle && !sky; put($('#clock'), [world.cycle ? `${String(Math.floor(hh)).padStart(2, '0')}:${String(Math.floor(hh * 6 % 6) * 10).padStart(2, '0')}` : '', sky].filter(Boolean).join(' · ')); $('#ride').hidden = !rideKinds().length;
     put($('#place'), k === 'E' ? estab() : `${DATA[k].name} · ${DATA[k].grades[E.S[k].gr]}`); const rep = k === 'E' ? E.repFree() : E.ppFree(k); $('#rep').hidden = !rep; put($('#repN'), rep ? `${fmt(rep)} pts` : '');
     $('#travel').hidden = !(E.S.M && E.S.M.ph === 'mars'); $('#boost').hidden = !E.boostOwned(); for (const b of document.querySelectorAll('#qty button')) cls(b, 'on', b.dataset.id === E.S.qty); put($('#per'), prefs.perMin ? '/min' : '/tâche');
     const fx = E.FX.map(f => `<span style="--c:${f.col}">${esc(f.n)} <b>${f.k === 'auto' ? 'auto' : '×' + String(f.x).replace('.', ',')}</b> ${Math.ceil(f.left)} s</span>`).join(''); if ($('#fx')._h !== fx) $('#fx').innerHTML = $('#fx')._h = fx;
@@ -284,7 +287,7 @@
   const tutorial = () => DATA.tuto.forEach(([title, text], i) => ask({ title, text: text.replace('Touchez une équipe', 'Touchez un bâtiment ou sa ligne'), buttons: [...(!i && C && !C.user && E.S.life < 1 ? [{ t: 'J\'ai déjà un compte', cls: 'ghost plain', fn: () => openAccount('in', true) }] : []), { t: i < DATA.tuto.length - 1 ? 'Suivant' : 'Jouer' }] }));
   function applyGfx() { const cheap = Q.get('render') === 'cheap'; world.quality(!cheap && prefs.gfx !== 'light'); slow = 0; }
   const ACT = {
-    ...M.act,
+    ...M.act, ...Ga.act,
     run: id => { if (!E.level(E.line(id))) { ACT.buy(id); return; } if (E.run(id)) A.sfx('buy'); }, buy: id => { const l = E.line(id); if (!E.buy(id) && !E.lock(l)) { A.sfx('cd'); toast(`Il manque ${val(E.cost(l, E.quantity(l)) - E.cash(l.w), l.w)}`); } if (sel === id) selT = 7; },
     upgrade: id => { if (!E.upgrade(id)) toast('Pas encore assez pour cette amélioration'); }, buyall: () => E.buyAll(E.here()), research: () => E.research(), club: id => { if (!E.buyClub(id)) toast('Pas assez de points de réputation'); }, hire: id => { if (!E.hire(id)) toast('Pas assez de points de réputation'); }, perk: id => { if (!E.buyPerk(E.here(), id)) toast('Pas assez de points'); },
     spec: openSpec, setspec: id => { closeDialog(-1); E.chooseSpec(id); }, seriesA: () => E.seriesA() || toast(`Il faut ${val(tune.seriesA, 'E')}`), noReturn: () => { if (!E.noReturn()) toast(E.researched('r5') ? `Il faut ${val(tune.noReturn, 'E')}` : 'Une recherche manque encore'); },
@@ -298,7 +301,7 @@
     travel: openTravel, goto: loc => { closeDialog(-1); E.travel(loc); }, settings: openSettings, wide: () => setWide(!wide), boost: () => boost(),
     pref: id => { if (id === 'gfx') { prefs.gfx = { auto: 'high', high: 'light', light: 'auto' }[prefs.gfx]; applyGfx(); } else if (id === 'cats') E.S.c.calm = E.S.c.calm ? 0 : 1; else prefs[id] = !prefs[id]; A.sound = prefs.sound; A.music = prefs.music; fmt.scientific(prefs.sci); savePrefs(); $('#dlgB').innerHTML = settingsBody(); dirty = true; listKey = ''; },
     account: () => { closeDialog(-1); openAccount(); }, accmode: id => { const m = $('#acc [name=email]').value; closeDialog(-1); openAccount(id, true, m); }, cloudsave: () => { closeDialog(-1); hold = false; sync(true); }, signout: () => { closeDialog(-1); signOut(); }, unaccount: () => { closeDialog(-1); removeAccount(); },
-    backup: () => { closeDialog(-1); openBackup(); }, kept: () => { closeDialog(-1); openKept(); }, takeback: id => { closeDialog(-1); takeBack(+id); }, tuto: () => { closeDialog(-1); tutorial(); }, wipe: () => { closeDialog(-1); ask({ title: 'Effacer toute la progression ?', text: 'Budget, équipes, modèles, réputation et statistiques de cette version seront supprimés de cet appareil' + (C && C.user ? ' et de votre compte' : '') + '. Cette action est définitive.', buttons: [{ t: 'Annuler', cls: 'ghost' }, { t: 'Tout effacer', cls: 'danger', fn: () => { E.reset(); save(); resume(); tutorial(); } }] }); },
+    backup: () => { closeDialog(-1); openBackup(); }, kept: () => { closeDialog(-1); openKept(); }, takeback: id => { closeDialog(-1); takeBack(+id); }, tuto: () => { closeDialog(-1); tutorial(); }, wipe: () => { closeDialog(-1); ask({ title: 'Effacer toute la progression ?', text: 'Budget, équipes, modèles, réputation et statistiques de cette version seront supprimés de cet appareil' + (C && C.user ? ' et de votre compte' : '') + '. Cette action est définitive.', buttons: [{ t: 'Annuler', cls: 'ghost' }, { t: 'Tout effacer', cls: 'danger', fn: () => { E.reset(); save(); if (mode) ACT[mode + 'off'](); resume(); tutorial(); } }] }); },
   };
   document.addEventListener('click', ev => { const d = ev.target.closest('[data-dlg]'); if (d) { closeDialog(+d.dataset.dlg); return; } const b = ev.target.closest('[data-act]'); if (!b || b.disabled) return; ACT[b.dataset.act](b.dataset.id); dirty = true; refresh(); });
   function setWide(v) { wide = v; document.body.classList.toggle('wide', v); $('#expand').setAttribute('aria-pressed', v); }
@@ -313,7 +316,7 @@
   function openVoyage(k) { if (!E.S[k] || E.S[k].ph !== 'trip') return; voyageOf = k; sel = null; document.body.classList.add('trip'); $('#tripT').textContent = `En route vers ${STORY.ship[k].to}`; world.voyage(k, () => E.S[k].tp / DATA[k].trip); }
   function closeVoyage() { if (!voyageOf) return; voyageOf = null; document.body.classList.remove('trip'); world.voyage(null); }
   function curtain(fn) { const c = $('#curtain'); if (demo) { fn(); return; } c.classList.add('on'); setTimeout(() => { fn(); setTimeout(() => c.classList.remove('on'), 80); }, 260); }
-  function applyMood() { const k = E.here(), S = E.S, m = k === 'E' ? (S.agi ? 'night' : S.dir ? 'gold' : 'day') : k; if (document.documentElement.dataset.mood !== m) { document.documentElement.dataset.mood = m; document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--sky').trim(); } A.theme(k); }
+  function applyMood() { const k = E.here(), S = E.S, m = mode === 'gal' ? 'X' : k === 'E' ? (S.agi ? 'night' : S.dir ? 'gold' : 'day') : k; if (document.documentElement.dataset.mood !== m) { document.documentElement.dataset.mood = m; document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--sky').trim(); } A.theme(mode === 'gal' ? 'D' : k); }
 
   // ---------- sauvegarde et boucle
   function save() { if (demo) return; if (!store.set(KEY, E.save()) && !save.warned) { save.warned = true; toast('Le navigateur refuse d\'enregistrer : exportez votre partie depuis les paramètres'); } }
@@ -366,16 +369,16 @@
   function signOut() { ask({ title: 'Se déconnecter ?', text: 'Votre partie reste sur cet appareil et sur votre compte, mais elle ne sera plus enregistrée en ligne.', buttons: [{ t: 'Annuler', cls: 'ghost' }, { t: 'Se déconnecter', fn: async () => { if (!hold) await cloudSave(); await C.signOut(); hold = false; toast('Déconnexion faite'); } }] }); }
   function removeAccount() { ask({ title: 'Supprimer le compte ?', text: 'Le compte et sa partie en ligne seront effacés pour toujours. La partie de cet appareil est gardée.', buttons: [{ t: 'Annuler', cls: 'ghost' }, { t: 'Supprimer', cls: 'danger', fn: async () => { try { await C.remove(); toast('Compte supprimé'); } catch (e) { cloudError(e, true); } } }] }); }
 
-  function refresh() { applyMood(); renderList(); updateList(); updateHud(); if (tab === 'shop') renderShop(); if (tab === 'career') renderCareer(); if (tab === 'city') renderCity(); }
+  function refresh() { applyMood(); if (mode === 'gal') { renderGalaxy(); updateHud(); return; } renderList(); updateList(); updateHud(); if (tab === 'shop') renderShop(); if (tab === 'career') renderCareer(); if (tab === 'city') renderCity(); }
   function resume() { listKey = ''; sel = null; closeVoyage(); eventBanner(null); world.sync(E); refresh(); }
   function welcomeBack(r) {
     const g = r.gains.E || 0, any = Object.values(r.gains).some(v => v > 0); if (!any) return; const more = [['M', 'Sur Mars, la colonie a produit'], ['G', 'Sur Ganymède, la base a extrait'], ['D', 'La station a produit']].filter(([k]) => r.gains[k] > 0).map(([k, t]) => ` ${t} ${val(r.gains[k], k)}.`).join(''), dbl = g > 0 && E.canDouble();
     const away = `Vos équipes ont travaillé ${hours(r.paid)}${g > 0 ? ` et rapporté <b>${val(g, 'E')}</b>` : ''} (coffre : ${hours(E.vault())} au plus).${more}`;
     M.openPaper(r, fr(away), dbl ? [{ t: 'Encaisser', cls: 'ghost' }, { t: 'Doubler ×2', fn: () => { E.doubleAway(g); A.sfx('ach'); world.confetti(60); toast(`+${val(g, 'E')} supplémentaires`); } }] : [{ t: 'Encaisser' }], Date.now() - r.sec * 1000 - 432e5);
   }
-  let last = performance.now(), wall = Date.now(), tUi = 0, tSec = 0, tSave = 0, slow = 0, seen = 0;
+  let galT = 0, last = performance.now(), wall = Date.now(), tUi = 0, tSec = 0, tSave = 0, slow = 0, seen = 0;
   function step(dt) {
-    if (!cine) E.tick(dt); tSec += dt; tSave += dt; if (tSec >= 1) { tSec = 0; E.check(); if (!cine) world.sync(E); watchIsles(); watchCity(); M.watch(); if (tab === 'city') dirty = true; if (mode === 'ride' && !world.riding) setMode(''); if (tab === 'career') dirty = true; } if (tSave >= 10) { tSave = 0; save(); } if ((tCloud += dt) >= tune.cloudEvery) { tCloud = 0; cloudSave(); }
+    if (!cine) E.tick(dt); tSec += dt; tSave += dt; if (tSec >= 1) { tSec = 0; E.check(); if (!cine) world.sync(E); watchIsles(); watchCity(); M.watch(); Ga.watch(); if (tab === 'city' || mode === 'gal') dirty = true; if (mode === 'ride' && !world.riding) setMode(''); if (tab === 'career') dirty = true; } if (tSave >= 10) { tSave = 0; save(); } if ((tCloud += dt) >= tune.cloudEvery) { tCloud = 0; cloudSave(); }
     if (sel && (selT -= dt) <= 0) sel = null; if (spotT > 0 && (spotT -= dt) <= 0) $('#spot').hidden = true;
     if (prefs.sleep && !manual && !demo && !dlg.open && !cine && !voyageOf && !mode && !world.opening && (idle += dt) > tune.sleepAfter && !calm) { calm = true; document.body.classList.add('calm'); }
   }
@@ -384,7 +387,7 @@
     if (real > 60) { const r = E.away(real); E.check(); welcomeBack(r); dt = 0; dirty = true; } draw(dt); watch(dt);
   }
   function draw(dt) {
-    step(dt); updateBars(); tUi += dt; if (dirty && !press) { dirty = false; if (!cine) world.sync(E); refresh(); tUi = 0; } else if (tUi > 0.12) { tUi = 0; renderList(); updateList(); updateHud(); if (tab === 'shop') renderShop(); }
+    step(dt); updateBars(); tUi += dt; if (dirty && !press) { dirty = false; if (!cine) world.sync(E); refresh(); tUi = 0; } else if (tUi > 0.12) { tUi = 0; if (mode === 'gal') { updateHud(); if ((galT = (galT + 1) % 4) === 0) renderGalaxy(); } else { renderList(); updateList(); updateHud(); if (tab === 'shop') renderShop(); } }
     const p = E.pend; if (p) $('#event .time').style.transform = `scaleX(${p.left / p.T})`; $('#boost').style.setProperty('--b', (E.boost - 1) / tune.boostMax); put($('#boostN'), E.boost > 1.05 ? `×${E.boost.toFixed(1).replace('.', ',')}` : 'Boost');
     if (voyageOf && E.S[voyageOf]) { const X = E.S[voyageOf], T = DATA[voyageOf].trip; $('#tripBar').style.transform = `scaleX(${Math.min(1, X.tp / T)})`; const l = Math.max(0, T - X.tp); put($('#tripL'), `Arrivée dans ${l < 60 ? seconds(l) : hours(l + 59)}`); }
     world.frame(dt, calm); drawNames();
@@ -401,7 +404,7 @@
       if (mine ? E.load(mine) : old && E.load(old)) { fresh = E.S.life < 1; const gone = (Date.now() - E.S.last) / 1000; if (old) ask({ title: 'Votre partie est là', text: 'Votre progression d\'Idle IA a été reprise dans cette version 3D. L\'ancienne sauvegarde n\'a pas été modifiée.', buttons: [{ t: 'Continuer' }] }); if (gone > 60) welcomeBack(E.away(gone)); else if (gone > 0) E.tick(gone); } else if (store.get(KEY)) { store.set(KEY + '-illisible', store.get(KEY)); toast('Sauvegarde illisible : une copie est gardée, nouvelle partie'); }
     }
     applyGfx(); applyMood(); world.sync(E); if (demo) { mute = true; E.isles(E.here(), world.map.isles.length - (Q.has('fete') ? 1 : 0)); E.check(); world.sync(E); mute = false; if (Q.has('evenement')) E.cityEvent(Q.get('evenement')); } setTab('play'); if (demo && ['lancement', 'voyage'].includes(Q.get('scene'))) { if (Q.get('scene') === 'voyage') openVoyage('M'); else E.launch('M'); } else if (Q.get('tab')) { if (Q.get('sub')) shopTab = Q.get('sub'); setTab(Q.get('tab')); }
-    if (demo && Q.has('zoom')) world.view.gzoom = world.view.zoom = +Q.get('zoom') || world.view.full; if (demo && Q.has('ile')) world.goIsle(+Q.get('ile')); if (demo && Q.has('bord')) board(Q.get('bord')); if (demo && Q.has('photo')) openPhoto();
+    if (demo && Q.has('zoom')) world.view.gzoom = world.view.zoom = +Q.get('zoom') || world.view.full; if (demo && Q.has('ile')) world.goIsle(+Q.get('ile')); if (demo && Q.has('bord')) board(Q.get('bord')); if (demo && Q.has('photo')) openPhoto(); if (demo && Q.has('galaxie')) { E.S.x.said.push('open'); Ga.act.galaxy(); if (Q.get('galaxie')) Ga.act.orbit(Q.get('galaxie')); refresh(); }
     if (!demo && fresh) tutorial(); sync(); document.body.classList.add('ready'); if (manual) draw(0); requestAnimationFrame(frame);
   }
   /** Prises pour les vérifications automatiques. */
